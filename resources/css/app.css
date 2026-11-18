@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-    /* Backgrounds */
-    --color-gallery-ivory: #F6F6F3;
+    /* Backgrounds (ivory = page canvas / bars, cream = soft panels, surface = cards) */
+    --color-gallery-ivory: #ebe2d4;
     --color-gallery-cream: #EFEEE9;
     --color-gallery-surface: #FFFFFF;
 
@@ -12,14 +12,15 @@
     --color-gallery-charcoal: #202421;
     --color-gallery-muted: #777D78;
 
-    /* Brand Accent */
-    --color-gallery-burgundy: #246B61;
-    --color-gallery-burgundy-dark: #174B43;
-    --color-gallery-accent: #246B61;
-    --color-gallery-accent-hover: #174B43;
+    /* Brand Accent: dark brown */
+    --color-gallery-accent: #8b3333;
+    --color-gallery-accent-hover: #581f1f;
+
+    /* Product page breadcrumb bar ("Art Gallery > Product name"). Set any color, e.g. #F3ECE0 */
+    --color-gallery-breadcrumb-bg: var(--color-gallery-ivory);
 
     /* Borders and details */
-    --color-gallery-border: #E7E8E3;
+    --color-gallery-border: #cfc5c0;
     --color-gallery-frame-backing: #EFEEE9;
 }
 
@@ -32,11 +33,20 @@
     background-color: var(--color-gallery-ivory);
 }
 
+/* Breadcrumb bar on the product page */
+.bg-gallery-breadcrumb {
+    background-color: var(--color-gallery-breadcrumb-bg);
+}
+
 /* Botanical pressed-flower & wall paint texture background layer */
 .bg-botanical-layer {
     background-repeat: no-repeat;
     background-size: cover;
     background-position: top center;
+    opacity: 0.22;
+    filter: sepia(0.5) saturate(0.8) blur(0.6px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 95%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 95%);
 }
 
 @media (max-width: 768px) {
@@ -45,3 +55,152 @@
         background-position: top left;
     }
 }
+
+/* Wall-paint speckle: sparse random dots over the botanical layer */
+.bg-wall-speckle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.4;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.45  0 0 0 0 0.35  0 0 0 10 -7.1'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    background-size: 400px 400px;
+}
+
+/* ==========================================================
+   Theme: Warm Charcoal (scoped to <body class="theme-charcoal">)
+   Remove the class from the layout to revert to Warm Cream.
+   ========================================================== */
+.theme-charcoal {
+    --color-gallery-ivory: #1e1b18;
+    --color-gallery-cream: #26221e;
+    --color-gallery-surface: #2a2622;
+    --color-gallery-charcoal: #ede6da;
+    --color-gallery-muted: #a79f92;
+    --color-gallery-accent: #3f8a74;
+    --color-gallery-accent-hover: #5fa08c;
+    --color-gallery-border: #3a342e;
+    --color-gallery-frame-backing: #2f2a25;
+    color-scheme: dark;
+}
+
+/* Flower layer: light-on-dark, very faint */
+.theme-charcoal .bg-botanical-layer {
+    opacity: 0.1;
+    filter: invert(1) sepia(0.4) blur(0.6px);
+}
+.theme-charcoal .bg-wall-speckle::after {
+    opacity: 0.22;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0.93  0 0 0 0 0.90  0 0 0 0 0.85  0 0 0 10 -7.1'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* Hard-coded Tailwind neutrals remapped to the dark palette */
+.theme-charcoal .bg-white { background-color: #2a2622; }
+.theme-charcoal .bg-white\/95 { background-color: rgb(30 27 24 / 0.92); }
+.theme-charcoal .bg-gray-50, .theme-charcoal .bg-stone-50, .theme-charcoal .bg-zinc-50 { background-color: #26221e; }
+.theme-charcoal .bg-gray-100, .theme-charcoal .bg-stone-100, .theme-charcoal .bg-zinc-100, .theme-charcoal .bg-neutral-100 { background-color: #302b26; }
+.theme-charcoal .bg-gray-200, .theme-charcoal .bg-stone-200 { background-color: #3a342e; }
+.theme-charcoal .bg-gray-900 { background-color: #3f8a74; }
+.theme-charcoal .hover\:bg-gray-50:hover, .theme-charcoal .hover\:bg-stone-50:hover { background-color: #302b26; }
+.theme-charcoal .hover\:bg-gray-100:hover, .theme-charcoal .hover\:bg-stone-100:hover { background-color: #3a342e; }
+
+.theme-charcoal .text-gray-900, .theme-charcoal .text-gray-800, .theme-charcoal .text-stone-800,
+.theme-charcoal .text-zinc-900, .theme-charcoal .text-black { color: #ede6da; }
+.theme-charcoal .text-gray-700, .theme-charcoal .text-gray-600, .theme-charcoal .text-stone-700,
+.theme-charcoal .text-stone-600 { color: #cfc7ba; }
+.theme-charcoal .text-gray-500, .theme-charcoal .text-gray-400, .theme-charcoal .text-stone-500,
+.theme-charcoal .text-stone-400 { color: #a79f92; }
+
+.theme-charcoal .border-gray-100, .theme-charcoal .border-gray-200, .theme-charcoal .border-stone-200,
+.theme-charcoal .border-zinc-200 { border-color: #3a342e; }
+.theme-charcoal .border-gray-300, .theme-charcoal .border-stone-300 { border-color: #4a433b; }
+.theme-charcoal .border-gray-900 { border-color: #3f8a74; }
+.theme-charcoal .divide-stone-200 > :not([hidden]) ~ :not([hidden]) { border-color: #3a342e; }
+.theme-charcoal .ring-gray-900, .theme-charcoal .ring-stone-800 { --tw-ring-color: #5fa08c; }
+
+/* Form controls */
+.theme-charcoal input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="file"]),
+.theme-charcoal select,
+.theme-charcoal textarea {
+    background-color: #26221e;
+    color: #ede6da;
+    border-color: #4a433b;
+}
+.theme-charcoal ::placeholder { color: #8a8378; }
+
+/* The logo JPG has a white background: invert + screen blends it into dark surfaces */
+.theme-charcoal img[src*="quirka-logo"] {
+    filter: invert(1) brightness(1.1);
+    mix-blend-mode: screen;
+    border-radius: 4px;
+}
+
+/* Elements that use the "charcoal" text color as a dark fill (selected options, etc.) */
+.theme-charcoal .bg-gallery-charcoal { background-color: #3f8a74; color: #fff; }
+.theme-charcoal .border-gallery-charcoal { border-color: #5fa08c; }
+.theme-charcoal .hover\:bg-gallery-charcoal:hover { background-color: #3f8a74; }
+
+/* Status / error colors readable on dark */
+.theme-charcoal .text-red-600, .theme-charcoal .text-red-500 { color: #f08a7e; }
+.theme-charcoal .text-green-600 { color: #7bc4a8; }
+/* Keep text inputs light-on-dark consistent (overrides component bg-white) */
+.theme-charcoal input.bg-white { background-color: #26221e; }
+
+/* Unchecked checkboxes / radios on dark surfaces */
+.theme-charcoal input[type="checkbox"],
+.theme-charcoal input[type="radio"] {
+    background-color: #26221e;
+    border-color: #4a433b;
+}
+.theme-charcoal input[type="checkbox"]:checked,
+.theme-charcoal input[type="radio"]:checked {
+    background-color: #3f8a74;
+    border-color: #3f8a74;
+}
+
+/* Top bar: wide, split pill navigation */
+.nav-pill {
+    gap: 0;
+    padding: 0.2rem;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-radius: 9999px;
+    border: 1px solid var(--color-gallery-border);
+    background-color: color-mix(in srgb, var(--color-gallery-cream) 70%, transparent);
+}
+.nav-pill-link {
+    position: relative;
+    padding: 0.4rem 1rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--color-gallery-muted);
+    transition: color 0.2s, background-color 0.2s;
+}
+.nav-pill-link:hover { color: var(--color-gallery-charcoal); }
+.nav-pill-link[aria-current="page"] {
+    background-color: var(--color-gallery-accent);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+/* Split dividers between segments (hidden next to the active segment) */
+.nav-pill-link + .nav-pill-link::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 28%;
+    bottom: 28%;
+    width: 1px;
+    background-color: var(--color-gallery-border);
+    transition: opacity 0.2s;
+}
+.nav-pill-link[aria-current="page"]::before,
+.nav-pill-link[aria-current="page"] + .nav-pill-link::before { opacity: 0; }
+
+.nav-pill::-webkit-scrollbar { display: none; }

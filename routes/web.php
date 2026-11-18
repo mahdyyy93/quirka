@@ -64,7 +64,6 @@ Route::middleware('auth')->group(function () {
 
 // Admin & Management routes
 Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
-    Route::get('/dashboard', fn () => redirect()->route('products.index'))->name('dashboard');
     Route::get('/products', fn () => view('products'))->name('products.index')->middleware('permission:products.index');
     Route::get('/orders', fn () => view('orders'))->name('orders.index')->middleware('permission:orders.index');
     Route::get('/customers', fn () => view('customers'))->name('customers.index')->middleware('permission:customers.index');
@@ -86,5 +85,7 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::post('/admin/orders/{order}/verify-cod', [PrintletAdminOrderController::class, 'verifyCod'])->name('orders.verify-cod')->middleware('permission:orders.verify-cod');
     Route::post('/admin/orders/{order}/verify-instapay', [PrintletAdminOrderController::class, 'verifyInstapay'])->name('orders.verify-instapay')->middleware('permission:orders.verify-instapay');
 });
+
+Route::view('/themes-preview', 'themes-preview')->name('themes.preview');
 
 require __DIR__.'/auth.php';

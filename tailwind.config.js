@@ -18,8 +18,6 @@ export default {
                     charcoal: 'var(--color-gallery-charcoal)',
                     accent: 'var(--color-gallery-accent)',
                     'accent-hover': 'var(--color-gallery-accent-hover)',
-                    burgundy: 'var(--color-gallery-burgundy)',
-                    'burgundy-dark': 'var(--color-gallery-burgundy-dark)',
                     muted: 'var(--color-gallery-muted)',
                     border: 'var(--color-gallery-border)',
                     surface: 'var(--color-gallery-surface)',

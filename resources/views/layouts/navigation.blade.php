@@ -1,64 +1,64 @@
-<nav x-data="{ open: false }" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gallery-border transition-colors">
+<nav x-data="{ open: false }" class="sticky top-0 z-40 bg-gallery-ivory border-b border-gallery-border transition-colors">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-20">
-            <div class="flex items-center gap-10">
+            <div class="flex items-center gap-6 lg:gap-8 min-w-0">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('shop.index') }}" class="flex items-center gap-3 focus:outline-none" aria-label="Quirka Home">
-                        <img src="{{ asset('images/quirka-logo-horizontal.jpg') }}" alt="Quirka" class="h-9 sm:h-10 w-auto object-contain">
+                        <x-wordmark class="text-3xl" />
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden sm:flex sm:items-center sm:gap-7">
+                <div class="nav-pill hidden sm:flex sm:items-center">
                     <a href="{{ route('shop.index') }}"
-                       class="text-sm font-medium transition-colors pb-1 border-b-2 {{ request()->routeIs('shop.index') ? 'border-gallery-accent text-gallery-charcoal font-semibold' : 'border-transparent text-gallery-muted hover:text-gallery-charcoal hover:border-gallery-border' }}">
+                       {{ request()->routeIs('shop.index') ? 'aria-current=page' : '' }} class="nav-pill-link">
                         {{ __('Gallery') }}
                     </a>
 
                     @auth
                         <a href="{{ route('my-orders.index') }}"
-                           class="text-sm font-medium transition-colors pb-1 border-b-2 {{ request()->routeIs('my-orders.*') ? 'border-gallery-accent text-gallery-charcoal font-semibold' : 'border-transparent text-gallery-muted hover:text-gallery-charcoal hover:border-gallery-border' }}">
+                           {{ request()->routeIs('my-orders.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
                             {{ __('My Orders') }}
                         </a>
                     @endauth
 
                     @can('products.view')
-                        <a href="{{ route('dashboard') }}"
-                           class="text-sm font-medium transition-colors pb-1 border-b-2 {{ request()->routeIs('dashboard') || request()->routeIs('products.*') ? 'border-gallery-accent text-gallery-charcoal font-semibold' : 'border-transparent text-gallery-muted hover:text-gallery-charcoal hover:border-gallery-border' }}">
+                        <a href="{{ route('products.index') }}"
+                           {{ request()->routeIs('products.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
                             {{ __('Curate Art') }}
                         </a>
                     @endcan
 
                     @can('orders.view')
                         <a href="{{ route('orders.index') }}"
-                           class="text-sm font-medium transition-colors pb-1 border-b-2 {{ request()->routeIs('orders.*') ? 'border-gallery-accent text-gallery-charcoal font-semibold' : 'border-transparent text-gallery-muted hover:text-gallery-charcoal hover:border-gallery-border' }}">
+                           {{ request()->routeIs('orders.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
                             {{ __('Orders') }}
                         </a>
                         <a href="{{ route('wallets.index') }}"
-                           class="text-sm font-medium transition-colors pb-1 border-b-2 {{ request()->routeIs('wallets.*') ? 'border-gallery-accent text-gallery-charcoal font-semibold' : 'border-transparent text-gallery-muted hover:text-gallery-charcoal hover:border-gallery-border' }}">
+                           {{ request()->routeIs('wallets.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
                             {{ __('Payouts & Wallets') }}
                         </a>
                     @endcan
 
                     @can('pricing-limits.index')
                         <a href="{{ route('pricing-limits.index') }}"
-                           class="text-sm font-medium transition-colors pb-1 border-b-2 {{ request()->routeIs('pricing-limits.*') ? 'border-gallery-accent text-gallery-charcoal font-semibold' : 'border-transparent text-gallery-muted hover:text-gallery-charcoal hover:border-gallery-border' }}">
+                           {{ request()->routeIs('pricing-limits.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
                             {{ __('Pricing') }}
                         </a>
                     @endcan
 
                     @can('customers.view')
                         <a href="{{ route('customers.index') }}"
-                           class="text-sm font-medium transition-colors pb-1 border-b-2 {{ request()->routeIs('customers.*') ? 'border-gallery-accent text-gallery-charcoal font-semibold' : 'border-transparent text-gallery-muted hover:text-gallery-charcoal hover:border-gallery-border' }}">
+                           {{ request()->routeIs('customers.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
                             {{ __('Clients') }}
                         </a>
                     @endcan
 
                     @can('roles.view')
                         <a href="{{ route('roles.index') }}"
-                           class="text-sm font-medium transition-colors pb-1 border-b-2 {{ request()->routeIs('roles.*') ? 'border-gallery-accent text-gallery-charcoal font-semibold' : 'border-transparent text-gallery-muted hover:text-gallery-charcoal hover:border-gallery-border' }}">
+                           {{ request()->routeIs('roles.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
                             {{ __('Permissions') }}
                         </a>
                     @endcan
@@ -66,7 +66,7 @@
             </div>
 
             <!-- Right Side Action Cluster (Cart + Auth) -->
-            <div class="hidden sm:flex sm:items-center sm:gap-4">
+            <div class="hidden sm:flex sm:items-center sm:gap-4 shrink-0 ms-6">
                 {{-- Cart Button --}}
                 @php $cartCount = collect(session()->get('cart', []))->sum('quantity'); @endphp
                 <div
@@ -159,7 +159,7 @@
     </div>
 
     <!-- Mobile Navigation Drawer -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden bg-white border-b border-gallery-border">
+    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden bg-gallery-ivory border-b border-gallery-border">
         <div class="pt-3 pb-4 px-4 space-y-1">
             <a href="{{ route('shop.index') }}" class="block py-2 text-sm font-medium {{ request()->routeIs('shop.index') ? 'text-gallery-accent font-semibold' : 'text-gallery-charcoal' }}">
                 {{ __('Gallery') }}
@@ -172,7 +172,7 @@
             @endauth
 
             @can('products.view')
-                <a href="{{ route('dashboard') }}" class="block py-2 text-sm font-medium text-gallery-charcoal hover:text-gallery-accent">
+                <a href="{{ route('products.index') }}" class="block py-2 text-sm font-medium text-gallery-charcoal hover:text-gallery-accent">
                     {{ __('Curate Art') }}
                 </a>
             @endcan

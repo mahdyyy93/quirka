@@ -138,7 +138,7 @@ class RolePermissionTest extends TestCase
         $this->assertTrue($this->admin->can('any.arbitrary.permission'));
     }
 
-    public function test_customer_with_products_permission_sees_products_tab_and_can_access_dashboard(): void
+    public function test_customer_with_products_permission_sees_products_tab_and_can_access_products_page(): void
     {
         $customerRole = Role::findByName('customer');
         $customerRole->givePermissionTo('products.view');
@@ -148,7 +148,7 @@ class RolePermissionTest extends TestCase
             'role_id' => $customerRole->id,
         ]);
 
-        $response = $this->actingAs($customer)->get(route('dashboard'));
+        $response = $this->actingAs($customer)->get(route('products.index'));
         $response->assertOk();
         $response->assertSee('Products');
     }

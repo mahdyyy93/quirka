@@ -1,6 +1,6 @@
 <x-app-layout>
     {{-- Breadcrumbs --}}
-    <div class="border-b border-gallery-border bg-white">
+    <div class="border-b border-gallery-border bg-gallery-breadcrumb">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
             <nav class="flex items-center text-xs text-gallery-muted gap-2">
                 <a href="{{ route('shop.index') }}" class="hover:text-gallery-charcoal transition-colors">Art Gallery</a>

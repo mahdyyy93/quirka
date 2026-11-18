@@ -54,7 +54,7 @@ class RegisteredUserController extends Controller
         Auth::login($user);
 
         if ($accountType === 'artist') {
-            return redirect()->route('dashboard');
+            return redirect()->route('products.index');
         }
 
         return redirect()->route('shop.index');

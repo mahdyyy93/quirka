@@ -2,7 +2,7 @@
 
 @if($horizontal)
     <div {{ $attributes->merge(['class' => 'flex items-center justify-center overflow-hidden']) }}>
-        <img src="{{ asset('images/quirka-logo-horizontal.jpg') }}" alt="Quirka" class="h-full w-auto object-contain">
+        <x-wordmark class="text-3xl" />
     </div>
 @else
     <div {{ $attributes->merge(['class' => 'flex items-center justify-center overflow-hidden rounded-lg']) }}>

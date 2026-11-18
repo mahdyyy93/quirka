@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Foundation\DevCommands;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -56,6 +57,8 @@ class AppServiceProvider extends ServiceProvider
         PricingSetting::observe(PricingSettingObserver::class);
 
         $this->configureDefaults();
+
+        DevCommands::artisan('serve --host=0.0.0.0', 'server');
     }
 
     /**

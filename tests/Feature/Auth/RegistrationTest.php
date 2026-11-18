@@ -56,7 +56,7 @@ class RegistrationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('products.index'));
 
         $user = User::where('email', 'artist@example.com')->first();
         $this->assertEquals('artist', $user->role);
