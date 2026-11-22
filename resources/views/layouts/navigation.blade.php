@@ -122,7 +122,7 @@
                 @else
                     {{-- Guest Auth Links --}}
                     <div class="flex items-center gap-3 text-xs font-medium">
-                        <a href="{{ route('login') }}" class="text-gallery-muted hover:text-gallery-charcoal px-2.5 py-1.5 transition-colors">
+                        <a href="{{ route('login') }}" class="bg-gallery-surface hover:bg-gallery-cream text-gallery-charcoal border border-gallery-border px-3.5 py-2 rounded-md transition-colors shadow-2xs">
                             Sign In
                         </a>
                         <a href="{{ route('register') }}" class="bg-gallery-accent hover:bg-gallery-accent-hover text-white px-4 py-2 rounded-md font-medium transition-colors shadow-sm">
