@@ -62,13 +62,26 @@
                             {{ __('Permissions') }}
                         </a>
                     @endcan
+
+                    @can('artist-applications.index')
+                        <a href="{{ route('artist-applications.index') }}"
+                           {{ request()->routeIs('artist-applications.index') ? 'aria-current=page' : '' }} class="nav-pill-link">
+                            {{ __('Artist Applications') }}
+                        </a>
+                    @endcan
                 </div>
             </div>
 
-            <!-- Right Side Action Cluster (Cart + Auth) -->
-            <div class="hidden sm:flex sm:items-center sm:gap-4 shrink-0 ms-6">
+            <!-- Right Side Action Cluster (Sell + Cart + Auth) -->
+            <div class="hidden sm:flex sm:items-center sm:gap-3 shrink-0 ms-6">
+                @if(! auth()->check() || (! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin')))
+                    <a href="{{ route('artist-applications.create') }}"
+                       class="inline-flex items-center px-3.5 py-2 rounded-md border border-gallery-accent/40 bg-white hover:bg-gallery-cream text-gallery-accent text-xs font-semibold transition-colors shadow-2xs whitespace-nowrap">
+                        {{ __('Sell your designs') }}
+                    </a>
+                @endif
                 {{-- Cart Button --}}
-                @php $cartCount = collect(session()->get('cart', []))->sum('quantity'); @endphp
+                @php $cartCount = \App\Services\Cart::count(); @endphp
                 <div
                     x-data="{ count: {{ $cartCount }} }"
                     x-on:cart-updated.window="if ($event.detail && typeof $event.detail.cartCount !== 'undefined') count = $event.detail.cartCount"
@@ -108,9 +121,16 @@
                             <x-dropdown-link :href="route('profile.edit')" class="text-xs text-gallery-charcoal hover:bg-gallery-cream/60">
                                 {{ __('Profile') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('artist.wallet')" class="text-xs text-gallery-charcoal hover:bg-gallery-cream/60">
-                                {{ __('Artist Wallet') }}
-                            </x-dropdown-link>
+                            @if(! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin'))
+                                <x-dropdown-link :href="route('artist-applications.create')" class="text-xs text-gallery-charcoal hover:bg-gallery-cream/60">
+                                    {{ __('Become an Artist') }}
+                                </x-dropdown-link>
+                            @endif
+                            @if(auth()->user()->isArtist() || auth()->user()->hasRole('admin'))
+                                <x-dropdown-link :href="route('artist.wallet')" class="text-xs text-gallery-charcoal hover:bg-gallery-cream/60">
+                                    {{ __('Artist Wallet') }}
+                                </x-dropdown-link>
+                            @endif
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <x-dropdown-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();" class="text-xs text-gallery-accent hover:bg-gallery-cream/60">
@@ -203,6 +223,18 @@
                     {{ __('Permissions') }}
                 </a>
             @endcan
+
+            @can('artist-applications.index')
+                <a href="{{ route('artist-applications.index') }}" class="block py-2 text-sm font-medium text-gallery-charcoal hover:text-gallery-accent">
+                    {{ __('Artist Applications') }}
+                </a>
+            @endcan
+
+            @if(! auth()->check() || (! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin')))
+                <a href="{{ route('artist-applications.create') }}" class="block mt-2 py-2.5 px-3 rounded-md border border-gallery-accent/40 bg-white text-center text-xs font-semibold uppercase tracking-wider text-gallery-accent hover:bg-gallery-cream">
+                    {{ __('Sell your designs') }}
+                </a>
+            @endif
         </div>
 
         @auth
@@ -211,6 +243,12 @@
                 <div class="text-xs text-gallery-muted">{{ auth()->user()->email }}</div>
                 <div class="mt-3 space-y-1.5">
                     <a href="{{ route('profile.edit') }}" class="block text-xs font-medium text-gallery-charcoal hover:text-gallery-accent py-1">{{ __('Profile') }}</a>
+                    @if(! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin'))
+                        <a href="{{ route('artist-applications.create') }}" class="block text-xs font-medium text-gallery-charcoal hover:text-gallery-accent py-1">{{ __('Become an Artist') }}</a>
+                    @endif
+                    @if(auth()->user()->isArtist() || auth()->user()->hasRole('admin'))
+                        <a href="{{ route('artist.wallet') }}" class="block text-xs font-medium text-gallery-charcoal hover:text-gallery-accent py-1">{{ __('Artist Wallet') }}</a>
+                    @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="block text-xs font-medium text-gallery-accent py-1">

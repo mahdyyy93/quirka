@@ -22,7 +22,11 @@ class EnsureUserIsAdmin
             $user->can('products.view') ||
             $user->can('orders.view') ||
             $user->can('customers.view') ||
-            $user->can('roles.view')
+            $user->can('roles.view') ||
+            $user->can('artist-applications.index') ||
+            $user->can('artist-applications.under-review') ||
+            $user->can('artist-applications.approve') ||
+            $user->can('artist-applications.reject')
         ) {
             return $next($request);
         }

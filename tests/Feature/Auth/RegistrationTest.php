@@ -22,51 +22,44 @@ class RegistrationTest extends TestCase
         $response = $this->get('/register');
 
         $response->assertStatus(200);
-        $response->assertSee('Customer');
-        $response->assertSee('Artist');
+        $response->assertSee('Create your collector account');
+        $response->assertDontSee('name="account_type"', false);
     }
 
-    public function test_new_users_can_register_as_customer(): void
+    public function test_new_users_register_as_customer_by_default(): void
     {
         $response = $this->post('/register', [
             'name' => 'Customer User',
             'email' => 'customer@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
-            'account_type' => 'customer',
         ]);
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('shop.index'));
 
         $user = User::where('email', 'customer@example.com')->first();
+        $this->assertNotNull($user);
         $this->assertEquals('customer', $user->role);
         $this->assertTrue($user->hasRole('customer'));
+        $this->assertFalse($user->hasRole('artist'));
         $this->assertNotNull($user->customer);
     }
 
-    public function test_new_users_can_register_as_artist(): void
+    public function test_registration_rejects_direct_artist_or_admin_account_types(): void
     {
-        $response = $this->post('/register', [
-            'name' => 'Artist User',
-            'email' => 'artist@example.com',
+        $artistAttempt = $this->post('/register', [
+            'name' => 'Direct Artist Attempt',
+            'email' => 'artist-attempt@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
             'account_type' => 'artist',
         ]);
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('products.index'));
+        $artistAttempt->assertSessionHasErrors('account_type');
+        $this->assertGuest();
 
-        $user = User::where('email', 'artist@example.com')->first();
-        $this->assertEquals('artist', $user->role);
-        $this->assertTrue($user->hasRole('artist'));
-        $this->assertTrue($user->can('products.view'));
-    }
-
-    public function test_registration_rejects_unauthorized_account_types(): void
-    {
-        $response = $this->post('/register', [
+        $adminAttempt = $this->post('/register', [
             'name' => 'Hacker User',
             'email' => 'hacker@example.com',
             'password' => 'password',
@@ -74,7 +67,7 @@ class RegistrationTest extends TestCase
             'account_type' => 'admin',
         ]);
 
-        $response->assertSessionHasErrors('account_type');
+        $adminAttempt->assertSessionHasErrors('account_type');
         $this->assertGuest();
     }
 }

@@ -44,6 +44,16 @@ class RolesAndPermissionsSeeder extends Seeder
                 'permissions.delete',
                 'users.assign-role',
             ],
+            'Artist Applications' => [
+                'artist-applications.index',
+                'artist-applications.under-review',
+                'artist-applications.approve',
+                'artist-applications.reject',
+            ],
+            'Artist' => [
+                'artist.wallet',
+                'artist.pricing',
+            ],
         ];
 
         foreach ($modules as $group => $permissions) {
@@ -77,13 +87,15 @@ class RolesAndPermissionsSeeder extends Seeder
         ])->get();
         $managerRole->syncPermissions($managerPermissions);
 
-        // Artist Role: Can view and manage only their own products, and view only their orders (read-only)
+        // Artist Role: Can view and manage only their own products, view only their orders (read-only), and access artist wallet/pricing
         $artistRole = Role::firstOrCreate(['name' => 'artist', 'guard_name' => 'web']);
         $artistPermissions = Permission::whereIn('name', [
             'products.view',
             'products.create',
             'products.edit',
             'orders.view',
+            'artist.wallet',
+            'artist.pricing',
         ])->get();
         $artistRole->syncPermissions($artistPermissions);
 

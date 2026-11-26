@@ -24,6 +24,9 @@
                         <li><a href="{{ route('my-orders.index') }}" class="hover:text-gallery-charcoal transition-colors">My Orders</a></li>
                     @endauth
                     <li><a href="{{ route('cart.index') }}" class="hover:text-gallery-charcoal transition-colors">Shopping Bag</a></li>
+                    @if(! auth()->check() || (! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin')))
+                        <li><a href="{{ route('artist-applications.create') }}" class="hover:text-gallery-charcoal transition-colors">Become an Artist</a></li>
+                    @endif
                 </ul>
             </div>
 

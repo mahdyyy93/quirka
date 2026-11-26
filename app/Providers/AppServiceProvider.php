@@ -10,15 +10,16 @@ use App\Observers\PricingSettingObserver;
 use App\Observers\ProductPricingObserver;
 use App\Payments\CashOnDeliveryPayment;
 use App\Payments\InstapayPayment;
+use App\Services\Cart\CartManager;
 use App\Services\PaymentService;
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-use Illuminate\Foundation\DevCommands;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,6 +28,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton(CartManager::class);
+
         $this->app->singleton(PaymentService::class, function () {
             $service = new PaymentService;
 

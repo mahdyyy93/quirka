@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -94,5 +95,30 @@ class User extends Authenticatable
     public function wallet(): HasOne
     {
         return $this->hasOne(Wallet::class);
+    }
+
+    public function cart(): HasOne
+    {
+        return $this->hasOne(Cart::class);
+    }
+
+    public function artistApplications(): HasMany
+    {
+        return $this->hasMany(ArtistApplication::class)->latest('submitted_at')->latest('id');
+    }
+
+    public function latestArtistApplication(): HasOne
+    {
+        return $this->hasOne(ArtistApplication::class)->latestOfMany('id');
+    }
+
+    public function isArtist(): bool
+    {
+        return $this->hasRole('artist') || $this->role === 'artist';
+    }
+
+    public function isCustomer(): bool
+    {
+        return ($this->hasRole('customer') || $this->role === 'customer') && ! $this->isArtist();
     }
 }

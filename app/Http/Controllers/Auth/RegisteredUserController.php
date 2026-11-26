@@ -27,35 +27,28 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'account_type' => ['nullable', 'string', 'in:customer,artist'],
+            'account_type' => ['nullable', 'string', 'in:customer'],
         ]);
 
-        $accountType = $request->input('account_type', 'customer');
-        $role = Role::where('name', $accountType)->first();
+        $role = Role::where('name', 'customer')->first();
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => $accountType,
+            'role' => 'customer',
             'role_id' => $role?->id,
         ]);
 
-        if ($accountType === 'customer') {
-            Customer::create([
-                'user_id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-            ]);
-        }
+        Customer::create([
+            'user_id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+        ]);
 
         event(new Registered($user));
 
         Auth::login($user);
-
-        if ($accountType === 'artist') {
-            return redirect()->route('products.index');
-        }
 
         return redirect()->route('shop.index');
     }

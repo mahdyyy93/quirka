@@ -19,10 +19,15 @@
                             Discover original works by independent artists, thoughtfully produced as museum-grade archival prints. Handcrafted wooden framing on demand with archival precision.
                         </p>
 
-                        <div class="pt-2 flex flex-wrap items-center gap-5">
+                        <div class="pt-2 flex flex-wrap items-center gap-4">
                             <a href="#collection-grid" class="inline-flex items-center justify-center bg-gallery-accent hover:bg-gallery-accent-hover text-white text-xs uppercase tracking-wider font-semibold px-7 py-3.5 rounded-md shadow-sm transition-all duration-200">
                                 Explore The Collection
                             </a>
+                            @if(! auth()->check() || (! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin')))
+                                <a href="{{ route('artist-applications.create') }}" class="inline-flex items-center justify-center border border-gallery-charcoal/30 bg-white/80 hover:bg-white hover:border-gallery-charcoal text-gallery-charcoal text-xs uppercase tracking-wider font-semibold px-6 py-3.5 rounded-md transition-all duration-200">
+                                    Become an artist / sell with us
+                                </a>
+                            @endif
                             <span class="text-xs text-gallery-muted font-medium">
                                 Archival Standards &middot; Solid Wood Framing &middot; Cairo, Egypt
                             </span>

@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\ArtistApplicationReviewController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\RevenueReportController;
 use App\Http\Controllers\AdminOrderController as PrintletAdminOrderController;
+use App\Http\Controllers\ArtistApplicationController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
@@ -12,9 +14,13 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WebhookController;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Livewire\Admin\ArtistApplicationManager;
 use App\Livewire\Admin\PricingLimits;
 use App\Livewire\Admin\RoleManager;
+use App\Livewire\Admin\WalletManager;
+use App\Livewire\Artist\BecomeArtist;
 use App\Livewire\Artist\PricingSettings as ArtistPricingSettings;
+use App\Livewire\Artist\WalletDashboard;
 use Illuminate\Support\Facades\Route;
 
 // Public storefront
@@ -36,7 +42,12 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/artist/pricing', ArtistPricingSettings::class)->name('artist.pricing')->middleware('permission:artist.pricing');
-    Route::get('/artist/wallet', \App\Livewire\Artist\WalletDashboard::class)->name('artist.wallet');
+    Route::get('/artist/wallet', WalletDashboard::class)->name('artist.wallet')->middleware('permission:artist.wallet');
+
+    // Artist Application (Customer entry point & API)
+    Route::get('/become-an-artist', BecomeArtist::class)->name('artist-applications.create');
+    Route::get('/artist-applications/status', [ArtistApplicationController::class, 'status'])->name('artist-applications.status');
+    Route::post('/artist-applications', [ArtistApplicationController::class, 'store'])->name('artist-applications.store');
 });
 
 // Guest-accessible cart routes (session-based, no auth required)
@@ -70,7 +81,11 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::get('/roles', RoleManager::class)->name('roles.index')->middleware('permission:roles.index');
     Route::get('/pricing-limits', PricingLimits::class)->name('pricing-limits.index')->middleware('permission:pricing-limits.index');
     Route::get('/revenue-report', [RevenueReportController::class, 'index'])->name('revenue-report.index')->middleware('permission:revenue-report.index');
-    Route::get('/wallets', \App\Livewire\Admin\WalletManager::class)->name('wallets.index');
+    Route::get('/wallets', WalletManager::class)->name('wallets.index');
+    Route::get('/artist-applications', ArtistApplicationManager::class)->name('artist-applications.index')->middleware('permission:artist-applications.index');
+    Route::patch('/admin/artist-applications/{artistApplication}/under-review', [ArtistApplicationReviewController::class, 'markUnderReview'])->name('artist-applications.under-review')->middleware('permission:artist-applications.under-review');
+    Route::post('/admin/artist-applications/{artistApplication}/approve', [ArtistApplicationReviewController::class, 'approve'])->name('artist-applications.approve')->middleware('permission:artist-applications.approve');
+    Route::post('/admin/artist-applications/{artistApplication}/reject', [ArtistApplicationReviewController::class, 'reject'])->name('artist-applications.reject')->middleware('permission:artist-applications.reject');
 
     Route::get('/admin/products', [ProductController::class, 'index'])->name('products.list')->middleware('permission:products.list');
     Route::post('/admin/products', [ProductController::class, 'store'])->name('products.store')->middleware('permission:products.store');

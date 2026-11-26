@@ -2,7 +2,7 @@
 <div
     x-data="{
         isOpen: false,
-        cartCount: {{ collect(session()->get('cart', []))->sum('quantity') }},
+        cartCount: {{ \App\Services\Cart::count() }},
         lastItem: null,
         statusMessage: '',
         
