@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReviewArtistApplicationRequest;
 use App\Models\ArtistApplication;
+use App\Models\User;
 use App\Services\ArtistApplicationService;
 use DomainException;
 use Illuminate\Http\JsonResponse;
@@ -19,7 +20,7 @@ class ArtistApplicationReviewController extends Controller
         ReviewArtistApplicationRequest $request,
         ArtistApplication $artistApplication,
     ): JsonResponse {
-        /** @var \App\Models\User $reviewer */
+        /** @var User $reviewer */
         $reviewer = $request->user();
 
         Gate::authorize('markUnderReview', $artistApplication);
@@ -44,7 +45,7 @@ class ArtistApplicationReviewController extends Controller
         ReviewArtistApplicationRequest $request,
         ArtistApplication $artistApplication,
     ): JsonResponse {
-        /** @var \App\Models\User $reviewer */
+        /** @var User $reviewer */
         $reviewer = $request->user();
 
         Gate::authorize('approve', $artistApplication);
@@ -69,7 +70,7 @@ class ArtistApplicationReviewController extends Controller
         Request $request,
         ArtistApplication $artistApplication,
     ): JsonResponse {
-        /** @var \App\Models\User $reviewer */
+        /** @var User $reviewer */
         $reviewer = $request->user();
 
         Gate::authorize('reject', $artistApplication);

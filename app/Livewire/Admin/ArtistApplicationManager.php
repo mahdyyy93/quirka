@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Enums\ArtistApplicationStatus;
 use App\Models\ArtistApplication;
+use App\Models\User;
 use App\Services\ArtistApplicationService;
 use DomainException;
 use Illuminate\Contracts\View\View;
@@ -65,7 +66,7 @@ class ArtistApplicationManager extends Component
         $application = ArtistApplication::findOrFail($applicationId);
         $this->authorize('markUnderReview', $application);
 
-        /** @var \App\Models\User $reviewer */
+        /** @var User $reviewer */
         $reviewer = Auth::user();
 
         try {
@@ -81,7 +82,7 @@ class ArtistApplicationManager extends Component
         $application = ArtistApplication::findOrFail($applicationId);
         $this->authorize('approve', $application);
 
-        /** @var \App\Models\User $reviewer */
+        /** @var User $reviewer */
         $reviewer = Auth::user();
 
         $this->validate([
@@ -101,7 +102,7 @@ class ArtistApplicationManager extends Component
         $application = ArtistApplication::findOrFail($applicationId);
         $this->authorize('reject', $application);
 
-        /** @var \App\Models\User $reviewer */
+        /** @var User $reviewer */
         $reviewer = Auth::user();
 
         $this->validate([

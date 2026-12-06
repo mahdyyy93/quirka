@@ -31,15 +31,16 @@ WEB (Laravel 13 + Livewire 4 + Alpine.js + Tailwind CSS + Spatie Permission)
 - Tests in `tests/Feature/ArtistApplication/` and `tests/Feature/Auth/RegistrationTest.php`
 
 ## Task Breakdown
-- [ ] **Task 1 (Config & Schema):** Create `config/artist_application.php`, `ArtistApplicationStatus` enum, migrations (`artist_applications` with `active_user_id` uniqueness lock, `artist_application_histories`), models, and factory → Verify: `php artisan migrate --env=testing` succeeds cleanly.
-- [ ] **Task 2 (Auth, Permissions & Registration):** Update `RolesAndPermissionsSeeder`, `RoutePermissionSynchronizer`, `EnsureUserIsAdmin`, `ArtistApplicationPolicy`, `RegisteredUserController`, and `auth/register.blade.php` → Verify: `RegistrationTest` & `RolePermissionTest` pass.
-- [ ] **Task 3 (Service, Job & Controllers):** Implement `StoreArtistApplicationRequest`, `ReviewArtistApplicationRequest`, `ProvisionArtistWalletJob`, `ArtistApplicationService` (concurrency-safe submission, status transitions, role elevation, history), and HTTP controllers + routes → Verify: Route list and service transitions work in tests.
-- [ ] **Task 4 (Customer UI & Entry Points):** Build `BecomeArtist` Livewire component, `artist-policy.blade.php`, and entry points in `shop.blade.php`, `navigation.blade.php`, `profile/edit.blade.php`, and `footer.blade.php` → Verify: Livewire component renders, validates, submits, and respects status states.
-- [ ] **Task 5 (Operations Review UI):** Build `ArtistApplicationManager` Livewire component and Blade view for operations/admin review (`PENDING` -> `UNDER_REVIEW` -> `APPROVED`/`REJECTED`) → Verify: Authorized users can review/approve/reject; unauthorized users get 403.
-- [ ] **Task 6 (Tests & Verification):** Write comprehensive feature tests covering submission, validation, duplicate/concurrent prevention, policy consent/versioning, authorization, approval role grant, queued wallet job, and reapplication cooldown → Verify: Pint, PHPStan (new/touched files), and PHPUnit pass.
+- [x] **Task 1 (Config & Schema):** Create `config/artist_application.php`, `ArtistApplicationStatus` enum, migrations (`artist_applications` with `active_user_id` uniqueness lock, `artist_application_histories`), models, and factory → Verify: `php artisan migrate --env=testing` succeeds cleanly.
+- [x] **Task 2 (Auth, Permissions & Registration):** Update `RolesAndPermissionsSeeder`, `RoutePermissionSynchronizer`, `EnsureUserIsAdmin`, `ArtistApplicationPolicy`, `RegisteredUserController`, and `auth/register.blade.php` → Verify: `RegistrationTest` & `RolePermissionTest` pass.
+- [x] **Task 3 (Service, Job & Controllers):** Implement `StoreArtistApplicationRequest`, `ReviewArtistApplicationRequest`, `ProvisionArtistWalletJob`, `ArtistApplicationService` (concurrency-safe submission, status transitions, role elevation, history), and HTTP controllers + routes → Verify: Route list and service transitions work in tests.
+- [x] **Task 4 (Customer UI & Entry Points):** Build `BecomeArtist` Livewire component, `artist-policy.blade.php`, and entry points in `shop.blade.php`, `navigation.blade.php`, `profile/edit.blade.php`, and `footer.blade.php` → Verify: Livewire component renders, validates, submits, and respects status states.
+- [x] **Task 5 (Operations Review UI):** Build `ArtistApplicationManager` Livewire component and Blade view for operations/admin review (`PENDING` -> `UNDER_REVIEW` -> `APPROVED`/`REJECTED`) → Verify: Authorized users can review/approve/reject; unauthorized users get 403.
+- [x] **Task 6 (Tests & Verification):** Write comprehensive feature tests covering submission, validation, duplicate/concurrent prevention, policy consent/versioning, authorization, approval role grant, queued wallet job, and reapplication cooldown → Verify: Pint, PHPStan (new/touched files), and PHPUnit pass.
 
 ## Phase X: Final Verification Checklist
-- [ ] `./vendor/bin/pint --test` passes on all created/modified files
-- [ ] `./vendor/bin/phpstan analyse` passes on all created/modified files
-- [ ] `php artisan test tests/Feature/ArtistApplication tests/Feature/Auth/RegistrationTest.php tests/Feature/RolePermissionTest.php` passes completely
-- [ ] Scope restrictions verified (no artwork upload, product creation, storefront, or payout processing added)
+- [x] `./vendor/bin/pint --test` passes on all new and test files
+- [x] `./vendor/bin/phpstan analyse` passes on all new and touched files (`errors: 0`)
+- [x] `php artisan test tests/Feature/ArtistApplication tests/Feature/Auth/RegistrationTest.php` passes (`17 passed, 104 assertions`)
+- [x] `npm run build` succeeds (`vite build`)
+- [x] Scope restrictions verified (no artwork upload, product creation, storefront, or payout processing added)

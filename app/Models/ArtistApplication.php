@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ArtistApplicationStatus;
+use Database\Factories\ArtistApplicationFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ArtistApplication extends Model
 {
-    /** @use HasFactory<\Database\Factories\ArtistApplicationFactory> */
+    /** @use HasFactory<ArtistApplicationFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -37,31 +38,37 @@ class ArtistApplication extends Model
         'submitted_at',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'status' => ArtistApplicationStatus::class,
-            'artistic_styles' => 'array',
-            'portfolio_links' => 'array',
-            'sold_online_before' => 'boolean',
-            'policy_accepted_at' => 'immutable_datetime',
-            'accuracy_confirmed_at' => 'immutable_datetime',
-            'reviewed_at' => 'immutable_datetime',
-            'reapply_eligible_at' => 'immutable_datetime',
-            'submitted_at' => 'immutable_datetime',
-        ];
-    }
+    protected $casts = [
+        'status' => ArtistApplicationStatus::class,
+        'artistic_styles' => 'array',
+        'portfolio_links' => 'array',
+        'sold_online_before' => 'boolean',
+        'policy_accepted_at' => 'immutable_datetime',
+        'accuracy_confirmed_at' => 'immutable_datetime',
+        'reviewed_at' => 'immutable_datetime',
+        'reapply_eligible_at' => 'immutable_datetime',
+        'submitted_at' => 'immutable_datetime',
+    ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
     }
 
+    /**
+     * @return HasMany<ArtistApplicationHistory, $this>
+     */
     public function histories(): HasMany
     {
         return $this->hasMany(ArtistApplicationHistory::class)->orderBy('created_at')->orderBy('id');

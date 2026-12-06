@@ -390,7 +390,8 @@
                                         </label>
                                         <input
                                             id="url_{{ $index }}"
-                                            type="url"
+                                            type="text"
+                                            inputmode="url"
                                             wire:model.live.debounce.250ms="portfolio_links.{{ $index }}.url"
                                             placeholder="https://instagram.com/yourhandle"
                                             class="w-full rounded-lg border-gallery-border bg-white text-sm text-gallery-charcoal focus:border-gallery-accent focus:ring-gallery-accent"
@@ -423,9 +424,14 @@
                     </div>
 
                     <div class="space-y-2">
-                        <label for="why_join_quirka" class="block text-sm font-semibold text-gallery-charcoal">
-                            1. Why do you want to join Quirka? <span class="text-gallery-accent">*</span>
-                        </label>
+                        <div class="flex items-baseline justify-between gap-2">
+                            <label for="why_join_quirka" class="block text-sm font-semibold text-gallery-charcoal">
+                                1. Why do you want to join Quirka? <span class="text-gallery-accent">*</span>
+                            </label>
+                            <span class="text-xs text-gallery-muted">
+                                {{ mb_strlen(trim($why_join_quirka)) }} chars (min 10)
+                            </span>
+                        </div>
                         <textarea
                             id="why_join_quirka"
                             rows="3"
@@ -479,9 +485,14 @@
                     @endif
 
                     <div class="space-y-2">
-                        <label for="marketplace_expectations" class="block text-sm font-semibold text-gallery-charcoal">
-                            {{ $sold_online_before === '1' ? '4.' : '3.' }} What do you expect from Quirka as a marketplace? <span class="text-gallery-accent">*</span>
-                        </label>
+                        <div class="flex items-baseline justify-between gap-2">
+                            <label for="marketplace_expectations" class="block text-sm font-semibold text-gallery-charcoal">
+                                {{ $sold_online_before === '1' ? '4.' : '3.' }} What do you expect from Quirka as a marketplace? <span class="text-gallery-accent">*</span>
+                            </label>
+                            <span class="text-xs text-gallery-muted">
+                                {{ mb_strlen(trim($marketplace_expectations)) }} chars (min 10)
+                            </span>
+                        </div>
                         <textarea
                             id="marketplace_expectations"
                             rows="3"
@@ -534,20 +545,25 @@
                         @enderror
                     </div>
 
-                    <div class="pt-4 border-t border-gallery-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <p class="text-xs text-gallery-muted">
+                    <div class="pt-4 border-t border-gallery-border flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div class="text-xs text-gallery-muted space-y-1.5">
                             @if(! $this->isSubmittable)
-                                Complete all required fields, include at least one valid portfolio link, and accept both agreements to enable submission.
+                                <p class="font-semibold text-gallery-charcoal">To enable submission, please complete:</p>
+                                <ul class="list-disc list-inside space-y-0.5 text-rose-700">
+                                    @foreach($this->missingRequirements as $item)
+                                        <li wire:key="missing-req-{{ $loop->index }}">{{ $item }}</li>
+                                    @endforeach
+                                </ul>
                             @else
-                                Ready to submit under Policy {{ $policyVersion }}.
+                                <p class="text-emerald-700 font-medium">All requirements completed. Ready to submit under Policy {{ $policyVersion }}.</p>
                             @endif
-                        </p>
+                        </div>
 
                         <button
                             type="submit"
                             @disabled(! $this->isSubmittable)
                             wire:loading.attr="disabled"
-                            class="inline-flex items-center justify-center px-7 py-3.5 rounded-md text-xs uppercase tracking-wider font-semibold transition-all shadow-sm bg-gallery-accent text-white hover:bg-gallery-accent-hover disabled:opacity-40 disabled:cursor-not-allowed"
+                            class="shrink-0 inline-flex items-center justify-center px-7 py-3.5 rounded-md text-xs uppercase tracking-wider font-semibold transition-all shadow-sm bg-gallery-accent text-white hover:bg-gallery-accent-hover disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                             <span wire:loading.remove wire:target="submit">Submit Artist Application</span>
                             <span wire:loading wire:target="submit">Submitting Application...</span>

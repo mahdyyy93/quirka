@@ -24,7 +24,7 @@ class StoreArtistApplicationRequest extends FormRequest
      */
     public static function applicationRules(): array
     {
-        $bioMin = (int) config('artist_application.bio_min_length', 30);
+        $bioMin = (int) config('artist_application.bio_min_length', 15);
         $bioMax = (int) config('artist_application.bio_max_length', 1000);
 
         return [
@@ -35,10 +35,10 @@ class StoreArtistApplicationRequest extends FormRequest
             'portfolio_links' => ['required', 'array', 'min:1', 'max:10'],
             'portfolio_links.*.platform' => ['required', 'string', 'min:2', 'max:60'],
             'portfolio_links.*.url' => ['required', 'string', 'max:500', 'url:http,https'],
-            'why_join_quirka' => ['required', 'string', 'min:20', 'max:2000'],
+            'why_join_quirka' => ['required', 'string', 'min:10', 'max:2000'],
             'sold_online_before' => ['required', 'boolean'],
             'previous_sales_channels' => ['nullable', 'string', 'max:500'],
-            'marketplace_expectations' => ['required', 'string', 'min:20', 'max:2000'],
+            'marketplace_expectations' => ['required', 'string', 'min:10', 'max:2000'],
             'accept_policy' => ['accepted'],
             'confirm_accuracy' => ['accepted'],
         ];

@@ -26,7 +26,11 @@ class ArtistApplicationService
      */
     public function eligibilityFor(User $user): array
     {
-        $latest = $user->artistApplications()->first();
+        /** @var ArtistApplication|null $latest */
+        $latest = ArtistApplication::where('user_id', $user->id)
+            ->latest('submitted_at')
+            ->latest('id')
+            ->first();
 
         if ($user->isArtist()) {
             return [
@@ -46,7 +50,10 @@ class ArtistApplicationService
             ];
         }
 
-        $active = $user->artistApplications()->active()->first();
+        /** @var ArtistApplication|null $active */
+        $active = ArtistApplication::where('user_id', $user->id)
+            ->active()
+            ->first();
 
         if ($active) {
             return [

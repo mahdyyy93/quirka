@@ -140,6 +140,33 @@ class ArtistApplicationSubmissionTest extends TestCase
         $this->assertFalse($customer->hasRole('artist'));
     }
 
+    public function test_livewire_normalizes_schemeless_url_and_reports_missing_requirements(): void
+    {
+        $customer = $this->createCustomer();
+
+        Livewire::actingAs($customer)
+            ->test(BecomeArtist::class)
+            ->assertSet('isSubmittable', false)
+            ->set('artist_display_name', 'Salma Studio')
+            ->set('short_bio', 'Mixed media artist from Alexandria.')
+            ->call('toggleStyle', 'Abstract')
+            ->set('portfolio_links.0.url', 'instagram.com/salmastudio')
+            ->set('why_join_quirka', 'I want to reach collectors.')
+            ->set('sold_online_before', '0')
+            ->set('marketplace_expectations', 'Quality framing and delivery.')
+            ->set('accept_policy', true)
+            ->set('confirm_accuracy', true)
+            ->assertSet('missingRequirements', [])
+            ->assertSet('isSubmittable', true)
+            ->call('submit')
+            ->assertHasNoErrors();
+
+        $application = ArtistApplication::where('user_id', $customer->id)->firstOrFail();
+        $this->assertEquals([
+            ['platform' => 'Instagram', 'url' => 'https://instagram.com/salmastudio'],
+        ], $application->portfolio_links);
+    }
+
     public function test_backend_validation_rejects_missing_links_invalid_urls_and_missing_consent(): void
     {
         $customer = $this->createCustomer();

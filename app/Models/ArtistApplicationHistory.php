@@ -19,20 +19,23 @@ class ArtistApplicationHistory extends Model
         'created_at',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'from_status' => ArtistApplicationStatus::class,
-            'to_status' => ArtistApplicationStatus::class,
-            'created_at' => 'immutable_datetime',
-        ];
-    }
+    protected $casts = [
+        'from_status' => ArtistApplicationStatus::class,
+        'to_status' => ArtistApplicationStatus::class,
+        'created_at' => 'immutable_datetime',
+    ];
 
+    /**
+     * @return BelongsTo<ArtistApplication, $this>
+     */
     public function application(): BelongsTo
     {
         return $this->belongsTo(ArtistApplication::class, 'artist_application_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function actor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'actor_id');

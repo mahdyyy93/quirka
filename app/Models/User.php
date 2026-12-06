@@ -102,11 +102,17 @@ class User extends Authenticatable
         return $this->hasOne(Cart::class);
     }
 
+    /**
+     * @return HasMany<ArtistApplication, $this>
+     */
     public function artistApplications(): HasMany
     {
         return $this->hasMany(ArtistApplication::class)->latest('submitted_at')->latest('id');
     }
 
+    /**
+     * @return HasOne<ArtistApplication, $this>
+     */
     public function latestArtistApplication(): HasOne
     {
         return $this->hasOne(ArtistApplication::class)->latestOfMany('id');

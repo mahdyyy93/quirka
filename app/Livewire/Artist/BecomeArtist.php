@@ -20,12 +20,12 @@ class BecomeArtist extends Component
 
     public string $short_bio = '';
 
-    /** @var list<string> */
+    /** @var array<int, string> */
     public array $selected_styles = [];
 
     public string $custom_style_input = '';
 
-    /** @var list<array{platform: string, custom_platform: string, url: string}> */
+    /** @var array<int, array{platform: string, custom_platform: string, url: string}> */
     public array $portfolio_links = [];
 
     public string $why_join_quirka = '';
@@ -182,54 +182,78 @@ class BecomeArtist extends Component
         $this->showReapplyForm = true;
     }
 
+    /**
+     * @return list<string>
+     */
     #[Computed]
-    public function isSubmittable(): bool
+    public function missingRequirements(): array
     {
-        $bioMin = (int) config('artist_application.bio_min_length', 30);
+        $missing = [];
+        $bioMin = (int) config('artist_application.bio_min_length', 15);
         $bioMax = (int) config('artist_application.bio_max_length', 1000);
         $bioLength = mb_strlen(trim($this->short_bio));
 
         if (mb_strlen(trim($this->artist_display_name)) < 2) {
-            return false;
+            $missing[] = 'Artist Display Name (at least 2 characters)';
         }
 
-        if ($bioLength < $bioMin || $bioLength > $bioMax) {
-            return false;
+        if ($bioLength < $bioMin) {
+            $missing[] = "Short Artist Biography (at least {$bioMin} characters — currently {$bioLength})";
+        } elseif ($bioLength > $bioMax) {
+            $missing[] = "Short Artist Biography must be {$bioMax} characters or fewer";
         }
 
         if (count($this->selected_styles) < 1) {
-            return false;
+            $pendingCustom = trim($this->custom_style_input);
+            $missing[] = $pendingCustom !== ''
+                ? "Click \"+ Add Style\" to add \"{$pendingCustom}\" or select an artistic style"
+                : 'Select or add at least 1 Artistic Style';
         }
 
         $resolvedLinks = $this->resolvedPortfolioLinks();
         if (count($resolvedLinks) < 1) {
-            return false;
+            $missing[] = 'Add at least 1 external portfolio or social media link';
+        } else {
+            foreach ($resolvedLinks as $idx => $link) {
+                $num = $idx + 1;
+                if (mb_strlen($link['platform']) < 2) {
+                    $missing[] = "Specify a platform name for Profile #{$num}";
+                }
+                if (! $this->isValidHttpUrl($link['url'])) {
+                    $missing[] = "Enter a valid URL for Profile #{$num} (e.g., https://instagram.com/yourhandle)";
+                }
+            }
         }
 
-        foreach ($resolvedLinks as $link) {
-            if (mb_strlen($link['platform']) < 2 || filter_var($link['url'], FILTER_VALIDATE_URL) === false) {
-                return false;
-            }
-
-            $scheme = parse_url($link['url'], PHP_URL_SCHEME);
-            if (! in_array(strtolower((string) $scheme), ['http', 'https'], true)) {
-                return false;
-            }
-        }
-
-        if (mb_strlen(trim($this->why_join_quirka)) < 20) {
-            return false;
+        $whyLength = mb_strlen(trim($this->why_join_quirka));
+        if ($whyLength < 10) {
+            $missing[] = "Why do you want to join Quirka? (at least 10 characters — currently {$whyLength})";
         }
 
         if (! in_array($this->sold_online_before, ['0', '1'], true)) {
-            return false;
+            $missing[] = 'Select Yes or No for whether you have sold artwork online before';
         }
 
-        if (mb_strlen(trim($this->marketplace_expectations)) < 20) {
-            return false;
+        $expectationsLength = mb_strlen(trim($this->marketplace_expectations));
+        if ($expectationsLength < 10) {
+            $missing[] = "What do you expect from Quirka as a marketplace? (at least 10 characters — currently {$expectationsLength})";
         }
 
-        return $this->accept_policy && $this->confirm_accuracy;
+        if (! $this->accept_policy) {
+            $missing[] = "Check \"I have read and agree to Quirka's Artist Policy\"";
+        }
+
+        if (! $this->confirm_accuracy) {
+            $missing[] = 'Check the information accuracy & artwork rights confirmation';
+        }
+
+        return $missing;
+    }
+
+    #[Computed]
+    public function isSubmittable(): bool
+    {
+        return $this->missingRequirements() === [];
     }
 
     public function submit(ArtistApplicationService $service): void
@@ -294,9 +318,35 @@ class BecomeArtist extends Component
             'suggestedStyles' => config('artist_application.artistic_styles', []),
             'suggestedPlatforms' => config('artist_application.social_platforms', []),
             'bioMax' => (int) config('artist_application.bio_max_length', 1000),
-            'bioMin' => (int) config('artist_application.bio_min_length', 30),
+            'bioMin' => (int) config('artist_application.bio_min_length', 15),
             'policyVersion' => (string) config('artist_application.policy_version', '2026-11-v1'),
         ]);
+    }
+
+    protected function isValidHttpUrl(string $url): bool
+    {
+        if (filter_var($url, FILTER_VALIDATE_URL) === false) {
+            return false;
+        }
+
+        $scheme = parse_url($url, PHP_URL_SCHEME);
+
+        return in_array(strtolower((string) $scheme), ['http', 'https'], true);
+    }
+
+    protected function normalizePortfolioUrl(string $url): string
+    {
+        $trimmed = trim($url);
+
+        if ($trimmed === '') {
+            return '';
+        }
+
+        if (! preg_match('/^[a-z][a-z0-9+.-]*:\/\//i', $trimmed) && preg_match('/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i', $trimmed)) {
+            return 'https://'.$trimmed;
+        }
+
+        return $trimmed;
     }
 
     /**
@@ -307,15 +357,15 @@ class BecomeArtist extends Component
         $resolved = [];
 
         foreach ($this->portfolio_links as $row) {
-            $platform = trim((string) ($row['platform'] ?? ''));
+            $platform = trim($row['platform']);
             if ($platform === 'Other') {
-                $custom = trim((string) ($row['custom_platform'] ?? ''));
+                $custom = trim($row['custom_platform']);
                 $platform = $custom !== '' ? $custom : 'Other';
             }
 
             $resolved[] = [
                 'platform' => $platform,
-                'url' => trim((string) ($row['url'] ?? '')),
+                'url' => $this->normalizePortfolioUrl($row['url']),
             ];
         }
 

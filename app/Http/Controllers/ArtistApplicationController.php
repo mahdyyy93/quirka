@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreArtistApplicationRequest;
+use App\Models\User;
 use App\Services\ArtistApplicationService;
 use DomainException;
 use Illuminate\Http\JsonResponse;
@@ -14,7 +15,7 @@ class ArtistApplicationController extends Controller
 
     public function status(Request $request): JsonResponse
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = $request->user();
         $eligibility = $this->service->eligibilityFor($user);
 
@@ -28,7 +29,7 @@ class ArtistApplicationController extends Controller
 
     public function store(StoreArtistApplicationRequest $request): JsonResponse
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = $request->user();
 
         try {

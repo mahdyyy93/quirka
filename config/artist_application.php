@@ -7,7 +7,7 @@ return [
 
     'reapplication_cooldown_days' => (int) env('ARTIST_REAPPLICATION_COOLDOWN_DAYS', 7),
 
-    'bio_min_length' => 30,
+    'bio_min_length' => 15,
     'bio_max_length' => 1000,
 
     'artistic_styles' => [
