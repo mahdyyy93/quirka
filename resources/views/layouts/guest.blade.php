@@ -9,7 +9,7 @@
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600|playfair-display:400,500,600,700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=inter-tight:400,500,600,700|instrument-serif:400,400i&display=swap" rel="stylesheet" />
 
         @include('partials.theme-init')
 
@@ -17,11 +17,6 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-gallery-canvas text-gallery-charcoal selection:bg-gallery-accent/30 min-h-screen">
-        <!-- Botanical wall layer -->
-        <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-wall-speckle" aria-hidden="true">
-            <div class="w-full h-full bg-botanical-layer"
-                 style="background-image: url('{{ asset('images/pressed-flowers-bg.svg') }}?v={{ filemtime(public_path('images/pressed-flowers-bg.svg')) }}');"></div>
-        </div>
 
         <div class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-10">
             <x-theme-toggle class="absolute top-4 right-4" />

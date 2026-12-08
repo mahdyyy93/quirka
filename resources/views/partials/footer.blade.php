@@ -1,15 +1,15 @@
-<footer class="bg-gallery-ivory border-t border-gallery-border mt-20 sm:mt-28 py-16 text-gallery-charcoal">
+<footer class="bg-gallery-ivory border-t border-gallery-charcoal mt-20 sm:mt-28 py-16 text-gallery-charcoal">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-gallery-border">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-gallery-charcoal">
             {{-- Brand Column --}}
             <div class="md:col-span-5 space-y-4">
                 <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold">Contemporary Art Editions</span>
-                <h3 class="font-serif text-3xl font-normal tracking-tight text-gallery-charcoal">Quirka</h3>
+                <x-wordmark class="block text-4xl" />
                 <p class="text-sm text-gallery-muted leading-relaxed max-w-sm">
                     Connecting collectors with curated, on-demand museum-grade prints by independent artists. Handcrafted solid wood framing and archival pigment printing.
                 </p>
                 <div class="pt-1">
-                    <span class="inline-block px-3 py-1 bg-gallery-cream text-gallery-charcoal text-xs font-medium rounded-full border border-gallery-border">
+                    <span class="inline-block px-3 py-1 text-gallery-charcoal text-xs font-medium uppercase tracking-wider border border-gallery-charcoal">
                         Archival Fine Art Standards
                     </span>
                 </div>

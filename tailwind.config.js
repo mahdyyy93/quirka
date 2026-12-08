@@ -17,6 +17,7 @@ export default {
                     cream: 'var(--color-gallery-cream)',
                     charcoal: 'var(--color-gallery-charcoal)',
                     accent: 'var(--color-gallery-accent)',
+                    signal: 'var(--color-gallery-signal)',
                     'accent-hover': 'var(--color-gallery-accent-hover)',
                     muted: 'var(--color-gallery-muted)',
                     border: 'var(--color-gallery-border)',
@@ -24,9 +25,17 @@ export default {
                     'frame-backing': 'var(--color-gallery-frame-backing)',
                 },
             },
+            // Editorial Mono: one grotesk everywhere. `font-serif` is kept as an alias so
+            // existing headings pick it up; `font-display` is the italic-friendly serif
+            // used only for shelf headings and artwork titles.
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
-                serif: ['Playfair Display', ...defaultTheme.fontFamily.serif],
+                sans: ['Inter Tight', ...defaultTheme.fontFamily.sans],
+                serif: ['Inter Tight', ...defaultTheme.fontFamily.sans],
+                display: ['Instrument Serif', ...defaultTheme.fontFamily.serif],
+            },
+            // Square corners; `rounded-full` is kept for avatars, badges and dots.
+            borderRadius: {
+                none: '0', sm: '0', DEFAULT: '0', md: '0', lg: '0', xl: '0', '2xl': '0', '3xl': '0',
             },
         },
     },

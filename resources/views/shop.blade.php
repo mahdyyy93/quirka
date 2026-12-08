@@ -7,28 +7,28 @@
                 $sectionLink = 'text-xs font-semibold uppercase tracking-wider text-gallery-muted hover:text-gallery-charcoal transition-colors whitespace-nowrap';
             @endphp
 
-            {{-- 1. Compact hero: what Quirka is, in two lines --}}
-            <section class="mb-8 lg:mb-10 text-center max-w-3xl mx-auto">
-                <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal leading-tight text-gallery-charcoal tracking-tight">
-                    Original art by independent artists, printed &amp; framed to order.
+            {{-- 1. Hero: oversized grotesk, ruled footer with the pitch and CTAs --}}
+            <section class="mb-10 lg:mb-14 pt-4 lg:pt-8">
+                <h1 class="font-sans font-semibold text-[clamp(3.5rem,12.5vw,11.75rem)] leading-[0.84] tracking-[-0.055em] text-gallery-charcoal">
+                    Art, printed<br>&amp; framed <span class="text-gallery-signal">to order.</span>
                 </h1>
-                <p class="mt-4 text-base text-gallery-muted leading-relaxed">
-                    Pick a design you love, choose how you want it printed, and we make it in Cairo.
-                </p>
-                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-                    <a href="#featured" class="inline-flex items-center justify-center bg-gallery-accent hover:bg-gallery-accent-hover text-white text-xs uppercase tracking-wider font-semibold px-7 py-3.5 rounded-md shadow-sm transition-colors">
-                        Shop the gallery
-                    </a>
-                    @if($canSell)
-                        <a href="{{ route('artist-applications.create') }}" class="inline-flex items-center justify-center border border-gallery-border bg-gallery-surface hover:border-gallery-muted text-gallery-charcoal text-xs uppercase tracking-wider font-semibold px-6 py-3.5 rounded-md transition-colors">
-                            Sell your designs
-                        </a>
-                    @endif
+                <div class="mt-8 lg:mt-10 pt-4 border-t border-gallery-charcoal grid md:grid-cols-2 gap-6 items-end">
+                    <p class="max-w-sm text-[17px] leading-snug text-gallery-charcoal">
+                        Original work from independent artists. Pick a design you love, choose how you want it printed, and we make it in Cairo.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-3 md:justify-self-end">
+                        <a href="#featured" class="btn-solid">Shop the gallery <span aria-hidden="true">&rarr;</span></a>
+                        @if($canSell)
+                            <a href="{{ route('artist-applications.create') }}" class="inline-flex items-center justify-center border border-gallery-charcoal text-gallery-charcoal hover:bg-gallery-charcoal hover:text-gallery-ivory text-[0.8125rem] font-medium uppercase tracking-[0.06em] px-5 py-[calc(1rem-1px)] transition-colors">
+                                Sell your designs
+                            </a>
+                        @endif
+                    </div>
                 </div>
             </section>
 
             {{-- 2. Trust strip --}}
-            <section class="mb-14 lg:mb-16 border-y border-gallery-border py-4" aria-label="Why Quirka">
+            <section class="mb-14 lg:mb-16 border-y border-gallery-charcoal py-4" aria-label="Why Quirka">
                 <ul class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-3 text-xs text-gallery-muted">
                     @foreach([
                         ['Archival, museum-grade prints', 'M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z'],
@@ -80,15 +80,15 @@
                     @foreach($productTypes as $type)
                         <li class="shrink-0">
                             @if($type['available'])
-                                <a href="#collection-grid" class="flex items-center gap-2.5 rounded-full border border-gallery-border bg-gallery-surface hover:border-gallery-muted pl-2 pr-5 py-2 text-sm font-medium text-gallery-charcoal transition-colors">
-                                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gallery-cream">
+                                <a href="#collection-grid" class="flex items-center gap-2.5 border border-gallery-border bg-gallery-surface hover:border-gallery-charcoal pl-2 pr-5 py-2 text-sm font-medium text-gallery-charcoal transition-colors">
+                                    <span class="flex h-8 w-8 items-center justify-center bg-gallery-cream">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><rect x="8" y="8" width="8" height="8"/></svg>
                                     </span>
                                     {{ $type['name'] }}
                                 </a>
                             @else
-                                <span class="flex items-center gap-2.5 rounded-full border border-dashed border-gallery-border pl-2 pr-4 py-2 text-sm text-gallery-muted" aria-disabled="true">
-                                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gallery-cream text-xs">&middot;&middot;&middot;</span>
+                                <span class="flex items-center gap-2.5 border border-dashed border-gallery-border pl-2 pr-4 py-2 text-sm text-gallery-muted" aria-disabled="true">
+                                    <span class="flex h-8 w-8 items-center justify-center bg-gallery-cream text-xs">&middot;&middot;&middot;</span>
                                     {{ $type['name'] }}
                                     <span class="text-[10px] uppercase tracking-wider">Soon</span>
                                 </span>
@@ -145,16 +145,11 @@
             @endif
 
 
-            {{-- Curated Collection Header --}}
+            {{-- Shelf header ("Now showing" style): display serif title, muted count on the right --}}
             <div id="featured" class="scroll-mt-24"></div>
-            <div id="collection-grid" class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-gallery-border pb-6">
-                <div>
-                    <h2 class="font-serif text-2xl sm:text-3xl font-normal text-gallery-charcoal tracking-tight">Featured products</h2>
-                    <p class="text-sm text-gallery-muted mt-1">Custom printed on archival paper, with handcrafted wooden frame options.</p>
-                </div>
-                <div class="text-xs text-gallery-muted font-medium bg-white px-3.5 py-1.5 rounded-full border border-gallery-border self-start md:self-end">
-                    <span>{{ $products->total() }} Works Available</span>
-                </div>
+            <div id="collection-grid" class="mb-7 flex items-baseline justify-between gap-4">
+                <h2 class="font-display text-4xl sm:text-[2.5rem] font-normal leading-none text-gallery-charcoal">Featured products</h2>
+                <span class="text-[13px] text-gallery-muted">{{ $products->total() }} works available</span>
             </div>
 
             {{-- Gallery Grid Component with Quick-Acquisition Modal --}}
@@ -252,7 +247,7 @@
                     }
                 }"
             >
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7">
                     @forelse($products as $product)
                         @php
                             $firstImage = $product->images->first();
@@ -294,21 +289,21 @@
                             ];
                         @endphp
 
-                        <div class="group flex flex-col bg-white rounded-lg border border-gallery-border hover:border-gallery-muted/40 hover:shadow-sm transition-all duration-300 overflow-hidden">
-                            {{-- Artwork Preview Area --}}
-                            <div class="relative aspect-[4/5] bg-[#F9F9F8] overflow-hidden p-6 sm:p-7 flex items-center justify-center">
-                                <a href="{{ route('shop.show', $product) }}" class="block w-full h-full relative focus:outline-none" aria-label="View {{ $product->title }}">
+                        <div class="group">
+                            {{-- Artwork: full-bleed 3:4, saturates on hover --}}
+                            <div class="relative aspect-[3/4] overflow-hidden bg-gallery-cream">
+                                <a href="{{ route('shop.show', $product) }}" class="block w-full h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gallery-charcoal" aria-label="View {{ $product->title }}">
                                     @if($firstImage)
                                         <img
                                             src="{{ Storage::url($firstImage->path) }}"
                                             alt="{{ $product->title }}"
                                             loading="lazy"
-                                            class="w-full h-full object-contain filter drop-shadow-[0_4px_16px_rgba(0,0,0,0.06)] group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                                            class="w-full h-full object-cover saturate-[0.9] group-hover:saturate-[1.2] group-hover:scale-[1.02] transition duration-500 ease-out"
                                         >
                                     @else
                                         <div class="w-full h-full flex flex-col items-center justify-center text-gallery-muted">
                                             <svg class="w-10 h-10 stroke-1 mb-2 text-gallery-muted/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                             </svg>
                                             <span class="text-xs uppercase tracking-wider text-gallery-muted">Print Preview</span>
                                         </div>
@@ -316,17 +311,17 @@
                                 </a>
 
                                 {{-- Quick View Action Overlay --}}
-                                <div class="absolute bottom-3 left-3 right-3 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 flex items-center gap-2">
+                                <div class="absolute bottom-3 left-3 right-3 opacity-0 translate-y-1 group-hover:opacity-100 group-focus-within:opacity-100 group-hover:translate-y-0 transition-all duration-200 flex items-center gap-2">
                                     <button
                                         type="button"
                                         @click="openQuickAcquire({{ json_encode($prodData) }})"
-                                        class="flex-1 bg-gallery-charcoal/90 hover:bg-gallery-charcoal text-white text-xs font-medium py-2.5 px-3 rounded-md shadow-sm backdrop-blur-sm transition-colors text-center"
+                                        class="btn-solid flex-1 !py-2.5 !px-3 !text-xs"
                                     >
                                         Quick Select
                                     </button>
                                     <a
                                         href="{{ route('shop.show', $product) }}"
-                                        class="bg-white/95 hover:bg-white text-gallery-charcoal p-2.5 rounded-md border border-gallery-border transition-colors shadow-sm"
+                                        class="bg-gallery-surface hover:bg-gallery-cream text-gallery-charcoal p-2.5 border border-gallery-charcoal transition-colors"
                                         title="View Details"
                                         aria-label="View details for {{ $product->title }}"
                                     >
@@ -337,31 +332,16 @@
                                 </div>
                             </div>
 
-                            {{-- Metadata Area --}}
-                            <div class="p-4 sm:p-5 flex flex-col flex-1 justify-between bg-white border-t border-gallery-border/60">
-                                <div class="space-y-1">
-                                    <h3 class="font-medium text-base text-gallery-charcoal leading-snug line-clamp-1 group-hover:text-gallery-accent transition-colors">
-                                        <a href="{{ route('shop.show', $product) }}">
-                                            {{ $product->title }}
-                                        </a>
+                            {{-- Metadata --}}
+                            <div class="mt-3 flex items-baseline justify-between gap-3">
+                                <div class="min-w-0">
+                                    <h3 class="font-display text-[22px] leading-tight text-gallery-charcoal line-clamp-1">
+                                        <a href="{{ route('shop.show', $product) }}">{{ $product->title }}</a>
                                     </h3>
-                                    <p class="text-xs text-gallery-muted">
-                                        {{ $product->user?->name ?? 'Quirka Studio' }}
-                                    </p>
+                                    <p class="text-[13px] text-gallery-muted mt-0.5">{{ $product->user?->name ?? 'Quirka Studio' }}</p>
                                 </div>
-
-                                <div class="mt-4 pt-3 border-t border-gallery-border/60 flex items-baseline justify-between">
-                                    <div class="text-xs text-gallery-muted">
-                                        @if($uniqueSizes->isNotEmpty())
-                                            <span>{{ $uniqueSizes->count() }} sizes</span>
-                                        @else
-                                            <span>Archival Edition</span>
-                                        @endif
-                                    </div>
-                                    <div class="text-base font-semibold text-gallery-charcoal">
-                                        <span class="text-xs font-normal text-gallery-muted uppercase">EGP</span>
-                                        {{ number_format($product->price, 2) }}
-                                    </div>
+                                <div class="shrink-0 text-sm font-medium text-gallery-accent">
+                                    EGP {{ number_format($product->price, 2) }}
                                 </div>
                             </div>
                         </div>
