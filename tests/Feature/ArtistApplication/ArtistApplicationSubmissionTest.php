@@ -71,7 +71,7 @@ class ArtistApplicationSubmissionTest extends TestCase
 
         $this->get(route('shop.index'))
             ->assertOk()
-            ->assertSee('Become an artist / sell with us')
+            ->assertSee('Are you an artist?')
             ->assertSee('Sell your designs');
 
         $this->actingAs($customer)

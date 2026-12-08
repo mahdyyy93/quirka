@@ -2,201 +2,155 @@
     <div class="py-8 lg:py-14">
         <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
 
-            {{-- Modern Hero Section --}}
-            <section class="mb-16 lg:mb-20 border-b border-gallery-border pb-12 lg:pb-16">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-                    {{-- Text Column --}}
-                    <div class="lg:col-span-7 space-y-6">
-                        <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold block">
-                            Contemporary Fine Art &amp; Editions
-                        </span>
+            @php
+                $canSell = ! auth()->check() || (! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin'));
+                $sectionLink = 'text-xs font-semibold uppercase tracking-wider text-gallery-muted hover:text-gallery-charcoal transition-colors whitespace-nowrap';
+            @endphp
 
-                        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal leading-[1.14] text-gallery-charcoal tracking-tight">
-                            Curated art editions for contemporary living.
-                        </h1>
-
-                        <p class="text-base sm:text-lg text-gallery-muted max-w-xl leading-relaxed">
-                            Discover original works by independent artists, thoughtfully produced as museum-grade archival prints. Handcrafted wooden framing on demand with archival precision.
-                        </p>
-
-                        <div class="pt-2 flex flex-wrap items-center gap-4">
-                            <a href="#collection-grid" class="inline-flex items-center justify-center bg-gallery-accent hover:bg-gallery-accent-hover text-white text-xs uppercase tracking-wider font-semibold px-7 py-3.5 rounded-md shadow-sm transition-all duration-200">
-                                Explore The Collection
-                            </a>
-                            @if(! auth()->check() || (! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin')))
-                                <a href="{{ route('artist-applications.create') }}" class="inline-flex items-center justify-center border border-gallery-charcoal/30 bg-white/80 hover:bg-white hover:border-gallery-charcoal text-gallery-charcoal text-xs uppercase tracking-wider font-semibold px-6 py-3.5 rounded-md transition-all duration-200">
-                                    Become an artist / sell with us
-                                </a>
-                            @endif
-                            <span class="text-xs text-gallery-muted font-medium">
-                                Archival Standards &middot; Solid Wood Framing &middot; Cairo, Egypt
-                            </span>
-                        </div>
-                    </div>
-
-                    {{-- Hero Featured Artwork Showcase (Multi-Product Carousel) --}}
-                    <div class="lg:col-span-5">
-                        @if(isset($featuredProducts) && $featuredProducts->isNotEmpty())
-                            <div
-                                x-data="{
-                                    activeIndex: 0,
-                                    total: {{ $featuredProducts->count() }},
-                                    timer: null,
-                                    paused: false,
-                                    init() {
-                                        if (this.total > 1) {
-                                            this.startTimer();
-                                        }
-                                    },
-                                    startTimer() {
-                                        this.stopTimer();
-                                        this.timer = setInterval(() => {
-                                            if (!this.paused) {
-                                                this.next();
-                                            }
-                                        }, 5500);
-                                    },
-                                    stopTimer() {
-                                        if (this.timer) {
-                                            clearInterval(this.timer);
-                                            this.timer = null;
-                                        }
-                                    },
-                                    next() {
-                                        this.activeIndex = (this.activeIndex + 1) % this.total;
-                                    },
-                                    prev() {
-                                        this.activeIndex = (this.activeIndex - 1 + this.total) % this.total;
-                                    },
-                                    goTo(index) {
-                                        this.activeIndex = index;
-                                        if (this.total > 1) this.startTimer();
-                                    }
-                                }"
-                                @mouseenter="paused = true"
-                                @mouseleave="paused = false"
-                                class="group relative"
-                            >
-                                <div class="bg-white rounded-xl p-3 sm:p-4 border border-gallery-border shadow-sm hover:shadow-md transition-all duration-300">
-                                    {{-- Image Viewport --}}
-                                    <div class="aspect-[4/5] rounded-lg overflow-hidden bg-[#F9F9F8] relative">
-                                        @foreach($featuredProducts as $idx => $featuredProduct)
-                                            @php
-                                                $featuredImage = $featuredProduct->images->first();
-                                            @endphp
-                                            <a
-                                                href="{{ route('shop.show', $featuredProduct) }}"
-                                                x-show="activeIndex === {{ $idx }}"
-                                                x-transition:enter="transition ease-out duration-500"
-                                                x-transition:enter-start="opacity-0 scale-[0.99]"
-                                                x-transition:enter-end="opacity-100 scale-100"
-                                                x-transition:leave="transition ease-in duration-300 absolute inset-0"
-                                                x-transition:leave-start="opacity-100"
-                                                x-transition:leave-end="opacity-0"
-                                                @if($idx > 0) x-cloak @endif
-                                                class="block w-full h-full relative focus:outline-none"
-                                                aria-label="View {{ $featuredProduct->title }}"
-                                            >
-                                                @if($featuredImage)
-                                                    <img
-                                                        src="{{ Storage::url($featuredImage->path) }}"
-                                                        alt="{{ $featuredProduct->title }}"
-                                                        class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700 ease-out"
-                                                    >
-                                                @else
-                                                    <div class="w-full h-full flex flex-col items-center justify-center text-gallery-muted">
-                                                        <svg class="w-12 h-12 mb-2 stroke-1 text-gallery-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                                        </svg>
-                                                        <span class="text-xs uppercase tracking-wider text-gallery-muted">Featured Artwork</span>
-                                                    </div>
-                                                @endif
-                                            </a>
-                                        @endforeach
-
-                                        {{-- Prev / Next Controls when multiple featured products exist --}}
-                                        @if($featuredProducts->count() > 1)
-                                            <div class="absolute inset-x-3 top-1/2 -translate-y-1/2 flex items-center justify-between pointer-events-none z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                                                <button
-                                                    type="button"
-                                                    @click.prevent="prev()"
-                                                    class="pointer-events-auto w-9 h-9 rounded-full bg-white/90 hover:bg-white text-gallery-charcoal shadow-sm border border-gallery-border flex items-center justify-center transition-transform hover:scale-105 focus:outline-none"
-                                                    aria-label="Previous Featured Artwork"
-                                                >
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-                                                    </svg>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    @click.prevent="next()"
-                                                    class="pointer-events-auto w-9 h-9 rounded-full bg-white/90 hover:bg-white text-gallery-charcoal shadow-sm border border-gallery-border flex items-center justify-center transition-transform hover:scale-105 focus:outline-none"
-                                                    aria-label="Next Featured Artwork"
-                                                >
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        @endif
-                                    </div>
-
-                                    {{-- Metadata Footer for Active Slide --}}
-                                    <div class="mt-3.5 px-1 pb-1 relative min-h-[60px]">
-                                        @foreach($featuredProducts as $idx => $featuredProduct)
-                                            <div
-                                                x-show="activeIndex === {{ $idx }}"
-                                                @if($idx > 0) x-cloak @endif
-                                                class="flex items-baseline justify-between gap-4"
-                                            >
-                                                <div class="min-w-0">
-                                                    <span class="text-[11px] uppercase tracking-wider text-gallery-muted font-medium block">
-                                                        Exhibition Highlight @if($featuredProducts->count() > 1) ({{ $idx + 1 }}/{{ $featuredProducts->count() }}) @endif
-                                                    </span>
-                                                    <a href="{{ route('shop.show', $featuredProduct) }}" class="font-medium text-base text-gallery-charcoal hover:text-gallery-accent transition-colors truncate block">
-                                                        {{ $featuredProduct->title }}
-                                                    </a>
-                                                    <span class="block text-xs text-gallery-muted mt-0.5">
-                                                        {{ $featuredProduct->user?->name ?? 'Quirka Studio' }}
-                                                    </span>
-                                                </div>
-                                                <div class="text-right shrink-0">
-                                                    <span class="text-[10px] uppercase tracking-wider text-gallery-muted font-medium block">From</span>
-                                                    <div class="text-base font-semibold text-gallery-charcoal">
-                                                        <span class="text-xs font-normal text-gallery-muted uppercase">EGP</span> {{ number_format($featuredProduct->price, 2) }}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    </div>
-
-                                    {{-- Interactive Pagination Indicator Dashes --}}
-                                    @if($featuredProducts->count() > 1)
-                                        <div class="mt-3 pt-2.5 border-t border-gallery-border/60 flex items-center justify-center gap-2">
-                                            @foreach($featuredProducts as $idx => $featuredProduct)
-                                                <button
-                                                    type="button"
-                                                    @click="goTo({{ $idx }})"
-                                                    :class="activeIndex === {{ $idx }} ? 'w-7 bg-gallery-accent' : 'w-2 bg-gallery-border hover:bg-gallery-muted/50'"
-                                                    class="h-1.5 rounded-full transition-all duration-300 focus:outline-none"
-                                                    aria-label="Show featured artwork {{ $idx + 1 }}: {{ $featuredProduct->title }}"
-                                                ></button>
-                                            @endforeach
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
-                        @endif
-                    </div>
+            {{-- 1. Compact hero: what Quirka is, in two lines --}}
+            <section class="mb-8 lg:mb-10 text-center max-w-3xl mx-auto">
+                <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal leading-tight text-gallery-charcoal tracking-tight">
+                    Original art by independent artists, printed &amp; framed to order.
+                </h1>
+                <p class="mt-4 text-base text-gallery-muted leading-relaxed">
+                    Pick a design you love, choose how you want it printed, and we make it in Cairo.
+                </p>
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <a href="#featured" class="inline-flex items-center justify-center bg-gallery-accent hover:bg-gallery-accent-hover text-white text-xs uppercase tracking-wider font-semibold px-7 py-3.5 rounded-md shadow-sm transition-colors">
+                        Shop the gallery
+                    </a>
+                    @if($canSell)
+                        <a href="{{ route('artist-applications.create') }}" class="inline-flex items-center justify-center border border-gallery-border bg-gallery-surface hover:border-gallery-muted text-gallery-charcoal text-xs uppercase tracking-wider font-semibold px-6 py-3.5 rounded-md transition-colors">
+                            Sell your designs
+                        </a>
+                    @endif
                 </div>
             </section>
 
+            {{-- 2. Trust strip --}}
+            <section class="mb-14 lg:mb-16 border-y border-gallery-border py-4" aria-label="Why Quirka">
+                <ul class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-3 text-xs text-gallery-muted">
+                    @foreach([
+                        ['Archival, museum-grade prints', 'M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z'],
+                        ['Made to order, no waste', 'M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9'],
+                        ['Delivered across Egypt', 'M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12'],
+                        ['Artists earn on every sale', 'M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z'],
+                    ] as [$label, $icon])
+                        <li class="flex items-center gap-2.5 lg:justify-center">
+                            <svg class="w-5 h-5 shrink-0 text-gallery-charcoal" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}"/></svg>
+                            <span class="font-medium">{{ $label }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+
+            {{-- 3. Shop by design (admin-featured designs) --}}
+            @if($featuredProducts->isNotEmpty())
+                <section class="mb-14 lg:mb-16" aria-labelledby="shop-by-design">
+                    <div class="flex items-end justify-between gap-4 mb-5">
+                        <div>
+                            <h2 id="shop-by-design" class="font-serif text-2xl sm:text-3xl font-normal text-gallery-charcoal tracking-tight">Shop by design</h2>
+                            <p class="text-sm text-gallery-muted mt-1">Every design can be printed on different products.</p>
+                        </div>
+                        <a href="#collection-grid" class="{{ $sectionLink }}">All designs &rarr;</a>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                        @foreach($featuredProducts->take(8) as $design)
+                            @php $designImage = $design->images->first(); @endphp
+                            <a href="{{ route('shop.show', $design) }}" class="group relative block aspect-[4/5] overflow-hidden rounded-lg border border-gallery-border bg-gallery-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-gallery-muted">
+                                @if($designImage)
+                                    <img src="{{ Storage::url($designImage->path) }}" alt="{{ $design->title }}" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out">
+                                @endif
+                                <div class="absolute inset-x-0 bottom-0 p-3 sm:p-4 pt-12 bg-gradient-to-t from-black/70 to-transparent">
+                                    <p class="text-sm font-medium text-white leading-snug line-clamp-1">{{ $design->title }}</p>
+                                    <p class="text-xs text-white/75 line-clamp-1">{{ $design->user?->name ?? 'Quirka Studio' }}</p>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
+            {{-- 4. Shop by product --}}
+            <section class="mb-14 lg:mb-16" aria-labelledby="shop-by-product">
+                <div class="flex items-end justify-between gap-4 mb-5">
+                    <h2 id="shop-by-product" class="font-serif text-2xl sm:text-3xl font-normal text-gallery-charcoal tracking-tight">Shop by product</h2>
+                </div>
+                <ul class="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0" style="scrollbar-width: none">
+                    @foreach($productTypes as $type)
+                        <li class="shrink-0">
+                            @if($type['available'])
+                                <a href="#collection-grid" class="flex items-center gap-2.5 rounded-full border border-gallery-border bg-gallery-surface hover:border-gallery-muted pl-2 pr-5 py-2 text-sm font-medium text-gallery-charcoal transition-colors">
+                                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gallery-cream">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><rect x="8" y="8" width="8" height="8"/></svg>
+                                    </span>
+                                    {{ $type['name'] }}
+                                </a>
+                            @else
+                                <span class="flex items-center gap-2.5 rounded-full border border-dashed border-gallery-border pl-2 pr-4 py-2 text-sm text-gallery-muted" aria-disabled="true">
+                                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gallery-cream text-xs">&middot;&middot;&middot;</span>
+                                    {{ $type['name'] }}
+                                    <span class="text-[10px] uppercase tracking-wider">Soon</span>
+                                </span>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+
+            {{-- 5. Explore artists --}}
+            @if($artists->isNotEmpty() || $canSell)
+                <section class="mb-14 lg:mb-16" aria-labelledby="explore-artists">
+                    <div class="flex items-end justify-between gap-4 mb-5">
+                        <div>
+                            <h2 id="explore-artists" class="font-serif text-2xl sm:text-3xl font-normal text-gallery-charcoal tracking-tight">Explore artists</h2>
+                            <p class="text-sm text-gallery-muted mt-1">The independent creators behind the designs.</p>
+                        </div>
+                    </div>
+                    <ul class="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x" style="scrollbar-width: none">
+                        @foreach($artists as $artist)
+                            <li class="snap-start shrink-0 w-64 rounded-lg border border-gallery-border bg-gallery-surface p-4">
+                                <div class="flex items-center gap-3">
+                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gallery-cream border border-gallery-border text-sm font-semibold text-gallery-charcoal" aria-hidden="true">
+                                        {{ \Illuminate\Support\Str::of($artist->name)->substr(0, 1)->upper() }}
+                                    </span>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-medium text-gallery-charcoal truncate">{{ $artist->name }}</p>
+                                        <p class="text-xs text-gallery-muted">{{ $artist->works_count }} {{ \Illuminate\Support\Str::plural('design', $artist->works_count) }}</p>
+                                    </div>
+                                </div>
+                                <div class="mt-4 grid grid-cols-3 gap-1.5">
+                                    @foreach($artist->products->take(3) as $work)
+                                        @php $workImage = $work->images->first(); @endphp
+                                        <a href="{{ route('shop.show', $work) }}" class="block aspect-square overflow-hidden rounded-md bg-gallery-cream" aria-label="{{ $work->title }}">
+                                            @if($workImage)
+                                                <img src="{{ Storage::url($workImage->path) }}" alt="" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                                            @endif
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </li>
+                        @endforeach
+                        @if($canSell)
+                            <li class="snap-start shrink-0 w-64">
+                                <a href="{{ route('artist-applications.create') }}" class="flex h-full min-h-[11rem] flex-col items-start justify-between rounded-lg border border-dashed border-gallery-border hover:border-gallery-muted p-4 transition-colors">
+                                    <span class="text-sm font-medium text-gallery-charcoal">Are you an artist?</span>
+                                    <span class="text-xs text-gallery-muted leading-relaxed">Upload your designs and we print, frame and ship them. You earn on every sale.</span>
+                                    <span class="{{ $sectionLink }}">Sell your designs &rarr;</span>
+                                </a>
+                            </li>
+                        @endif
+                    </ul>
+                </section>
+            @endif
+
+
             {{-- Curated Collection Header --}}
+            <div id="featured" class="scroll-mt-24"></div>
             <div id="collection-grid" class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-gallery-border pb-6">
                 <div>
-                    <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold block mb-1">Curated Catalogue</span>
-                    <h2 class="font-serif text-3xl font-normal text-gallery-charcoal tracking-tight">The Art Collection</h2>
-                    <p class="text-sm text-gallery-muted mt-1">Each work is custom printed on archival paper with options for handcrafted wooden frames.</p>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-normal text-gallery-charcoal tracking-tight">Featured products</h2>
+                    <p class="text-sm text-gallery-muted mt-1">Custom printed on archival paper, with handcrafted wooden frame options.</p>
                 </div>
                 <div class="text-xs text-gallery-muted font-medium bg-white px-3.5 py-1.5 rounded-full border border-gallery-border self-start md:self-end">
                     <span>{{ $products->total() }} Works Available</span>

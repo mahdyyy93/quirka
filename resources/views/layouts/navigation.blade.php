@@ -74,6 +74,7 @@
 
             <!-- Right Side Action Cluster (Sell + Cart + Auth) -->
             <div class="hidden sm:flex sm:items-center sm:gap-3 shrink-0 ms-6">
+                <x-theme-toggle />
                 @if(! auth()->check() || (! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin')))
                     <a href="{{ route('artist-applications.create') }}"
                        class="inline-flex items-center px-3.5 py-2 rounded-md border border-gallery-accent/40 bg-white hover:bg-gallery-cream text-gallery-accent text-xs font-semibold transition-colors shadow-2xs whitespace-nowrap">
@@ -87,13 +88,12 @@
                     x-on:cart-updated.window="if ($event.detail && typeof $event.detail.cartCount !== 'undefined') count = $event.detail.cartCount"
                     class="relative"
                 >
-                    <a href="{{ route('cart.index') }}" class="group relative inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-gallery-cream/70 hover:bg-gallery-cream text-gallery-charcoal text-xs font-medium border border-gallery-border hover:border-gallery-muted/40 transition-colors">
-                        <svg class="w-4 h-4 text-gallery-charcoal group-hover:text-gallery-accent transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <a href="{{ route('cart.index') }}" class="group relative inline-flex items-center justify-center p-2 rounded-md text-gallery-charcoal hover:bg-gallery-cream focus:outline-none transition-colors" aria-label="Cart">
+                        <svg class="w-5 h-5 group-hover:text-gallery-accent transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                         </svg>
-                        <span>Cart</span>
                         <template x-if="count > 0">
-                            <span x-text="count" class="bg-gallery-accent text-white text-[11px] font-semibold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">
+                            <span x-text="count" class="absolute top-0 right-0 bg-gallery-accent text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center">
                                 {{ $cartCount }}
                             </span>
                         </template>
@@ -154,6 +154,7 @@
 
             <!-- Mobile Hamburger button -->
             <div class="flex items-center sm:hidden gap-2">
+                <x-theme-toggle />
                 <div
                     x-data="{ count: {{ $cartCount }} }"
                     x-on:cart-updated.window="if ($event.detail && typeof $event.detail.cartCount !== 'undefined') count = $event.detail.cartCount"

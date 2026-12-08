@@ -69,8 +69,10 @@
 }
 
 /* ==========================================================
-   Theme: Warm Charcoal (scoped to <body class="theme-charcoal">)
-   Remove the class from the layout to revert to Warm Cream.
+   Theme: Warm Charcoal (dark mode, scoped to <html class="theme-charcoal">)
+   Toggled by <x-theme-toggle>; the saved/system choice is applied
+   before paint by partials/theme-init.blade.php. Without the class
+   the site renders in Warm Cream.
    ========================================================== */
 .theme-charcoal {
     --color-gallery-ivory: #1e1b18;
@@ -78,8 +80,10 @@
     --color-gallery-surface: #2a2622;
     --color-gallery-charcoal: #ede6da;
     --color-gallery-muted: #a79f92;
-    --color-gallery-accent: #3f8a74;
-    --color-gallery-accent-hover: #5fa08c;
+    --color-gallery-accent: #b73838;
+    --color-gallery-accent-hover: #c84545;
+    --color-gallery-accent-soft: #d6a8a2; /* low-key accent for text/links */
+    --color-gallery-neutral-fill: #3a342e; /* selected states, active pills */
     --color-gallery-border: #3a342e;
     --color-gallery-frame-backing: #2f2a25;
     color-scheme: dark;
@@ -101,7 +105,7 @@
 .theme-charcoal .bg-gray-50, .theme-charcoal .bg-stone-50, .theme-charcoal .bg-zinc-50 { background-color: #26221e; }
 .theme-charcoal .bg-gray-100, .theme-charcoal .bg-stone-100, .theme-charcoal .bg-zinc-100, .theme-charcoal .bg-neutral-100 { background-color: #302b26; }
 .theme-charcoal .bg-gray-200, .theme-charcoal .bg-stone-200 { background-color: #3a342e; }
-.theme-charcoal .bg-gray-900 { background-color: #3f8a74; }
+.theme-charcoal .bg-gray-900 { background-color: var(--color-gallery-neutral-fill); }
 .theme-charcoal .hover\:bg-gray-50:hover, .theme-charcoal .hover\:bg-stone-50:hover { background-color: #302b26; }
 .theme-charcoal .hover\:bg-gray-100:hover, .theme-charcoal .hover\:bg-stone-100:hover { background-color: #3a342e; }
 
@@ -115,9 +119,9 @@
 .theme-charcoal .border-gray-100, .theme-charcoal .border-gray-200, .theme-charcoal .border-stone-200,
 .theme-charcoal .border-zinc-200 { border-color: #3a342e; }
 .theme-charcoal .border-gray-300, .theme-charcoal .border-stone-300 { border-color: #4a433b; }
-.theme-charcoal .border-gray-900 { border-color: #3f8a74; }
+.theme-charcoal .border-gray-900 { border-color: #6b6258; }
 .theme-charcoal .divide-stone-200 > :not([hidden]) ~ :not([hidden]) { border-color: #3a342e; }
-.theme-charcoal .ring-gray-900, .theme-charcoal .ring-stone-800 { --tw-ring-color: #5fa08c; }
+.theme-charcoal .ring-gray-900, .theme-charcoal .ring-stone-800 { --tw-ring-color: #6b6258; }
 
 /* Form controls */
 .theme-charcoal input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="file"]),
@@ -137,13 +141,31 @@
 }
 
 /* Elements that use the "charcoal" text color as a dark fill (selected options, etc.) */
-.theme-charcoal .bg-gallery-charcoal { background-color: #3f8a74; color: #fff; }
-.theme-charcoal .border-gallery-charcoal { border-color: #5fa08c; }
-.theme-charcoal .hover\:bg-gallery-charcoal:hover { background-color: #3f8a74; }
+.theme-charcoal .bg-gallery-charcoal { background-color: var(--color-gallery-neutral-fill); color: var(--color-gallery-charcoal); }
+.theme-charcoal .border-gallery-charcoal { border-color: #6b6258; }
+.theme-charcoal .hover\:bg-gallery-charcoal:hover { background-color: var(--color-gallery-neutral-fill); }
+
+/* Keep the strong red for filled primary buttons only: text, links, focus and
+   active states use soft/neutral tones instead. */
+.theme-charcoal .text-gallery-accent,
+.theme-charcoal .hover\:text-gallery-accent:hover,
+.theme-charcoal .group:hover .group-hover\:text-gallery-accent,
+.theme-charcoal .hover\:text-gallery-accent-hover:hover { color: var(--color-gallery-accent-soft); }
+.theme-charcoal .focus\:ring-gallery-accent:focus { --tw-ring-color: #6b6258; }
+.theme-charcoal .focus\:border-gallery-accent:focus { border-color: #6b6258; }
+.theme-charcoal .border-gallery-accent { border-color: #6b6258; }
+.theme-charcoal .nav-pill-link[aria-current="page"] { background-color: var(--color-gallery-neutral-fill); color: var(--color-gallery-charcoal); }
+.theme-charcoal ::selection { background-color: rgb(237 230 218 / 0.2); color: inherit; }
 
 /* Status / error colors readable on dark */
 .theme-charcoal .text-red-600, .theme-charcoal .text-red-500 { color: #f08a7e; }
 .theme-charcoal .text-green-600 { color: #7bc4a8; }
+.theme-charcoal .bg-red-50 { background-color: #3a2420; }
+.theme-charcoal .border-red-200 { border-color: #5c3a34; }
+.theme-charcoal .text-red-800, .theme-charcoal .text-red-700 { color: #f3a99f; }
+.theme-charcoal .bg-green-50 { background-color: #1f3029; }
+.theme-charcoal .border-green-200 { border-color: #35574a; }
+.theme-charcoal .text-green-800, .theme-charcoal .text-green-700 { color: #9fd9c1; }
 /* Keep text inputs light-on-dark consistent (overrides component bg-white) */
 .theme-charcoal input.bg-white { background-color: #26221e; }
 
@@ -155,8 +177,8 @@
 }
 .theme-charcoal input[type="checkbox"]:checked,
 .theme-charcoal input[type="radio"]:checked {
-    background-color: #3f8a74;
-    border-color: #3f8a74;
+    background-color: #6b6258;
+    border-color: #6b6258;
 }
 
 /* Top bar: wide, split pill navigation */

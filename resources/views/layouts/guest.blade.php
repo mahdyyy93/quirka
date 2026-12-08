@@ -11,6 +11,8 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600|playfair-display:400,500,600,700&display=swap" rel="stylesheet" />
 
+        @include('partials.theme-init')
+
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
@@ -22,6 +24,8 @@
         </div>
 
         <div class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-10">
+            <x-theme-toggle class="absolute top-4 right-4" />
+
             <a href="/" class="mb-8 focus:outline-none" aria-label="Quirka Home">
                 <x-wordmark class="text-5xl" />
             </a>

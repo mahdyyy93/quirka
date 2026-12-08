@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\View\View;
 
 class ShopController extends Controller
@@ -22,12 +23,33 @@ class ShopController extends Controller
                 ->get();
         }
 
+        // Featured works lead the listing, then everything else newest-first.
         $products = Product::where('is_available', true)
             ->with(['stockLevels', 'images', 'variants'])
+            ->orderByDesc('is_featured')
+            ->orderByRaw('featured_order IS NULL, featured_order ASC')
             ->latest()
             ->paginate(12);
 
-        return view('shop', compact('products', 'featuredProducts'));
+        // Artists with at least one live work; the view shows up to three thumbnails each.
+        $artists = User::whereHas('products', fn ($q) => $q->where('is_available', true))
+            ->withCount(['products as works_count' => fn ($q) => $q->where('is_available', true)])
+            ->with(['products' => fn ($q) => $q->where('is_available', true)->latest()->with('images')])
+            ->orderByDesc('works_count')
+            ->take(8)
+            ->get();
+
+        // Placeholder until product types come from Printlet integrations.
+        $productTypes = [
+            ['name' => 'Framed prints', 'available' => true],
+            ['name' => 'Posters', 'available' => false],
+            ['name' => 'Canvas', 'available' => false],
+            ['name' => 'Mugs', 'available' => false],
+            ['name' => 'Tote bags', 'available' => false],
+            ['name' => 'T-shirts', 'available' => false],
+        ];
+
+        return view('shop', compact('products', 'featuredProducts', 'artists', 'productTypes'));
     }
 
     public function show(Product $product): View

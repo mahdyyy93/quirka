@@ -118,6 +118,11 @@ class User extends Authenticatable
         return $this->hasOne(ArtistApplication::class)->latestOfMany('id');
     }
 
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
+
     public function isArtist(): bool
     {
         return $this->hasRole('artist') || $this->role === 'artist';
