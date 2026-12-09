@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use WeakMap;
 
 /**
  * @extends Factory<User>
@@ -34,6 +35,49 @@ class UserFactory extends Factory
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ];
+    }
+
+    /**
+     * Roles requested through a `role` attribute, applied after the user is created.
+     *
+     * @var WeakMap<User, string>|null
+     */
+    protected static ?WeakMap $pendingRoles = null;
+
+    /**
+     * Allow `User::factory()->create(['role' => 'artist'])`: the role is assigned as a Spatie role,
+     * since there is no `role` column.
+     */
+    public function configure(): static
+    {
+        static::$pendingRoles ??= new WeakMap;
+
+        return $this->afterMaking(function (User $user) {
+            if (array_key_exists('role', $user->getAttributes())) {
+                static::$pendingRoles[$user] = $user->getAttributes()['role'];
+                unset($user->role);
+            }
+        })->afterCreating(function (User $user) {
+            if (isset(static::$pendingRoles[$user])) {
+                $user->assignSingleRole(static::$pendingRoles[$user]);
+                unset(static::$pendingRoles[$user]);
+            }
+        });
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn () => ['role' => 'admin']);
+    }
+
+    public function artist(): static
+    {
+        return $this->state(fn () => ['role' => 'artist']);
+    }
+
+    public function customer(): static
+    {
+        return $this->state(fn () => ['role' => 'customer']);
     }
 
     /**

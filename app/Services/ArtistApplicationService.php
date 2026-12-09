@@ -41,7 +41,7 @@ class ArtistApplicationService
             ];
         }
 
-        if ($user->hasRole('admin') || $user->role === 'admin' || ! $user->isCustomer()) {
+        if ($user->isAdmin() || ! $user->isCustomer()) {
             return [
                 'can_apply' => false,
                 'reason' => 'Only registered customer accounts can submit an artist application.',

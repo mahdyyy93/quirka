@@ -60,7 +60,7 @@ class ProductController extends Controller
     public function toggleFeatured(Request $request, Product $product)
     {
         $user = $request->user();
-        if ($user && ! $user->can('products.view-all') && ! $user->hasRole('admin') && $user->role !== 'admin') {
+        if ($user && ! $user->can('products.view-all') && ! $user->isAdmin()) {
             abort(403, 'Only administrators can feature products on the homepage.');
         }
 

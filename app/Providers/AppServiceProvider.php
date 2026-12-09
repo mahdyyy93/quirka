@@ -52,7 +52,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Gate::before(function ($user, string $ability) {
-            return ($user->hasRole('admin') || $user->role === 'admin') ? true : null;
+            return $user->hasRole('admin') ? true : null;
         });
 
         Product::observe(ProductPricingObserver::class);

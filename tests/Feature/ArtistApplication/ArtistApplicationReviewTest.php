@@ -33,7 +33,6 @@ class ArtistApplicationReviewTest extends TestCase
 
         return User::factory()->create([
             'role' => 'customer',
-            'role_id' => $customerRole->id,
         ]);
     }
 
@@ -55,7 +54,6 @@ class ArtistApplicationReviewTest extends TestCase
 
         return User::factory()->create([
             'role' => 'operations',
-            'role_id' => $operationsRole->id,
         ]);
     }
 
@@ -63,7 +61,7 @@ class ArtistApplicationReviewTest extends TestCase
     {
         $customer = $this->createCustomer();
         $artistRole = Role::findByName('artist');
-        $artist = User::factory()->create(['role' => 'artist', 'role_id' => $artistRole->id]);
+        $artist = User::factory()->create(['role' => 'artist']);
         $application = ArtistApplication::factory()->create(['user_id' => $customer->id]);
 
         foreach ([$customer, $artist] as $unauthorized) {
@@ -126,7 +124,7 @@ class ArtistApplicationReviewTest extends TestCase
         $this->assertNotNull($application->reviewed_at);
 
         // Customer granted artist role via existing authorization system
-        $this->assertEquals('artist', $customer->role);
+        $this->assertTrue($customer->hasRole('artist'));
         $this->assertTrue($customer->hasRole('artist'));
         $this->assertTrue($customer->can('artist.wallet'));
         $this->assertTrue($customer->can('products.view'));
@@ -175,7 +173,7 @@ class ArtistApplicationReviewTest extends TestCase
 
         $this->assertEquals(ArtistApplicationStatus::REJECTED, $application->status);
         $this->assertNull($application->active_user_id);
-        $this->assertEquals('customer', $customer->role);
+        $this->assertTrue($customer->hasRole('customer'));
         $this->assertTrue($customer->hasRole('customer'));
         $this->assertFalse($customer->hasRole('artist'));
 

@@ -30,7 +30,6 @@ class ArtistApplicationSubmissionTest extends TestCase
 
         return User::factory()->create([
             'role' => 'customer',
-            'role_id' => $customerRole->id,
         ]);
     }
 
@@ -239,7 +238,6 @@ class ArtistApplicationSubmissionTest extends TestCase
         $artistRole = Role::findByName('artist');
         $artist = User::factory()->create([
             'role' => 'artist',
-            'role_id' => $artistRole->id,
         ]);
 
         $this->actingAs($artist)

@@ -399,7 +399,7 @@
                         </select>
                     </div>
 
-                    <p class="text-xs text-gray-500">Each user has exactly one primary role (role_id).</p>
+                    <p class="text-xs text-gray-500">Each user has exactly one primary role (Spatie role).</p>
                 </div>
 
                 <div class="overflow-x-auto border border-stone-300 rounded-none">
@@ -425,9 +425,9 @@
                                         {{ $user->email }}
                                     </td>
                                     <td class="px-6 py-4">
-                                        @if($user->currentRole)
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold {{ $user->currentRole->name === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-blue-700' }}">
-                                                {{ ucfirst($user->currentRole->name) }}
+                                        @if($user->roles->first())
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold {{ $user->roles->first()->name === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-blue-700' }}">
+                                                {{ ucfirst($user->roles->first()->name) }}
                                             </span>
                                         @else
                                             <span class="text-xs text-gray-400">None</span>
@@ -438,9 +438,9 @@
                                             wire:change="updateUserRole({{ $user->id }}, $event.target.value)"
                                             class="text-xs font-semibold border border-gray-200 rounded-lg px-3 py-1.5 bg-white focus:ring-2 focus:ring-gray-900 focus:outline-none"
                                         >
-                                            <option value="" @selected(empty($user->role_id))>-- Select Role --</option>
+                                            <option value="" @selected($user->roles->isEmpty())>-- Select Role --</option>
                                             @foreach($allRoles as $role)
-                                                <option value="{{ $role->id }}" @selected($user->role_id == $role->id)>
+                                                <option value="{{ $role->id }}" @selected($user->roles->first()?->id == $role->id)>
                                                     {{ ucfirst($role->name) }}
                                                 </option>
                                             @endforeach

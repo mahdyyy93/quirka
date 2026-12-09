@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Spatie\Permission\Models\Role as SpatieRole;
 
 class Role extends SpatieRole
@@ -12,8 +12,8 @@ class Role extends SpatieRole
         'guard_name',
     ];
 
-    public function assignedUsers(): HasMany
+    public function assignedUsers(): MorphToMany
     {
-        return $this->hasMany(User::class, 'role_id');
+        return $this->users();
     }
 }

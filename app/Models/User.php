@@ -18,8 +18,6 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role',
-        'role_id',
     ];
 
     protected $hidden = [
@@ -32,54 +30,26 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'role_id' => 'integer',
         ];
     }
 
-    protected static function booted(): void
-    {
-        static::saved(function (User $user) {
-            $roleNeedsSync = $user->wasRecentlyCreated || $user->wasChanged('role_id');
-
-            if ($roleNeedsSync) {
-                if ($user->role_id) {
-                    $role = Role::find($user->role_id);
-                    if ($role) {
-                        $user->syncRoles([$role]);
-                        if ($user->role !== $role->name) {
-                            $user->updateQuietly(['role' => $role->name]);
-                        }
-                    }
-                } else {
-                    $user->syncRoles([]);
-                }
-            } elseif ($user->role && ! $user->role_id) {
-                $role = Role::where('name', $user->role)->first();
-                if ($role) {
-                    $user->updateQuietly(['role_id' => $role->id]);
-                    $user->syncRoles([$role]);
-                }
-            }
-        });
-    }
-
-    public function currentRole(): BelongsTo
-    {
-        return $this->belongsTo(Role::class, 'role_id');
-    }
-
+    /**
+     * Give the user exactly one role. Spatie roles are the single source of truth for authorization.
+     */
     public function assignSingleRole(Role|string|int $role): self
     {
         $roleModel = is_numeric($role)
             ? Role::findById((int) $role)
-            : (is_string($role) ? Role::findByName($role) : $role);
+            : (is_string($role) ? Role::findOrCreate($role, 'web') : $role);
 
-        $this->role_id = $roleModel->id;
-        $this->role = $roleModel->name;
-        $this->saveQuietly();
         $this->syncRoles([$roleModel]);
 
         return $this;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->hasRole('admin');
     }
 
     public function customer(): HasOne
@@ -125,11 +95,11 @@ class User extends Authenticatable
 
     public function isArtist(): bool
     {
-        return $this->hasRole('artist') || $this->role === 'artist';
+        return $this->hasRole('artist');
     }
 
     public function isCustomer(): bool
     {
-        return ($this->hasRole('customer') || $this->role === 'customer') && ! $this->isArtist();
+        return $this->hasRole('customer') && ! $this->isArtist();
     }
 }

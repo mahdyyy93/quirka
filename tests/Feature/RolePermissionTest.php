@@ -29,7 +29,6 @@ class RolePermissionTest extends TestCase
         $adminRole = Role::findByName('admin');
         $this->admin = User::factory()->create([
             'role' => 'admin',
-            'role_id' => $adminRole->id,
         ]);
     }
 
@@ -44,7 +43,6 @@ class RolePermissionTest extends TestCase
         $customerRole = Role::findByName('customer');
         $customer = User::factory()->create([
             'role' => 'customer',
-            'role_id' => $customerRole->id,
         ]);
 
         $response = $this->actingAs($customer)->get(route('roles.index'));
@@ -102,7 +100,7 @@ class RolePermissionTest extends TestCase
         $this->assertTrue($role->fresh()->hasPermissionTo('products.view'));
     }
 
-    public function test_single_role_assignment_to_user_syncs_role_id_and_spatie(): void
+    public function test_single_role_assignment_to_user_replaces_spatie_role(): void
     {
         $managerRole = Role::findByName('manager');
 
@@ -114,10 +112,30 @@ class RolePermissionTest extends TestCase
 
         $user->refresh();
 
-        $this->assertEquals($managerRole->id, $user->role_id);
-        $this->assertEquals('manager', $user->role);
         $this->assertTrue($user->hasRole('manager'));
+        $this->assertFalse($user->hasRole('customer'));
         $this->assertTrue($user->can('products.view'));
+    }
+
+    public function test_removing_the_role_revokes_admin_access(): void
+    {
+        $otherAdmin = User::factory()->create(['role' => 'admin']);
+        $this->assertTrue($otherAdmin->can('anything.at.all'));
+
+        Livewire::actingAs($this->admin)
+            ->test(RoleManager::class)
+            ->call('updateUserRole', $otherAdmin->id, null);
+
+        $otherAdmin = $otherAdmin->fresh();
+        $this->assertFalse($otherAdmin->hasRole('admin'));
+        $this->assertFalse($otherAdmin->can('anything.at.all'));
+        $this->actingAs($otherAdmin)->get(route('roles.index'))->assertStatus(403);
+    }
+
+    public function test_users_table_has_no_legacy_role_columns(): void
+    {
+        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('users', 'role'));
+        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('users', 'role_id'));
     }
 
     public function test_admin_role_cannot_be_deleted(): void
@@ -145,7 +163,6 @@ class RolePermissionTest extends TestCase
 
         $customer = User::factory()->create([
             'role' => 'customer',
-            'role_id' => $customerRole->id,
         ]);
 
         $response = $this->actingAs($customer)->get(route('products.index'));
@@ -159,12 +176,10 @@ class RolePermissionTest extends TestCase
 
         $artistA = User::factory()->create([
             'role' => 'artist',
-            'role_id' => $artistRole->id,
         ]);
 
         $artistB = User::factory()->create([
             'role' => 'artist',
-            'role_id' => $artistRole->id,
         ]);
 
         $productA = Product::factory()->create([
@@ -196,12 +211,10 @@ class RolePermissionTest extends TestCase
 
         $artistA = User::factory()->create([
             'role' => 'artist',
-            'role_id' => $artistRole->id,
         ]);
 
         $artistB = User::factory()->create([
             'role' => 'artist',
-            'role_id' => $artistRole->id,
         ]);
 
         $productB = Product::factory()->create([
@@ -234,8 +247,8 @@ class RolePermissionTest extends TestCase
     {
         $artistRole = Role::findByName('artist');
 
-        $artistA = User::factory()->create(['role' => 'artist', 'role_id' => $artistRole->id]);
-        $artistB = User::factory()->create(['role' => 'artist', 'role_id' => $artistRole->id]);
+        $artistA = User::factory()->create(['role' => 'artist']);
+        $artistB = User::factory()->create(['role' => 'artist']);
         $customerUser = User::factory()->create(['role' => 'customer']);
 
         $customer = Customer::create([
@@ -309,7 +322,7 @@ class RolePermissionTest extends TestCase
     public function test_artist_cannot_update_order_status_or_verify_orders(): void
     {
         $artistRole = Role::findByName('artist');
-        $artist = User::factory()->create(['role' => 'artist', 'role_id' => $artistRole->id]);
+        $artist = User::factory()->create(['role' => 'artist']);
         $customerUser = User::factory()->create(['role' => 'customer']);
 
         $customer = Customer::create([

@@ -19,7 +19,7 @@ class ArtistApplicationPolicy
 
     public function create(User $user): bool
     {
-        return $user->isCustomer() && ! $user->hasRole('admin') && $user->role !== 'admin';
+        return $user->isCustomer() && ! $user->isAdmin();
     }
 
     public function markUnderReview(User $user, ArtistApplication $application): bool

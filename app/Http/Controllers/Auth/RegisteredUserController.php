@@ -30,15 +30,12 @@ class RegisteredUserController extends Controller
             'account_type' => ['nullable', 'string', 'in:customer'],
         ]);
 
-        $role = Role::where('name', 'customer')->first();
-
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'customer',
-            'role_id' => $role?->id,
         ]);
+        $user->assignSingleRole('customer');
 
         Customer::create([
             'user_id' => $user->id,

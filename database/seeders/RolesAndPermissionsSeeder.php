@@ -101,17 +101,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $customerRole = Role::firstOrCreate(['name' => 'customer', 'guard_name' => 'web']);
 
-        // Sync existing users
-        User::where('role', 'admin')->each(function (User $user) use ($adminRole) {
-            $user->updateQuietly(['role_id' => $adminRole->id, 'role' => 'admin']);
-            $user->syncRoles([$adminRole]);
-        });
-
-        User::where(function ($query) {
-            $query->where('role', 'customer')->orWhereNull('role_id');
-        })->where('role', '!=', 'admin')->each(function (User $user) use ($customerRole) {
-            $user->updateQuietly(['role_id' => $customerRole->id, 'role' => 'customer']);
-            $user->syncRoles([$customerRole]);
-        });
+        // Users without any role become customers
+        User::doesntHave('roles')->each(fn (User $user) => $user->syncRoles([$customerRole]));
     }
 }

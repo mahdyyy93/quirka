@@ -40,7 +40,7 @@ class RegistrationTest extends TestCase
 
         $user = User::where('email', 'customer@example.com')->first();
         $this->assertNotNull($user);
-        $this->assertEquals('customer', $user->role);
+        $this->assertTrue($user->hasRole('customer'));
         $this->assertTrue($user->hasRole('customer'));
         $this->assertFalse($user->hasRole('artist'));
         $this->assertNotNull($user->customer);

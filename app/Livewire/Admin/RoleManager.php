@@ -114,11 +114,7 @@ class RoleManager extends Component
 
         if ($this->roleIdBeingEdited) {
             $role = Role::findOrFail($this->roleIdBeingEdited);
-            $oldName = $role->name;
             $role->update(['name' => $normalizedName]);
-
-            // Sync legacy role column on affected users
-            User::where('role_id', $role->id)->update(['role' => $normalizedName]);
 
             $this->notify("Role '{$normalizedName}' updated successfully.");
         } else {
@@ -146,7 +142,7 @@ class RoleManager extends Component
             return;
         }
 
-        $assignedUsersCount = User::where('role_id', $role->id)->count();
+        $assignedUsersCount = $role->users()->count();
         if ($assignedUsersCount > 0) {
             $this->notify("Cannot delete role '{$role->name}' because it is assigned to {$assignedUsersCount} user(s).", 'error');
 
@@ -296,10 +292,10 @@ class RoleManager extends Component
     public function updateUserRole(int $userId, ?int $roleId): void
     {
         $user = User::findOrFail($userId);
-        $user->role_id = $roleId ?: null;
-        $user->save(); // Triggers booted observer to sync Spatie roles and string role column
+        $role = $roleId ? Role::findOrFail($roleId) : null;
+        $user->syncRoles($role ? [$role] : []);
 
-        $roleName = $user->role_id ? Role::find($user->role_id)?->name : 'No role';
+        $roleName = $role?->name ?? 'No role';
         $this->notify("User '{$user->name}' role updated to '{$roleName}'.");
     }
 
@@ -336,7 +332,7 @@ class RoleManager extends Component
             ->pluck('group_name')
             ->toArray();
 
-        $users = User::with('currentRole')
+        $users = User::with('roles')
             ->when($this->userSearch, function ($q) {
                 $q->where(function ($sub) {
                     $sub->where('name', 'like', "%{$this->userSearch}%")
@@ -345,9 +341,9 @@ class RoleManager extends Component
             })
             ->when($this->userRoleFilter, function ($q) {
                 if ($this->userRoleFilter === 'none') {
-                    $q->whereNull('role_id');
+                    $q->doesntHave('roles');
                 } else {
-                    $q->where('role_id', $this->userRoleFilter);
+                    $q->whereHas('roles', fn ($r) => $r->where('roles.id', $this->userRoleFilter));
                 }
             })
             ->paginate(15);

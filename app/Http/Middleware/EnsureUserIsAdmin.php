@@ -17,8 +17,7 @@ class EnsureUserIsAdmin
         $user = auth()->user();
 
         if (
-            $user->hasRole('admin') ||
-            $user->role === 'admin' ||
+            $user->isAdmin() ||
             $user->can('products.view') ||
             $user->can('orders.view') ||
             $user->can('customers.view') ||
