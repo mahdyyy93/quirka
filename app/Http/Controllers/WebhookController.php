@@ -19,11 +19,16 @@ class WebhookController extends Controller
      */
     public function handle(Request $request): JsonResponse
     {
-        // 1. Verify webhook HMAC signature and timestamp for authenticity and replay protection
+        // 1. Authenticate the request. Fails closed in every environment.
+        if (empty(config('services.printlet.webhook_secret'))) {
+            Log::error('Printlet webhook rejected: PRINTLET_WEBHOOK_SECRET is not configured');
+
+            return response()->json(['error' => 'Webhook receiver is not configured'], 503);
+        }
+
         if (! $this->verifySignature($request)) {
             Log::warning('Printlet webhook signature/timestamp verification failed', [
                 'ip' => $request->ip(),
-                'headers' => $request->headers->all(),
             ]);
 
             return response()->json(['error' => 'Invalid or expired webhook signature'], 401);
@@ -86,55 +91,52 @@ class WebhookController extends Controller
     }
 
     /**
-     * Verify incoming webhook request signature against stored secret.
+     * Verify the request signature against the configured secret. Never passes without a secret
+     * or a signature, whatever the environment.
      *
-     * @return bool True if valid or if secret is unconfigured in non-production.
+     * NOTE: Printlet's OpenAPI contract does not define webhook signing. This assumes an
+     * HMAC-SHA256 hex digest of the raw body in X-Printlet-Signature (optionally "sha256="-prefixed).
+     * If a timestamp header is sent, the signature must instead cover "{timestamp}.{body}" and the
+     * timestamp must be within 5 minutes. Confirm the real scheme with Printlet.
      */
     public function verifySignature(Request $request): bool
     {
-        $secret = config('services.printlet.webhook_secret');
+        $secret = (string) config('services.printlet.webhook_secret');
 
-        // If no webhook secret is set in config, allow request in local environment only
-        if (empty($secret)) {
-            return app()->isLocal();
-        }
-
-        // Printlet sends signature in X-Printlet-Signature or X-Signature header
         $signature = $request->header('X-Printlet-Signature')
             ?? $request->header('X-Signature')
             ?? $request->header('Signature');
 
-        if (empty($signature)) {
-            // Allow unsigned webhook calls during local development testing
-            return app()->isLocal();
+        if ($secret === '' || empty($signature)) {
+            return false;
         }
 
-        // Reject requests with expired or future timestamp if timestamp header is provided (replay protection: 5 min window)
-        $timestamp = $request->header('X-Printlet-Timestamp')
-            ?? $request->header('X-Timestamp')
-            ?? $request->header('Timestamp');
-
-        if ($timestamp) {
-            $timestampInt = is_numeric($timestamp) ? (int) $timestamp : strtotime($timestamp);
-            if ($timestampInt && abs(time() - $timestampInt) > 300) {
-                Log::warning('Printlet webhook timestamp rejected (replay window exceeded)', [
-                    'timestamp' => $timestamp,
-                    'current_time' => time(),
-                ]);
-
-                return false;
-            }
-        }
-
-        $content = $request->getContent();
-        $expectedSignature = hash_hmac('sha256', $content, $secret);
-
-        // Normalize signature format if prefixed with sha256=
         if (str_starts_with($signature, 'sha256=')) {
             $signature = substr($signature, 7);
         }
 
-        return hash_equals($expectedSignature, $signature);
+        $timestamp = $request->header('X-Printlet-Timestamp')
+            ?? $request->header('X-Timestamp')
+            ?? $request->header('Timestamp');
+
+        $content = $request->getContent();
+
+        if ($timestamp === null || $timestamp === '') {
+            return hash_equals(hash_hmac('sha256', $content, $secret), $signature);
+        }
+
+        $timestampInt = is_numeric($timestamp) ? (int) $timestamp : strtotime($timestamp);
+
+        if (! $timestampInt || abs(time() - $timestampInt) > 300) {
+            Log::warning('Printlet webhook timestamp rejected (replay window exceeded)', [
+                'timestamp' => $timestamp,
+                'current_time' => time(),
+            ]);
+
+            return false;
+        }
+
+        return hash_equals(hash_hmac('sha256', $timestamp.'.'.$content, $secret), $signature);
     }
 
     /**
