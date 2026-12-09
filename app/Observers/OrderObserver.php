@@ -48,6 +48,7 @@ class OrderObserver
                 app(\App\Services\WalletService::class)->holdOrderEarnings($order);
             } catch (\Throwable $e) {
                 Log::error("OrderObserver: Failed holding wallet earnings for Order #{$order->id}: ".$e->getMessage());
+                report($e);
             }
 
             return;
@@ -59,6 +60,7 @@ class OrderObserver
                 app(\App\Services\WalletService::class)->cancelOrderEscrow($order);
             } catch (\Throwable $e) {
                 Log::error("OrderObserver: Failed cancelling wallet escrow for Order #{$order->id}: ".$e->getMessage());
+                report($e);
             }
 
             return;

@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Order;
+use App\Models\Customer;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,7 +19,12 @@ class OrderFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'customer_id' => Customer::factory(),
+            'status' => 'pending',
+            'total_price' => 300.00,
+            'shipping_amount' => 0,
+            'payment_method' => 'cod',
+            'payment_status' => 'unpaid',
         ];
     }
 }

@@ -26,7 +26,7 @@ class WalletService
         $holdingDays = (int) (PricingSetting::current()->payout_holding_days ?? 14);
         $holdUntil = $order->delivered_at->copy()->addDays($holdingDays);
 
-        $order->loadMissing('items');
+        $order->load('items');
 
         // 1. Process Artist Cuts
         $itemsByArtist = $order->items->whereNotNull('artist_id')->groupBy('artist_id');
@@ -40,7 +40,7 @@ class WalletService
                 continue;
             }
 
-            DB::transaction(function () use ($artistId, $order, $totalArtistCut, $holdUntil, $holdingDays) {
+            DB::transaction(function () use ($artistId, $items, $order, $totalArtistCut, $holdUntil, $holdingDays) {
                 $wallet = Wallet::forUser($artistId);
                 $wallet = Wallet::where('id', $wallet->id)->lockForUpdate()->first();
 

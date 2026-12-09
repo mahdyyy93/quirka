@@ -230,4 +230,63 @@ class WalletMicroLedgerTest extends TestCase
             'recorded_by' => $admin->id,
         ]);
     }
+
+    public function test_delivery_credits_artist_and_platform_even_when_items_relation_was_cached_empty(): void
+    {
+        $artist = User::factory()->create(['role' => 'artist']);
+        $customer = Customer::factory()->create();
+        $product = Product::factory()->create(['user_id' => $artist->id]);
+
+        // The "created" observer caches an empty items relation on this instance.
+        $order = Order::create([
+            'customer_id' => $customer->id,
+            'status' => 'processing',
+            'total_price' => 300.00,
+            'payment_method' => 'instapay',
+            'payment_status' => 'paid',
+        ]);
+
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'artist_id' => $artist->id,
+            'quantity' => 1,
+            'unit_price' => 200.00,
+            'print_cost' => 100.00,
+            'artist_profit' => 60.00,
+            'platform_cut' => 30.00,
+            'platform_fixed_fee' => 10.00,
+        ]);
+
+        $order->update(['status' => 'completed']);
+
+        $this->assertEquals(60.00, (float) Wallet::forUser($artist)->pending_balance);
+        $this->assertEquals(40.00, (float) Wallet::platform()->balance);
+        $this->assertSame(2, WalletTransaction::count());
+    }
+
+    public function test_hold_failure_is_reported_not_silently_swallowed(): void
+    {
+        $artist = User::factory()->create(['role' => 'artist']);
+        $customer = Customer::factory()->create();
+        $product = Product::factory()->create(['user_id' => $artist->id]);
+        $order = Order::create(['customer_id' => $customer->id, 'status' => 'processing', 'total_price' => 1]);
+        OrderItem::create(['order_id' => $order->id, 'product_id' => $product->id, 'artist_id' => $artist->id, 'quantity' => 1, 'unit_price' => 1, 'artist_profit' => 5]);
+
+        $this->mock(WalletService::class)
+            ->shouldReceive('holdOrderEarnings')
+            ->andThrow(new \RuntimeException('boom'));
+
+        $reported = [];
+        $this->app->make(\Illuminate\Contracts\Debug\ExceptionHandler::class)
+            ->reportable(function (\RuntimeException $e) use (&$reported) {
+                $reported[] = $e->getMessage();
+
+                return false;
+            });
+
+        $order->update(['status' => 'completed']);
+
+        $this->assertSame(['boom'], $reported);
+    }
 }
