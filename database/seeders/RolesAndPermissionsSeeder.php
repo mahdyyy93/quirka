@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\PermissionRegistry;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -15,50 +16,9 @@ class RolesAndPermissionsSeeder extends Seeder
         // Reset cached roles and permissions
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        $modules = [
-            'Products' => [
-                'products.view',
-                'products.view-all',
-                'products.create',
-                'products.edit',
-                'products.delete',
-                'products.toggle-availability',
-            ],
-            'Orders' => [
-                'orders.view',
-                'orders.view-all',
-                'orders.update-status',
-                'orders.verify-cod',
-                'orders.verify-instapay',
-            ],
-            'Customers' => [
-                'customers.view',
-            ],
-            'Roles & Permissions' => [
-                'roles.view',
-                'roles.create',
-                'roles.edit',
-                'roles.delete',
-                'roles.assign-permissions',
-                'permissions.create',
-                'permissions.delete',
-                'users.assign-role',
-            ],
-            'Artist Applications' => [
-                'artist-applications.index',
-                'artist-applications.under-review',
-                'artist-applications.approve',
-                'artist-applications.reject',
-            ],
-            'Artist' => [
-                'artist.wallet',
-                'artist.pricing',
-            ],
-        ];
-
-        foreach ($modules as $group => $permissions) {
+        foreach (PermissionRegistry::groups() as $group => $permissions) {
             foreach ($permissions as $permissionName) {
-                Permission::firstOrCreate(
+                Permission::updateOrCreate(
                     ['name' => $permissionName, 'guard_name' => 'web'],
                     ['group_name' => $group]
                 );
@@ -72,34 +32,12 @@ class RolesAndPermissionsSeeder extends Seeder
         $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
         $adminRole->syncPermissions(Permission::all());
 
-        $managerRole = Role::firstOrCreate(['name' => 'manager', 'guard_name' => 'web']);
-        $managerPermissions = Permission::whereIn('name', [
-            'products.view',
-            'products.view-all',
-            'products.create',
-            'products.edit',
-            'products.toggle-availability',
-            'orders.view',
-            'orders.view-all',
-            'orders.update-status',
-            'customers.view',
-            'roles.view',
-        ])->get();
-        $managerRole->syncPermissions($managerPermissions);
+        foreach (PermissionRegistry::roles() as $roleName => $permissionNames) {
+            $role = Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
+            $role->syncPermissions(Permission::whereIn('name', $permissionNames)->get());
+        }
 
-        // Artist Role: Can view and manage only their own products, view only their orders (read-only), and access artist wallet/pricing
-        $artistRole = Role::firstOrCreate(['name' => 'artist', 'guard_name' => 'web']);
-        $artistPermissions = Permission::whereIn('name', [
-            'products.view',
-            'products.create',
-            'products.edit',
-            'orders.view',
-            'artist.wallet',
-            'artist.pricing',
-        ])->get();
-        $artistRole->syncPermissions($artistPermissions);
-
-        $customerRole = Role::firstOrCreate(['name' => 'customer', 'guard_name' => 'web']);
+        $customerRole = Role::findByName('customer');
 
         // Users without any role become customers
         User::doesntHave('roles')->each(fn (User $user) => $user->syncRoles([$customerRole]));

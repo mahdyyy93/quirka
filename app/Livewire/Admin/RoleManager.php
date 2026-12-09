@@ -7,8 +7,10 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\RoutePermissionSynchronizer;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Spatie\Permission\PermissionRegistrar;
@@ -29,6 +31,7 @@ class RoleManager extends Component
 
     public bool $showRoleModal = false;
 
+    #[Locked]
     public ?int $roleIdBeingEdited = null;
 
     public string $roleName = '';
@@ -45,8 +48,10 @@ class RoleManager extends Component
     public string $permissionGroup = '';
 
     // Matrix state
+    #[Locked]
     public ?int $selectedRoleId = null;
 
+    #[Locked]
     public array $selectedPermissions = [];
 
     public string $matrixSearch = '';
@@ -65,8 +70,29 @@ class RoleManager extends Component
         ];
     }
 
+    /**
+     * Roles the application depends on by name; they cannot be renamed or deleted.
+     */
+    public const PROTECTED_ROLES = ['admin', 'artist', 'customer'];
+
+    /**
+     * Livewire update requests do not re-run the route's permission middleware,
+     * so every entry point checks its own ability.
+     */
+    protected function authorizeAbility(string $ability): void
+    {
+        abort_unless(Auth::user()?->can($ability), 403);
+    }
+
+    protected function authorizeAdminOnly(): void
+    {
+        abort_unless(Auth::user()?->isAdmin(), 403);
+    }
+
     public function mount(): void
     {
+        $this->authorizeAbility('roles.view');
+
         $firstRole = Role::first();
         if ($firstRole) {
             $this->selectRoleForMatrix($firstRole->id);
@@ -75,6 +101,8 @@ class RoleManager extends Component
 
     public function setTab(string $tab): void
     {
+        $this->authorizeAbility('roles.view');
+
         $this->activeTab = $tab;
         $this->resetPage();
     }
@@ -83,6 +111,8 @@ class RoleManager extends Component
 
     public function openCreateRoleModal(): void
     {
+        $this->authorizeAbility('roles.create');
+
         $this->resetValidation();
         $this->roleIdBeingEdited = null;
         $this->roleName = '';
@@ -91,6 +121,8 @@ class RoleManager extends Component
 
     public function openEditRoleModal(int $id): void
     {
+        $this->authorizeAbility('roles.edit');
+
         $this->resetValidation();
         $role = Role::findOrFail($id);
         $this->roleIdBeingEdited = $role->id;
@@ -100,6 +132,8 @@ class RoleManager extends Component
 
     public function saveRole(): void
     {
+        $this->authorizeAbility($this->roleIdBeingEdited ? 'roles.edit' : 'roles.create');
+
         $this->validate([
             'roleName' => [
                 'required',
@@ -114,6 +148,14 @@ class RoleManager extends Component
 
         if ($this->roleIdBeingEdited) {
             $role = Role::findOrFail($this->roleIdBeingEdited);
+
+            if (in_array($role->name, self::PROTECTED_ROLES, true) && $normalizedName !== $role->name) {
+                $this->notify("The '{$role->name}' role cannot be renamed.", 'error');
+                $this->showRoleModal = false;
+
+                return;
+            }
+
             $role->update(['name' => $normalizedName]);
 
             $this->notify("Role '{$normalizedName}' updated successfully.");
@@ -134,10 +176,12 @@ class RoleManager extends Component
 
     public function deleteRole(int $id): void
     {
+        $this->authorizeAbility('roles.delete');
+
         $role = Role::findOrFail($id);
 
-        if ($role->name === 'admin') {
-            $this->notify("The 'admin' role cannot be deleted.", 'error');
+        if (in_array($role->name, self::PROTECTED_ROLES, true)) {
+            $this->notify("The '{$role->name}' role cannot be deleted.", 'error');
 
             return;
         }
@@ -166,6 +210,8 @@ class RoleManager extends Component
 
     public function selectRoleForMatrix(int $roleId): void
     {
+        $this->authorizeAbility('roles.view');
+
         $this->selectedRoleId = $roleId;
         $role = Role::find($roleId);
         if ($role) {
@@ -177,6 +223,8 @@ class RoleManager extends Component
 
     public function togglePermission(string $permissionName): void
     {
+        $this->authorizeAbility('roles.assign-permissions');
+
         if (in_array($permissionName, $this->selectedPermissions)) {
             $this->selectedPermissions = array_values(array_diff($this->selectedPermissions, [$permissionName]));
         } else {
@@ -188,6 +236,8 @@ class RoleManager extends Component
 
     public function toggleGroup(string $groupName): void
     {
+        $this->authorizeAbility('roles.assign-permissions');
+
         if (! $this->selectedRoleId) {
             return;
         }
@@ -214,7 +264,15 @@ class RoleManager extends Component
             return;
         }
 
+        $this->authorizeAbility('roles.assign-permissions');
+
         $role = Role::findOrFail($this->selectedRoleId);
+
+        // Only an admin may change what the admin role (and thus every admin) can do.
+        if ($role->name === 'admin') {
+            $this->authorizeAdminOnly();
+        }
+
         $role->syncPermissions($this->selectedPermissions);
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
@@ -225,6 +283,8 @@ class RoleManager extends Component
 
     public function openCreatePermissionModal(): void
     {
+        $this->authorizeAbility('permissions.create');
+
         $this->resetValidation();
         $this->permissionName = '';
         $this->permissionGroup = '';
@@ -233,6 +293,8 @@ class RoleManager extends Component
 
     public function syncRoutes(RoutePermissionSynchronizer $synchronizer): void
     {
+        $this->authorizeAbility('permissions.create');
+
         $result = $synchronizer->sync();
         $count = count($result['created']);
 
@@ -247,6 +309,8 @@ class RoleManager extends Component
 
     public function savePermission(): void
     {
+        $this->authorizeAbility('permissions.create');
+
         $this->validate([
             'permissionName' => [
                 'required',
@@ -277,6 +341,8 @@ class RoleManager extends Component
 
     public function deletePermission(int $id): void
     {
+        $this->authorizeAbility('permissions.delete');
+
         $permission = Permission::findOrFail($id);
         $permission->delete();
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
@@ -291,8 +357,29 @@ class RoleManager extends Component
 
     public function updateUserRole(int $userId, ?int $roleId): void
     {
+        $this->authorizeAbility('users.assign-role');
+
+        $actor = Auth::user();
         $user = User::findOrFail($userId);
         $role = $roleId ? Role::findOrFail($roleId) : null;
+
+        if ($user->is($actor)) {
+            $this->notify('You cannot change your own role.', 'error');
+
+            return;
+        }
+
+        // Granting or removing admin is itself an admin-only operation.
+        if ($role?->name === 'admin' || $user->hasRole('admin')) {
+            $this->authorizeAdminOnly();
+        }
+
+        if ($user->hasRole('admin') && $role?->name !== 'admin' && User::role('admin')->count() <= 1) {
+            $this->notify('The last administrator cannot lose the admin role.', 'error');
+
+            return;
+        }
+
         $user->syncRoles($role ? [$role] : []);
 
         $roleName = $role?->name ?? 'No role';
@@ -314,6 +401,8 @@ class RoleManager extends Component
 
     public function render(): View
     {
+        $this->authorizeAbility('roles.view');
+
         $rolesQuery = Role::withCount('assignedUsers', 'permissions')
             ->when($this->roleSearch, fn ($q) => $q->where('name', 'like', "%{$this->roleSearch}%"));
 

@@ -7,6 +7,7 @@ use App\Models\Wallet;
 use App\Models\WalletTransaction;
 use App\Services\WalletService;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -17,6 +18,7 @@ class WalletManager extends Component
     // Manual Transfer Form State
     public bool $showTransferModal = false;
 
+    #[Locked]
     public ?int $selectedWalletId = null;
 
     public ?string $selectedArtistName = null;
@@ -42,13 +44,25 @@ class WalletManager extends Component
 
     public ?string $remittanceNotes = '';
 
+    /**
+     * Livewire update requests do not re-run the route's permission middleware,
+     * so every entry point checks its own ability.
+     */
+    protected function authorizeAbility(string $ability): void
+    {
+        abort_unless(Auth::user()?->can($ability), 403);
+    }
+
     public function mount(): void
     {
+        $this->authorizeAbility('wallets.index');
         $this->remittanceDate = now()->toDateString();
     }
 
     public function openTransferModal(int $walletId): void
     {
+        $this->authorizeAbility('wallets.payout');
+
         $wallet = Wallet::with('user')->findOrFail($walletId);
         $this->selectedWalletId = $wallet->id;
         $this->selectedArtistName = $wallet->user?->name ?? 'Artist #'.$wallet->user_id;
@@ -81,6 +95,8 @@ class WalletManager extends Component
 
     public function submitManualTransfer(): void
     {
+        $this->authorizeAbility('wallets.payout');
+
         $this->validate([
             'selectedWalletId' => ['required', 'exists:wallets,id'],
             'transferAmount' => ['required', 'numeric', 'min:0.01'],
@@ -108,6 +124,8 @@ class WalletManager extends Component
 
     public function submitPrintletRemittance(): void
     {
+        $this->authorizeAbility('wallets.remittance');
+
         $this->validate([
             'remittanceAmount' => ['required', 'numeric', 'min:0.01'],
             'remittanceDate' => ['required', 'date'],
@@ -134,6 +152,8 @@ class WalletManager extends Component
 
     public function render()
     {
+        $this->authorizeAbility('wallets.index');
+
         $platformWallet = Wallet::platform();
 
         $totalPendingArtistFunds = (float) Wallet::where('type', 'artist')->sum('pending_balance');

@@ -72,7 +72,6 @@ return [
             'city_matrouh' => 'Matrouh',
             'city_sohag' => 'Sohag',
         ],
-        'mock_fallback' => env('PRINTLET_MOCK_FALLBACK', true),
     ],
 
     'instapay' => [

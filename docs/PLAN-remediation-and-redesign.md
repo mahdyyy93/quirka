@@ -32,8 +32,8 @@
 
 - [x] **0.1 C1** Fix `$items` undefined in `WalletService::holdOrderEarnings`; stop swallowing observer errors (log + retryable job); fix empty `CustomerFactory`/`OrderFactory` so `WalletMicroLedgerTest` runs and passes
 - [x] **0.2 C4** Make Spatie roles the single source of truth; remove `users.role` from `Gate::before`, `EnsureUserIsAdmin`, `isArtist/isCustomer`; migrate existing data; test that "No role" revokes access
-- [ ] **0.3 H1** Webhook fails closed in every environment (require secret + signature + signed timestamp); stop logging headers
-- [ ] **0.4 H4** Add `permission:` middleware to `/wallets`; authorize inside every `WalletManager` action; tests for artist/manager denial
+- [x] **0.3 H1** Webhook fails closed in every environment (require secret + signature + signed timestamp); stop logging headers
+- [x] **0.4 H4** Add `permission:` middleware to `/wallets`; authorize inside every `WalletManager` action; tests for artist/manager denial
 - [ ] **0.5 H5** Authorize `RoleManager` actions; protect core roles (`admin`, `artist`, `customer`) from rename/delete; block demoting last admin; `#[Locked]` ID props
 - [ ] **0.6 H7 (part)** Remove Printlet mock fallbacks from non-test code
 - [ ] **0.7 C2** Whitelist payment methods to `cod` and `instapay` (interim fix; checkout is rewritten in Phase 2)

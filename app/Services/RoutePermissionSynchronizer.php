@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Permission;
 use App\Models\Role;
+use App\Support\PermissionRegistry;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as RouteFacade;
 use Illuminate\Support\Str;
@@ -26,7 +27,7 @@ class RoutePermissionSynchronizer
 
     /**
      * Scan registered routes and sync guarded ones to the permissions table.
-     * Permission name matches the route name (or permission middleware parameter).
+     * The permission name is the `permission:`/`can:` middleware parameter.
      *
      * @return array{created: array<string>, total_scanned: int}
      */
@@ -77,7 +78,7 @@ class RoutePermissionSynchronizer
 
     /**
      * Inspect route middleware to check if route is guarded by permission: or can:
-     * and extract permission name matching the route name.
+     * and extract the permission name from it.
      */
     protected function extractGuardedPermissionData(Route $route): ?array
     {
@@ -111,11 +112,9 @@ class RoutePermissionSynchronizer
             return null;
         }
 
-        // Standardize permission name (matches route name when defined)
-        $permissionName = $name ?: $permissionName;
-
-        // Derive group name from permission/route name without role prefixes
-        $groupName = $this->determineGroupName($permissionName);
+        // The name declared in the middleware is the permission (routes no longer have to be
+        // named after it); the group comes from the canonical registry when known.
+        $groupName = PermissionRegistry::groupOf($permissionName) ?? $this->determineGroupName($permissionName);
 
         return [
             'name' => $permissionName,

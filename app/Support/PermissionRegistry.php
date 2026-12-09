@@ -1,0 +1,144 @@
+<?php
+
+namespace App\Support;
+
+/**
+ * The single source of truth for permissions and the default roles built from them.
+ *
+ * Route `permission:` middleware, `can()` checks, the seeder and the route synchronizer must
+ * only use names from this list (enforced by PermissionRegistryTest).
+ */
+class PermissionRegistry
+{
+    /**
+     * @return array<string, list<string>> group => permission names
+     */
+    public static function groups(): array
+    {
+        return [
+            'Products' => [
+                'products.view',
+                'products.view-all',
+                'products.create',
+                'products.edit',
+                'products.delete',
+                'products.toggle-availability',
+                'products.toggle-featured',
+            ],
+            'Orders' => [
+                'orders.view',
+                'orders.view-all',
+                'orders.update-status',
+                'orders.verify-cod',
+                'orders.verify-instapay',
+            ],
+            'Customers' => [
+                'customers.view',
+            ],
+            'Roles & Permissions' => [
+                'roles.view',
+                'roles.create',
+                'roles.edit',
+                'roles.delete',
+                'roles.assign-permissions',
+                'permissions.create',
+                'permissions.delete',
+                'users.assign-role',
+            ],
+            'Artist Applications' => [
+                'artist-applications.index',
+                'artist-applications.under-review',
+                'artist-applications.approve',
+                'artist-applications.reject',
+            ],
+            'Pricing Limits' => [
+                'pricing-limits.index',
+            ],
+            'Reports' => [
+                'revenue-report.index',
+            ],
+            'Wallets' => [
+                'wallets.index',
+                'wallets.payout',
+                'wallets.remittance',
+            ],
+            'Artist' => [
+                'artist.wallet',
+                'artist.pricing',
+            ],
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function all(): array
+    {
+        return array_merge(...array_values(self::groups()));
+    }
+
+    public static function groupOf(string $permission): ?string
+    {
+        foreach (self::groups() as $group => $permissions) {
+            if (in_array($permission, $permissions, true)) {
+                return $group;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Default non-admin roles. `admin` always receives every permission; `customer` has none.
+     *
+     * @return array<string, list<string>> role => permission names
+     */
+    public static function roles(): array
+    {
+        return [
+            'manager' => [
+                'products.view',
+                'products.view-all',
+                'products.create',
+                'products.edit',
+                'products.toggle-availability',
+                'orders.view',
+                'orders.view-all',
+                'orders.update-status',
+                'customers.view',
+                'roles.view',
+            ],
+            // Own products and own orders only; no order-status or payout powers.
+            'artist' => [
+                'products.view',
+                'products.create',
+                'products.edit',
+                'orders.view',
+                'artist.wallet',
+                'artist.pricing',
+            ],
+            'customer' => [],
+        ];
+    }
+
+    /**
+     * Legacy route-name permissions folded into the canonical names (see the rename migration).
+     *
+     * @return array<string, string> old => new
+     */
+    public static function legacyRenames(): array
+    {
+        return [
+            'products.index' => 'products.view',
+            'products.list' => 'products.view',
+            'products.store' => 'products.create',
+            'products.update' => 'products.edit',
+            'products.destroy' => 'products.delete',
+            'orders.index' => 'orders.view',
+            'orders.list' => 'orders.view',
+            'customers.index' => 'customers.view',
+            'customers.list' => 'customers.view',
+            'roles.index' => 'roles.view',
+        ];
+    }
+}

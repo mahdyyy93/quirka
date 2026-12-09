@@ -83,7 +83,7 @@ class CheckoutController extends Controller
         ]);
 
         $request->validate([
-            'payment_method' => 'required|string|in:prepaid,cod,cash_on_delivery,instapay',
+            'payment_method' => 'required|string|in:cod,cash_on_delivery,instapay',
             'payment_reference' => 'nullable|string|max:255',
             'variant_id' => 'nullable|exists:variants,id',
             'quantity' => 'nullable|integer|min:1|max:99',
@@ -207,13 +207,10 @@ class CheckoutController extends Controller
             $localStatus = match ($paymentMethod) {
                 'cod' => 'pending_verification',
                 'instapay' => 'pending_payment',
-                default => ($printletStatus === 'accepted' ? 'processing' : 'pending'),
             };
 
-            $paymentStatus = match ($paymentMethod) {
-                'prepaid' => 'paid',
-                default => 'unpaid',
-            };
+            // Payment is only ever confirmed by an explicit admin verification, never at checkout.
+            $paymentStatus = 'unpaid';
 
             $order = Order::create([
                 'customer_id' => $customer->id,
@@ -289,7 +286,7 @@ class CheckoutController extends Controller
         $successMessage = match ($order->payment_method) {
             'instapay' => 'Order #'.$order->id.' placed successfully! Please complete your Instapay transfer below.',
             'cod' => 'Order #'.$order->id.' placed successfully! Our team will contact you to verify your order before delivery.',
-            default => 'Order placed successfully! Order status: '.$order->printlet_status,
+            default => 'Order placed successfully!',
         };
 
         return redirect()->route('order.confirmation', $order)

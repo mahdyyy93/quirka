@@ -75,27 +75,27 @@ Route::middleware('auth')->group(function () {
 
 // Admin & Management routes
 Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
-    Route::get('/products', fn () => view('products'))->name('products.index')->middleware('permission:products.index');
-    Route::get('/orders', fn () => view('orders'))->name('orders.index')->middleware('permission:orders.index');
-    Route::get('/customers', fn () => view('customers'))->name('customers.index')->middleware('permission:customers.index');
-    Route::get('/roles', RoleManager::class)->name('roles.index')->middleware('permission:roles.index');
+    Route::get('/products', fn () => view('products'))->name('products.index')->middleware('permission:products.view');
+    Route::get('/orders', fn () => view('orders'))->name('orders.index')->middleware('permission:orders.view');
+    Route::get('/customers', fn () => view('customers'))->name('customers.index')->middleware('permission:customers.view');
+    Route::get('/roles', RoleManager::class)->name('roles.index')->middleware('permission:roles.view');
     Route::get('/pricing-limits', PricingLimits::class)->name('pricing-limits.index')->middleware('permission:pricing-limits.index');
     Route::get('/revenue-report', [RevenueReportController::class, 'index'])->name('revenue-report.index')->middleware('permission:revenue-report.index');
-    Route::get('/wallets', WalletManager::class)->name('wallets.index');
+    Route::get('/wallets', WalletManager::class)->name('wallets.index')->middleware('permission:wallets.index');
     Route::get('/artist-applications', ArtistApplicationManager::class)->name('artist-applications.index')->middleware('permission:artist-applications.index');
     Route::patch('/admin/artist-applications/{artistApplication}/under-review', [ArtistApplicationReviewController::class, 'markUnderReview'])->name('artist-applications.under-review')->middleware('permission:artist-applications.under-review');
     Route::post('/admin/artist-applications/{artistApplication}/approve', [ArtistApplicationReviewController::class, 'approve'])->name('artist-applications.approve')->middleware('permission:artist-applications.approve');
     Route::post('/admin/artist-applications/{artistApplication}/reject', [ArtistApplicationReviewController::class, 'reject'])->name('artist-applications.reject')->middleware('permission:artist-applications.reject');
 
-    Route::get('/admin/products', [ProductController::class, 'index'])->name('products.list')->middleware('permission:products.list');
-    Route::post('/admin/products', [ProductController::class, 'store'])->name('products.store')->middleware('permission:products.store');
-    Route::put('/admin/products/{product}', [ProductController::class, 'update'])->name('products.update')->middleware('permission:products.update');
-    Route::delete('/admin/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy')->middleware('permission:products.destroy');
+    Route::get('/admin/products', [ProductController::class, 'index'])->name('products.list')->middleware('permission:products.view');
+    Route::post('/admin/products', [ProductController::class, 'store'])->name('products.store')->middleware('permission:products.create');
+    Route::put('/admin/products/{product}', [ProductController::class, 'update'])->name('products.update')->middleware('permission:products.edit');
+    Route::delete('/admin/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy')->middleware('permission:products.delete');
     Route::patch('/admin/products/{product}/toggle-availability', [ProductController::class, 'toggleAvailability'])->name('products.toggle-availability')->middleware('permission:products.toggle-availability');
     Route::patch('/admin/products/{product}/toggle-featured', [ProductController::class, 'toggleFeatured'])->name('products.toggle-featured')->middleware('permission:products.toggle-featured');
 
-    Route::get('/admin/orders', [AdminOrderController::class, 'index'])->name('orders.list')->middleware('permission:orders.list');
-    Route::get('/admin/customers', [CustomerController::class, 'index'])->name('customers.list')->middleware('permission:customers.list');
+    Route::get('/admin/orders', [AdminOrderController::class, 'index'])->name('orders.list')->middleware('permission:orders.view');
+    Route::get('/admin/customers', [CustomerController::class, 'index'])->name('customers.list')->middleware('permission:customers.view');
     Route::patch('/admin/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status')->middleware('permission:orders.update-status');
     Route::post('/admin/orders/{order}/verify-cod', [PrintletAdminOrderController::class, 'verifyCod'])->name('orders.verify-cod')->middleware('permission:orders.verify-cod');
     Route::post('/admin/orders/{order}/verify-instapay', [PrintletAdminOrderController::class, 'verifyInstapay'])->name('orders.verify-instapay')->middleware('permission:orders.verify-instapay');

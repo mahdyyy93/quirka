@@ -37,6 +37,9 @@
                        {{ request()->routeIs('orders.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
                         {{ __('Orders') }}
                     </a>
+                @endcan
+
+                @can('wallets.index')
                     <a href="{{ route('wallets.index') }}"
                        {{ request()->routeIs('wallets.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
                         {{ __('Payouts & Wallets') }}
@@ -195,6 +198,9 @@
                 <a href="{{ route('orders.index') }}" class="block py-2 text-sm font-medium text-gallery-charcoal hover:text-gallery-accent">
                     {{ __('Orders') }}
                 </a>
+            @endcan
+
+            @can('wallets.index')
                 <a href="{{ route('wallets.index') }}" class="block py-2 text-sm font-medium text-gallery-charcoal hover:text-gallery-accent">
                     {{ __('Payouts & Wallets') }}
                 </a>

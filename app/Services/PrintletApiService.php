@@ -75,20 +75,6 @@ class PrintletApiService
                 'body' => $response->json() ?? $response->body(),
             ]);
 
-            if ($response->status() === 401 && app()->isLocal() && config('services.printlet.mock_fallback', true)) {
-                Log::warning('Printlet API key rejected (401). Falling back to mock quote for local development.');
-
-                return [
-                    'id' => 'quote_mock_'.Str::random(12),
-                    'status' => 'valid',
-                    'totals' => [
-                        'items' => 150.00,
-                        'shipping' => 45.00,
-                        'total' => 195.00,
-                    ],
-                ];
-            }
-
             $response->throw();
         }
 
@@ -122,15 +108,6 @@ class PrintletApiService
                 'status' => $response->status(),
                 'body' => $response->json() ?? $response->body(),
             ]);
-
-            if ($response->status() === 401 && app()->isLocal() && config('services.printlet.mock_fallback', true)) {
-                Log::warning('Printlet API key rejected (401). Falling back to mock order placement for local development.');
-
-                return [
-                    'id' => 'ord_mock_'.Str::random(12),
-                    'status' => ($payload['end_customer_payment']['method'] ?? '') === 'cod' ? 'pending_verification' : 'accepted',
-                ];
-            }
 
             $response->throw();
         }
@@ -173,16 +150,6 @@ class PrintletApiService
                 'body' => $response->json() ?? $response->body(),
             ]);
 
-            if ($response->status() === 401 && app()->isLocal() && config('services.printlet.mock_fallback', true)) {
-                Log::warning('Printlet API key rejected (401). Falling back to mock verification for local development.');
-
-                return [
-                    'id' => $printletOrderId,
-                    'status' => 'verified',
-                    'reference' => $payload['reference'],
-                ];
-            }
-
             $response->throw();
         }
 
@@ -215,13 +182,6 @@ class PrintletApiService
                 'after' => $afterCursor,
             ]);
 
-            if ($response->status() === 401 && app()->isLocal() && config('services.printlet.mock_fallback', true)) {
-                return [
-                    'data' => [],
-                    'next_cursor' => null,
-                ];
-            }
-
             $response->throw();
         }
 
@@ -242,19 +202,6 @@ class PrintletApiService
 
         if ($response->failed()) {
             Log::error('Printlet getCountries failed', ['status' => $response->status()]);
-
-            if ($response->status() === 401 && app()->isLocal() && config('services.printlet.mock_fallback', true)) {
-                return [
-                    'data' => [
-                        [
-                            'id' => config('services.printlet.country_id', 'c1839db2-37eb-4b21-82ea-b248aeef1e97'),
-                            'code' => 'EG',
-                            'name' => 'Egypt',
-                            'currency' => 'EGP',
-                        ],
-                    ],
-                ];
-            }
 
             $response->throw();
         }
@@ -278,19 +225,6 @@ class PrintletApiService
         if ($response->failed()) {
             Log::error('Printlet getShippingMethods failed', ['status' => $response->status(), 'country_id' => $countryId]);
 
-            if ($response->status() === 401 && app()->isLocal() && config('services.printlet.mock_fallback', true)) {
-                return [
-                    'data' => [
-                        [
-                            'id' => 'sm_standard',
-                            'name' => 'Standard Doorstep Delivery (Cairo & Cities)',
-                            'cost' => 45.00,
-                            'estimated_days' => '2-4 business days',
-                        ],
-                    ],
-                ];
-            }
-
             $response->throw();
         }
 
@@ -312,19 +246,6 @@ class PrintletApiService
 
         if ($response->failed()) {
             Log::error('Printlet getProducts failed', ['status' => $response->status(), 'country_id' => $countryId]);
-
-            if ($response->status() === 401 && app()->isLocal() && config('services.printlet.mock_fallback', true)) {
-                return [
-                    'data' => [
-                        [
-                            'id' => 'prod_framed_poster',
-                            'title' => 'Framed Poster',
-                            'status' => 'active',
-                            'catalog_revision' => 1,
-                        ],
-                    ],
-                ];
-            }
 
             $response->throw();
         }
@@ -348,26 +269,6 @@ class PrintletApiService
 
         if ($response->failed()) {
             Log::error('Printlet getProduct failed', ['status' => $response->status(), 'product_id' => $productId]);
-
-            if ($response->status() === 401 && app()->isLocal() && config('services.printlet.mock_fallback', true)) {
-                return [
-                    'id' => $productId,
-                    'title' => 'Framed Poster',
-                    'variants' => [
-                        ['id' => 'v_a3_black', 'name' => 'A3 / Black Frame', 'sku' => 'POSTER-A3-BLK', 'available' => true],
-                        ['id' => 'v_a3_white', 'name' => 'A3 / White Frame', 'sku' => 'POSTER-A3-WHT', 'available' => true],
-                        ['id' => 'v_a4_black', 'name' => 'A4 / Black Frame', 'sku' => 'POSTER-A4-BLK', 'available' => true],
-                        ['id' => 'v_a4_white', 'name' => 'A4 / White Frame', 'sku' => 'POSTER-A4-WHT', 'available' => true],
-                    ],
-                    'print_areas' => [
-                        ['id' => 'pa_front', 'name' => 'Front Print Area'],
-                    ],
-                    'techniques' => [
-                        ['id' => 'tech_digital_print', 'name' => 'Fine Art Digital Printing'],
-                    ],
-                    'placement_presets' => ['centered', 'fill'],
-                ];
-            }
 
             $response->throw();
         }
