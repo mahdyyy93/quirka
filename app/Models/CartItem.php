@@ -10,18 +10,15 @@ class CartItem extends Model
     protected $fillable = [
         'cart_id',
         'line_key',
-        'product_id',
-        'variant_id',
+        'listing_variant_id',
         'quantity',
-        'size',
-        'color',
+        'phone_model',
     ];
 
     protected function casts(): array
     {
         return [
-            'product_id' => 'integer',
-            'variant_id' => 'integer',
+            'listing_variant_id' => 'integer',
             'quantity' => 'integer',
         ];
     }
@@ -35,18 +32,10 @@ class CartItem extends Model
     }
 
     /**
-     * @return BelongsTo<Product, $this>
+     * @return BelongsTo<ListingVariant, $this>
      */
-    public function product(): BelongsTo
+    public function listingVariant(): BelongsTo
     {
-        return $this->belongsTo(Product::class);
-    }
-
-    /**
-     * @return BelongsTo<Variant, $this>
-     */
-    public function variant(): BelongsTo
-    {
-        return $this->belongsTo(Variant::class);
+        return $this->belongsTo(ListingVariant::class);
     }
 }

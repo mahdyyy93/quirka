@@ -3,8 +3,7 @@
 namespace App\Services\Cart;
 
 use App\Contracts\CartDriverInterface;
-use App\Models\Product;
-use App\Models\Variant;
+use App\Models\ListingVariant;
 use Illuminate\Support\Collection;
 
 /**
@@ -12,9 +11,15 @@ use Illuminate\Support\Collection;
  */
 class CartHydrator
 {
-    public static function lineKey(int $productId, ?int $variantId): string
+    public static function lineKey(int $listingVariantId, ?string $phoneModel = null): string
     {
-        return 'p'.$productId.'-v'.($variantId ?? 0);
+        $key = 'lv'.$listingVariantId;
+
+        if ($phoneModel !== null && $phoneModel !== '') {
+            $key .= '-pm'.substr(md5($phoneModel), 0, 8);
+        }
+
+        return $key;
     }
 
     public static function clampQuantity(int $quantity): int
@@ -23,9 +28,10 @@ class CartHydrator
     }
 
     /**
-     * Hydrate normalized cart lines with available Product and Variant models.
+     * Hydrate normalized cart lines with purchasable listing variants. Lines whose listing is no
+     * longer live (design unapproved, product disabled, variant retired) are dropped.
      *
-     * @param  array<string, array{key: string, product_id: int, variant_id: ?int, quantity: int, size: ?string, color: ?string}>  $lines
+     * @param  array<string, array{key: string, listing_variant_id: int, quantity: int, phone_model: ?string}>  $lines
      * @return Collection<int, array<string, mixed>>
      */
     public function hydrate(array $lines): Collection
@@ -34,9 +40,8 @@ class CartHydrator
             return new Collection;
         }
 
-        $products = Product::with(['variants', 'images'])
-            ->whereIn('id', collect($lines)->pluck('product_id')->unique())
-            ->where('is_available', true)
+        $variants = ListingVariant::with(['catalogVariant', 'listing.design', 'listing.catalogProduct'])
+            ->whereIn('id', collect($lines)->pluck('listing_variant_id')->unique())
             ->get()
             ->keyBy('id');
 
@@ -44,55 +49,33 @@ class CartHydrator
         $hydrated = [];
 
         foreach ($lines as $line) {
-            $product = $products->get($line['product_id']);
-            if (! $product instanceof Product) {
+            $variant = $variants->get($line['listing_variant_id']);
+            if (! $variant instanceof ListingVariant || ! $variant->isPurchasable()) {
                 continue;
             }
 
-            $variant = $this->resolveVariant($product, $line);
-            $unitPrice = (float) ($variant ? $variant->price : $product->price);
+            $listing = $variant->listing;
+            if (! $listing->is_active || ! $listing->design->isApproved() || ! $listing->design->isFulfillable() || ! $listing->catalogProduct->isSellable()) {
+                continue;
+            }
+
+            $unitPrice = (float) $variant->price;
 
             $hydrated[] = [
                 'key' => $line['key'],
-                'product' => $product,
+                'listing' => $listing,
+                'design' => $listing->design,
+                'catalog_product' => $listing->catalogProduct,
                 'variant' => $variant,
                 'quantity' => $line['quantity'],
+                'phone_model' => $line['phone_model'],
                 'unit_price' => $unitPrice,
                 'line_total' => $unitPrice * $line['quantity'],
-                'size' => $variant ? $variant->size : $line['size'],
-                'color' => $variant ? $variant->color : $line['color'],
+                'title' => $listing->design->title.' — '.$listing->catalogProduct->name,
+                'variant_label' => $variant->catalogVariant->label,
             ];
         }
 
         return new Collection($hydrated);
-    }
-
-    /**
-     * Resolve variant by ID or fall back to matching size/color on the product.
-     *
-     * @param  array{key: string, product_id: int, variant_id: ?int, quantity: int, size: ?string, color: ?string}  $line
-     */
-    protected function resolveVariant(Product $product, array $line): ?Variant
-    {
-        if ($line['variant_id'] !== null) {
-            $variant = $product->variants->firstWhere('id', $line['variant_id']);
-
-            return $variant instanceof Variant ? $variant : null;
-        }
-
-        if ($line['size'] !== null) {
-            foreach ($product->variants as $variant) {
-                if (! $variant instanceof Variant) {
-                    continue;
-                }
-
-                $match = strtolower($variant->size) === strtolower($line['size']);
-                if ($match && ($line['color'] === null || strtolower($variant->color) === strtolower($line['color']))) {
-                    return $variant;
-                }
-            }
-        }
-
-        return null;
     }
 }

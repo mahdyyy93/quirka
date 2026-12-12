@@ -19,13 +19,13 @@ class OrderController extends Controller
 
         if ($user && ! $user->can('orders.view-all')) {
             // Artists only see orders containing their products, with only their items loaded
-            $query->whereHas('items.product', fn ($q) => $q->where('user_id', $user->id))
+            $query->whereHas('items', fn ($q) => $q->where('artist_id', $user->id))
                 ->with([
                     'customer.user',
-                    'items' => fn ($iq) => $iq->whereHas('product', fn ($pq) => $pq->where('user_id', $user->id))->with('product'),
+                    'items' => fn ($iq) => $iq->where('artist_id', $user->id),
                 ]);
         } else {
-            $query->with(['customer.user', 'items.product']);
+            $query->with(['customer.user', 'items']);
         }
 
         $orders = $query
@@ -53,6 +53,6 @@ class OrderController extends Controller
 
         $order->update(['status' => $request->status]);
 
-        return response()->json($order->fresh(['customer.user', 'items.product']));
+        return response()->json($order->fresh(['customer.user', 'items']));
     }
 }

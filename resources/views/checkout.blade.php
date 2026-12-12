@@ -5,6 +5,7 @@
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
             <form method="POST" action="{{ route('checkout.store') }}" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 @csrf
+                <input type="hidden" name="submit_token" value="{{ $submitToken }}">
 
                 {{-- Left column: delivery & payment --}}
                 <div class="lg:col-span-2 space-y-6">
@@ -31,7 +32,7 @@
                         <div class="mb-4">
                             <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number <span class="text-red-500">*</span></label>
                             <input type="text" id="phone" name="phone" required
-                                value="{{ old('phone', $customer?->phone ?? '01000000000') }}"
+                                value="{{ old('phone', $customer?->phone) }}"
                                 class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 @error('phone') border-red-400 @enderror"
                                 placeholder="+20 100 000 0000">
                             @error('phone') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
@@ -50,7 +51,7 @@
                             <select id="city_id" name="city_id" required x-model="city"
                                 class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 @error('city_id') border-red-400 @enderror">
                                 <option value="">Select your city</option>
-                                @foreach(config('services.printlet.cities', []) as $cityId => $cityName)
+                                @foreach(config('shop.cities', []) as $cityId => $cityName)
                                     <option value="{{ $cityId }}" @selected(old('city_id', 'city_cairo') === $cityId)>{{ $cityName }}</option>
                                 @endforeach
                             </select>
@@ -135,19 +136,13 @@
 
                         <div class="space-y-3 mb-4">
                             @foreach($items as $item)
-                                @php
-                                    $product = $item['product'];
-                                    $variant = $item['variant'];
-                                @endphp
                                 <div class="flex justify-between text-sm">
                                     <div class="truncate mr-2">
-                                        <span class="text-gray-700 font-medium">{{ $product->title }}</span>
+                                        <span class="text-gray-700 font-medium">{{ $item['title'] }}</span>
                                         <span class="text-gray-400">×{{ $item['quantity'] }}</span>
-                                        @if($item['size'] || $item['color'])
-                                            <div class="text-[11px] text-gray-500">
-                                                {{ implode(' / ', array_filter([$item['size'], $item['color']])) }}
-                                            </div>
-                                        @endif
+                                        <div class="text-[11px] text-gray-500">
+                                            {{ implode(' / ', array_filter([$item['variant_label'], $item['phone_model']])) }}
+                                        </div>
                                     </div>
                                     <span class="font-medium text-gray-900 shrink-0">EGP {{ number_format($item['line_total'], 2) }}</span>
                                 </div>
@@ -156,8 +151,8 @@
 
                         <div class="border-t border-gray-100 pt-4 mb-6">
                             <div class="flex justify-between items-center">
-                                <span class="font-semibold text-gray-700">Total</span>
-                                <span class="text-2xl font-bold text-gray-900">EGP {{ number_format($cartTotal, 2) }}</span>
+                                <span class="font-semibold text-gray-700">Total{{ config('shop.flat_shipping') > 0 ? ' (incl. shipping)' : '' }}</span>
+                                <span class="text-2xl font-bold text-gray-900">EGP {{ number_format($cartTotal + config('shop.flat_shipping', 0), 2) }}</span>
                             </div>
                         </div>
 

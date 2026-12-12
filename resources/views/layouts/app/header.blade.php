@@ -7,12 +7,12 @@
         <flux:header container class="border-b border-zinc-200 bg-zinc-50">
             <flux:sidebar.toggle class="lg:hidden mr-2" icon="bars-2" inset="left" />
 
-            <a href="{{ route('products.index') }}" wire:navigate class="flex items-center">
+            <a href="{{ route('designs.index') }}" wire:navigate class="flex items-center">
                 <x-wordmark class="text-3xl" />
             </a>
 
             <flux:navbar class="-mb-px max-lg:hidden">
-                <flux:navbar.item icon="layout-grid" :href="route('products.index')" :current="request()->routeIs('products.*')" wire:navigate>
+                <flux:navbar.item icon="layout-grid" :href="route('designs.index')" :current="request()->routeIs('products.*')" wire:navigate>
                     {{ __('Products') }}
                 </flux:navbar.item>
             </flux:navbar>
@@ -49,7 +49,7 @@
         <!-- Mobile Menu -->
         <flux:sidebar collapsible="mobile" sticky class="lg:hidden border-e border-zinc-200 bg-zinc-50">
             <flux:sidebar.header>
-                <a href="{{ route('products.index') }}" wire:navigate class="flex items-center">
+                <a href="{{ route('designs.index') }}" wire:navigate class="flex items-center">
                     <x-wordmark class="text-2xl" />
                 </a>
                 <flux:sidebar.collapse class="in-data-flux-sidebar-on-desktop:not-in-data-flux-sidebar-collapsed-desktop:-mr-2" />
@@ -57,7 +57,7 @@
 
             <flux:sidebar.nav>
                 <flux:sidebar.group :heading="__('Platform')">
-                    <flux:sidebar.item icon="layout-grid" :href="route('products.index')" :current="request()->routeIs('products.*')" wire:navigate>
+                    <flux:sidebar.item icon="layout-grid" :href="route('designs.index')" :current="request()->routeIs('products.*')" wire:navigate>
                         {{ __('Products')  }}
                     </flux:sidebar.item>
                 </flux:sidebar.group>

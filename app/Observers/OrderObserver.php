@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Enums\OrderStatus;
 use App\Mail\OrderStatusUpdated;
 use App\Models\Order;
+use App\Services\WalletService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -45,7 +46,7 @@ class OrderObserver
             $this->dispatchStatusEmail($order, 'delivered');
 
             try {
-                app(\App\Services\WalletService::class)->holdOrderEarnings($order);
+                app(WalletService::class)->holdOrderEarnings($order);
             } catch (\Throwable $e) {
                 Log::error("OrderObserver: Failed holding wallet earnings for Order #{$order->id}: ".$e->getMessage());
                 report($e);
@@ -57,7 +58,7 @@ class OrderObserver
         // 4. Cancellation milestone
         if ($order->wasChanged('status') && $statusValue === 'cancelled') {
             try {
-                app(\App\Services\WalletService::class)->cancelOrderEscrow($order);
+                app(WalletService::class)->cancelOrderEscrow($order);
             } catch (\Throwable $e) {
                 Log::error("OrderObserver: Failed cancelling wallet escrow for Order #{$order->id}: ".$e->getMessage());
                 report($e);
@@ -73,7 +74,7 @@ class OrderObserver
     protected function dispatchStatusEmail(Order $order, string $statusKey): void
     {
         try {
-            $order->loadMissing(['customer.user', 'items.product']);
+            $order->loadMissing(['customer.user', 'items.listing']);
 
             $email = $order->customer?->email ?? $order->customer?->user?->email;
 

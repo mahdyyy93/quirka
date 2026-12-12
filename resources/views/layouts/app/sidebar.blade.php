@@ -6,13 +6,13 @@
     <body class="min-h-screen bg-white">
         <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50">
             <flux:sidebar.header>
-                <x-app-logo :sidebar="true" href="{{ route('products.index') }}" wire:navigate />
+                <x-app-logo :sidebar="true" href="{{ route('designs.index') }}" wire:navigate />
                 <flux:sidebar.collapse class="lg:hidden" />
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
                 <flux:sidebar.group :heading="__('Platform')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('products.index')" :current="request()->routeIs('products.*')" wire:navigate>
+                    <flux:sidebar.item icon="home" :href="route('designs.index')" :current="request()->routeIs('products.*')" wire:navigate>
                         {{ __('Products') }}
                     </flux:sidebar.item>
                 </flux:sidebar.group>

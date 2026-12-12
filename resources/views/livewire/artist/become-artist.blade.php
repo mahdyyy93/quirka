@@ -81,7 +81,7 @@
                 </div>
 
                 <div class="pt-2 flex flex-wrap gap-3">
-                    <a href="{{ route('products.index') }}" class="inline-flex items-center px-5 py-2.5 rounded-md bg-gallery-accent hover:bg-gallery-accent-hover text-white text-xs uppercase tracking-wider font-semibold transition-colors">
+                    <a href="{{ route('designs.index') }}" class="inline-flex items-center px-5 py-2.5 rounded-md bg-gallery-accent hover:bg-gallery-accent-hover text-white text-xs uppercase tracking-wider font-semibold transition-colors">
                         Go to Artist Studio
                     </a>
                     <a href="{{ route('shop.index') }}" class="inline-flex items-center px-5 py-2.5 rounded-md border border-gallery-border bg-white hover:bg-gallery-cream text-gallery-charcoal text-xs uppercase tracking-wider font-semibold transition-colors">

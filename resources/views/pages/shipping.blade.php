@@ -36,7 +36,7 @@
                         <label class="text-sm font-semibold text-gray-800 shrink-0">
                             <span class="block mb-1">Delivery city</span>
                             <select x-model="city" class="w-full sm:w-52 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-normal text-gray-700 focus:border-indigo-500 focus:ring-indigo-500">
-                                @foreach(config('services.printlet.cities', []) as $cityId => $cityName)
+                                @foreach(config('shop.cities', []) as $cityId => $cityName)
                                     <option value="{{ $cityId }}">{{ $cityName }}</option>
                                 @endforeach
                             </select>

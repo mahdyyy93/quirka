@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\DesignStatus;
+use Database\Factories\DesignFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+/**
+ * @property DesignStatus $status
+ */
+class Design extends Model
+{
+    /** @use HasFactory<DesignFactory> */
+    use HasFactory;
+
+    public const DISK = 'local';
+
+    public const PREVIEW_DISK = 'public';
+
+    protected $fillable = [
+        'user_id',
+        'title',
+        'slug',
+        'description',
+        'original_path',
+        'preview_path',
+        'mime',
+        'width',
+        'height',
+        'bytes',
+        'rights_attested_at',
+        'status',
+        'rejection_reason',
+        'is_featured',
+        'featured_order',
+        'printlet_artwork_id',
+        'artwork_revision',
+        'artwork_status',
+        'artwork_warnings',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => DesignStatus::class,
+            'rights_attested_at' => 'immutable_datetime',
+            'is_featured' => 'boolean',
+            'featured_order' => 'integer',
+            'artwork_revision' => 'integer',
+            'artwork_warnings' => 'array',
+            'width' => 'integer',
+            'height' => 'integer',
+            'bytes' => 'integer',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Design $design) {
+            if (empty($design->slug) && ! empty($design->title)) {
+                $design->slug = static::generateUniqueSlug($design->title);
+            }
+        });
+    }
+
+    public static function generateUniqueSlug(string $title, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($title) ?: 'design';
+        $slug = $base;
+        $counter = 1;
+
+        while (static::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = "{$base}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return HasMany<Listing, $this>
+     */
+    public function listings(): HasMany
+    {
+        return $this->hasMany(Listing::class);
+    }
+
+    /**
+     * @return HasMany<DesignStatusHistory, $this>
+     */
+    public function histories(): HasMany
+    {
+        return $this->hasMany(DesignStatusHistory::class)->orderBy('created_at')->orderBy('id');
+    }
+
+    /**
+     * Whether the artwork can be printed. The Printlet artwork pipeline (Phase B) will require a
+     * `ready` artwork here; until then moderation approval is the only gate.
+     */
+    public function isFulfillable(): bool
+    {
+        return true;
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->status === DesignStatus::APPROVED;
+    }
+
+    /**
+     * Web-sized preview for the storefront; the untouched original stays on the private disk.
+     */
+    public function imageUrl(): string
+    {
+        return $this->preview_path
+            ? Storage::disk(self::PREVIEW_DISK)->url($this->preview_path)
+            : asset('favicon.svg');
+    }
+
+    public function deleteFiles(): void
+    {
+        Storage::disk(self::DISK)->delete($this->original_path);
+
+        if ($this->preview_path) {
+            Storage::disk(self::PREVIEW_DISK)->delete($this->preview_path);
+        }
+    }
+
+    /**
+     * Lowest purchasable price across loaded listings (eager-load listings.variants.catalogVariant).
+     */
+    public function startingPrice(): ?float
+    {
+        $prices = $this->listings
+            ->flatMap(fn (Listing $listing) => $listing->variants)
+            ->filter(fn (ListingVariant $variant) => $variant->isPurchasable())
+            ->map(fn (ListingVariant $variant) => (float) $variant->price);
+
+        return $prices->isEmpty() ? null : $prices->min();
+    }
+
+    /**
+     * Approved designs that have at least one live listing.
+     *
+     * @param  Builder<Design>  $query
+     * @return Builder<Design>
+     */
+    public function scopeOnSale($query)
+    {
+        return $query->approved()->whereHas('listings', fn ($q) => $q->live());
+    }
+
+    /**
+     * @param  Builder<Design>  $query
+     * @return Builder<Design>
+     */
+    public function scopeApproved($query)
+    {
+        return $query->where('status', DesignStatus::APPROVED->value);
+    }
+
+    /**
+     * @param  Builder<Design>  $query
+     * @return Builder<Design>
+     */
+    public function scopeFeatured($query)
+    {
+        return $query->onSale()
+            ->where('is_featured', true)
+            ->orderByRaw('featured_order IS NULL, featured_order ASC')
+            ->orderByDesc('id');
+    }
+}

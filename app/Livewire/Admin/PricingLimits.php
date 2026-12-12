@@ -2,8 +2,9 @@
 
 namespace App\Livewire\Admin;
 
-use App\Jobs\RepriceAllProductsJob;
+use App\Jobs\RepriceAllListingsJob;
 use App\Models\PricingSetting;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class PricingLimits extends Component
@@ -52,12 +53,12 @@ class PricingLimits extends Component
             'payout_holding_days' => $this->payout_holding_days,
         ]);
 
-        RepriceAllProductsJob::dispatch();
+        RepriceAllListingsJob::dispatch();
 
-        session()->flash('message', 'Platform pricing limits updated and products queued for repricing!');
+        session()->flash('message', 'Platform pricing limits updated and listings queued for repricing!');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.admin.pricing-limits');
     }

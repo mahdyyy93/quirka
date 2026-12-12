@@ -18,7 +18,7 @@ Thank you for your purchase. We've received your order and it's now being proces
 | Product | Qty | Unit Price | Subtotal |
 |:--------|:---:|----------:|---------:|
 @foreach ($order->items as $item)
-| {{ $item->product->title }} | {{ $item->quantity }} | ${{ number_format($item->unit_price, 2) }} | ${{ number_format($item->unit_price * $item->quantity, 2) }} |
+| {{ $item->displayName() }} | {{ $item->quantity }} | ${{ number_format($item->unit_price, 2) }} | ${{ number_format($item->unit_price * $item->quantity, 2) }} |
 @endforeach
 </x-mail::table>
 

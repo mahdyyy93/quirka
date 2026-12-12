@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Livewire\Admin;
+
+use App\Enums\DesignStatus;
+use App\Models\Design;
+use App\Services\Designs\DesignService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+
+class DesignModeration extends Component
+{
+    #[Locked]
+    public ?int $rejectingId = null;
+
+    public string $reason = '';
+
+    public function approve(int $designId, DesignService $designs): void
+    {
+        abort_unless(Auth::user()?->can('designs.moderate'), 403);
+
+        $designs->approve(Design::findOrFail($designId), Auth::user());
+        session()->flash('message', 'Design approved.');
+    }
+
+    public function startReject(int $designId): void
+    {
+        abort_unless(Auth::user()?->can('designs.moderate'), 403);
+
+        $this->rejectingId = $designId;
+        $this->reason = '';
+    }
+
+    public function reject(DesignService $designs): void
+    {
+        abort_unless(Auth::user()?->can('designs.moderate'), 403);
+
+        $this->validate(['reason' => ['required', 'string', 'max:1000']]);
+
+        $designs->reject(Design::findOrFail($this->rejectingId), Auth::user(), $this->reason);
+
+        $this->reset(['rejectingId', 'reason']);
+        session()->flash('message', 'Design rejected.');
+    }
+
+    public function render(): View
+    {
+        abort_unless(Auth::user()?->can('designs.moderate'), 403);
+
+        return view('livewire.admin.design-moderation', [
+            'designs' => Design::with(['user', 'listings.catalogProduct'])
+                ->where('status', DesignStatus::SUBMITTED->value)
+                ->oldest()
+                ->get(),
+        ]);
+    }
+}

@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\CatalogTechniqueFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * @property array<int, string>|null $placement_presets
+ */
+class CatalogTechnique extends Model
+{
+    /** @use HasFactory<CatalogTechniqueFactory> */
+    use HasFactory;
+
+    /**
+     * Placement presets Printlet defines for techniques.
+     *
+     * @var array<int, string>
+     */
+    public const PLACEMENT_PRESETS = [
+        'top_left', 'top_center', 'top_right',
+        'center_left', 'center', 'center_right',
+        'bottom_left', 'bottom_center', 'bottom_right',
+    ];
+
+    protected $fillable = [
+        'catalog_print_area_id',
+        'printlet_id',
+        'revision',
+        'name',
+        'placement_presets',
+        'fill_mode',
+        'design_box',
+        'is_active',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'revision' => 'integer',
+            'placement_presets' => 'array',
+            'design_box' => 'array',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<CatalogPrintArea, $this>
+     */
+    public function printArea(): BelongsTo
+    {
+        return $this->belongsTo(CatalogPrintArea::class, 'catalog_print_area_id');
+    }
+
+    public function offersPlacementPreset(string $preset): bool
+    {
+        return in_array($preset, $this->placement_presets ?? [], true);
+    }
+}

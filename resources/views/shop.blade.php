@@ -10,11 +10,11 @@
             {{-- 1. Hero: oversized grotesk, ruled footer with the pitch and CTAs --}}
             <section class="mb-10 lg:mb-14 pt-4 lg:pt-8">
                 <h1 class="font-sans font-semibold text-[clamp(3.5rem,12.5vw,11.75rem)] leading-[0.84] tracking-[-0.055em] text-gallery-charcoal">
-                    Art, printed<br>&amp; framed <span class="text-gallery-signal">to order.</span>
+                    Art, printed<br>&amp; shipped <span class="text-gallery-signal">to order.</span>
                 </h1>
                 <div class="mt-8 lg:mt-10 pt-4 border-t border-gallery-charcoal grid md:grid-cols-2 gap-6 items-end">
                     <p class="max-w-sm text-[17px] leading-snug text-gallery-charcoal">
-                        Original work from independent artists. Pick a design you love, choose how you want it printed, and we make it in Cairo.
+                        Original work from independent artists. Pick a design you love, choose the product it is printed on, and we make it to order.
                     </p>
                     <div class="flex flex-wrap items-center gap-3 md:justify-self-end">
                         <a href="#featured" class="btn-solid">Shop the gallery <span aria-hidden="true">&rarr;</span></a>
@@ -45,7 +45,7 @@
             </section>
 
             {{-- 3. Shop by design (admin-featured designs) --}}
-            @if($featuredProducts->isNotEmpty())
+            @if($featuredDesigns->isNotEmpty())
                 <section class="mb-14 lg:mb-16" aria-labelledby="shop-by-design">
                     <div class="flex items-end justify-between gap-4 mb-5">
                         <div>
@@ -55,12 +55,9 @@
                         <a href="#collection-grid" class="{{ $sectionLink }}">All designs &rarr;</a>
                     </div>
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-                        @foreach($featuredProducts->take(8) as $design)
-                            @php $designImage = $design->images->first(); @endphp
-                            <a href="{{ route('shop.show', $design) }}" class="group relative block aspect-[4/5] overflow-hidden rounded-lg border border-gallery-border bg-gallery-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-gallery-muted">
-                                @if($designImage)
-                                    <img src="{{ Storage::url($designImage->path) }}" alt="{{ $design->title }}" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out">
-                                @endif
+                        @foreach($featuredDesigns->take(8) as $design)
+                            <a href="{{ route('shop.design', $design) }}" class="group relative block aspect-[4/5] overflow-hidden rounded-lg border border-gallery-border bg-gallery-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-gallery-muted">
+                                <img src="{{ $design->imageUrl() }}" alt="{{ $design->title }}" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out">
                                 <div class="absolute inset-x-0 bottom-0 p-3 sm:p-4 pt-12 bg-gradient-to-t from-black/70 to-transparent">
                                     <p class="text-sm font-medium text-white leading-snug line-clamp-1">{{ $design->title }}</p>
                                     <p class="text-xs text-white/75 line-clamp-1">{{ $design->user?->name ?? 'Quirka Studio' }}</p>
@@ -71,32 +68,27 @@
                 </section>
             @endif
 
-            {{-- 4. Shop by product --}}
-            <section class="mb-14 lg:mb-16" aria-labelledby="shop-by-product">
-                <div class="flex items-end justify-between gap-4 mb-5">
-                    <h2 id="shop-by-product" class="font-serif text-2xl sm:text-3xl font-normal text-gallery-charcoal tracking-tight">Shop by product</h2>
-                </div>
-                <ul class="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0" style="scrollbar-width: none">
-                    @foreach($productTypes as $type)
-                        <li class="shrink-0">
-                            @if($type['available'])
-                                <a href="#collection-grid" class="flex items-center gap-2.5 border border-gallery-border bg-gallery-surface hover:border-gallery-charcoal pl-2 pr-5 py-2 text-sm font-medium text-gallery-charcoal transition-colors">
-                                    <span class="flex h-8 w-8 items-center justify-center bg-gallery-cream">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><rect x="8" y="8" width="8" height="8"/></svg>
-                                    </span>
-                                    {{ $type['name'] }}
+            {{-- 4. Shop by product (from the enabled catalog) --}}
+            @if($productTypes->isNotEmpty())
+                <section class="mb-14 lg:mb-16" aria-labelledby="shop-by-product">
+                    <div class="flex items-end justify-between gap-4 mb-5">
+                        <h2 id="shop-by-product" class="font-serif text-2xl sm:text-3xl font-normal text-gallery-charcoal tracking-tight">Shop by product</h2>
+                        @if($selectedProductId)
+                            <a href="{{ route('shop.index') }}#collection-grid" class="{{ $sectionLink }}">Clear filter</a>
+                        @endif
+                    </div>
+                    <ul class="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0" style="scrollbar-width: none">
+                        @foreach($productTypes as $type)
+                            <li class="shrink-0">
+                                <a href="{{ route('shop.index', ['product' => $type->id]) }}#collection-grid"
+                                   class="flex items-center gap-2.5 border {{ $selectedProductId === $type->id ? 'border-gallery-charcoal' : 'border-gallery-border' }} bg-gallery-surface hover:border-gallery-charcoal px-5 py-3 text-sm font-medium text-gallery-charcoal transition-colors">
+                                    {{ $type->name }}
                                 </a>
-                            @else
-                                <span class="flex items-center gap-2.5 border border-dashed border-gallery-border pl-2 pr-4 py-2 text-sm text-gallery-muted" aria-disabled="true">
-                                    <span class="flex h-8 w-8 items-center justify-center bg-gallery-cream text-xs">&middot;&middot;&middot;</span>
-                                    {{ $type['name'] }}
-                                    <span class="text-[10px] uppercase tracking-wider">Soon</span>
-                                </span>
-                            @endif
-                        </li>
-                    @endforeach
-                </ul>
-            </section>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
 
             {{-- 5. Explore artists --}}
             @if($artists->isNotEmpty() || $canSell)
@@ -120,12 +112,9 @@
                                     </div>
                                 </div>
                                 <div class="mt-4 grid grid-cols-3 gap-1.5">
-                                    @foreach($artist->products->take(3) as $work)
-                                        @php $workImage = $work->images->first(); @endphp
-                                        <a href="{{ route('shop.show', $work) }}" class="block aspect-square overflow-hidden rounded-md bg-gallery-cream" aria-label="{{ $work->title }}">
-                                            @if($workImage)
-                                                <img src="{{ Storage::url($workImage->path) }}" alt="" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
-                                            @endif
+                                    @foreach($artist->designs->take(3) as $work)
+                                        <a href="{{ route('shop.design', $work) }}" class="block aspect-square overflow-hidden rounded-md bg-gallery-cream" aria-label="{{ $work->title }}">
+                                            <img src="{{ $work->imageUrl() }}" alt="" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
                                         </a>
                                     @endforeach
                                 </div>
@@ -135,7 +124,7 @@
                             <li class="snap-start shrink-0 w-64">
                                 <a href="{{ route('artist-applications.create') }}" class="flex h-full min-h-[11rem] flex-col items-start justify-between rounded-lg border border-dashed border-gallery-border hover:border-gallery-muted p-4 transition-colors">
                                     <span class="text-sm font-medium text-gallery-charcoal">Are you an artist?</span>
-                                    <span class="text-xs text-gallery-muted leading-relaxed">Upload your designs and we print, frame and ship them. You earn on every sale.</span>
+                                    <span class="text-xs text-gallery-muted leading-relaxed">Upload your designs and we print and ship them on a range of products. You earn on every sale.</span>
                                     <span class="{{ $sectionLink }}">Sell your designs &rarr;</span>
                                 </a>
                             </li>
@@ -144,351 +133,42 @@
                 </section>
             @endif
 
-
-            {{-- Shelf header ("Now showing" style): display serif title, muted count on the right --}}
             <div id="featured" class="scroll-mt-24"></div>
             <div id="collection-grid" class="mb-7 flex items-baseline justify-between gap-4">
-                <h2 class="font-display text-4xl sm:text-[2.5rem] font-normal leading-none text-gallery-charcoal">Featured products</h2>
-                <span class="text-[13px] text-gallery-muted">{{ $products->total() }} works available</span>
+                <h2 class="font-display text-4xl sm:text-[2.5rem] font-normal leading-none text-gallery-charcoal">All designs</h2>
+                <span class="text-[13px] text-gallery-muted">{{ $designs->total() }} designs available</span>
             </div>
 
-            {{-- Gallery Grid Component with Quick-Acquisition Modal --}}
-            <div
-                x-data="{
-                    activeProduct: null,
-                    quickViewOpen: false,
-                    selectedSize: '',
-                    selectedColor: '',
-                    currentPrice: 0,
-                    variantId: null,
-                    quantity: 1,
-                    isSubmitting: false,
-
-                    openQuickAcquire(prod) {
-                        this.activeProduct = prod;
-                        this.quantity = 1;
-
-                        if (prod.variants && prod.variants.length > 0) {
-                            let firstVar = prod.variants[0];
-                            this.selectedSize = firstVar.size;
-                            this.selectedColor = firstVar.color;
-                            this.currentPrice = firstVar.price;
-                            this.variantId = firstVar.id;
-                        } else {
-                            this.selectedSize = prod.sizes.length > 0 ? prod.sizes[0] : '';
-                            this.selectedColor = prod.colors.length > 0 ? prod.colors[0] : '';
-                            this.currentPrice = prod.base_price;
-                            this.variantId = null;
-                        }
-
-                        this.quickViewOpen = true;
-                    },
-
-                    updateSelection() {
-                        if (!this.activeProduct || !this.activeProduct.variants || this.activeProduct.variants.length === 0) return;
-
-                        let matched = this.activeProduct.variants.find(v =>
-                            v.size.toLowerCase() === this.selectedSize.toLowerCase() &&
-                            v.color.toLowerCase() === this.selectedColor.toLowerCase()
-                        );
-
-                        if (!matched) {
-                            matched = this.activeProduct.variants.find(v => v.size.toLowerCase() === this.selectedSize.toLowerCase());
-                            if (matched) {
-                                this.selectedColor = matched.color;
-                            }
-                        }
-
-                        if (matched) {
-                            this.variantId = matched.id;
-                            this.currentPrice = matched.price;
-                        }
-                    },
-
-                    async submitQuickAdd() {
-                        if (this.isSubmitting || !this.activeProduct) return;
-                        this.isSubmitting = true;
-
-                        try {
-                            const res = await fetch('/cart/' + this.activeProduct.id, {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'Accept': 'application/json',
-                                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
-                                },
-                                body: JSON.stringify({
-                                    quantity: this.quantity,
-                                    variant_id: this.variantId,
-                                    size: this.selectedSize,
-                                    color: this.selectedColor
-                                })
-                            });
-
-                            const data = await res.json();
-                            if (res.ok && data.success) {
-                                window.dispatchEvent(new CustomEvent('cart-updated', {
-                                    detail: {
-                                        cartCount: data.cartCount,
-                                        item: data.item,
-                                        message: data.message
-                                    }
-                                }));
-                                this.quickViewOpen = false;
-                            } else {
-                                alert(data.message || 'Unable to add artwork to cart.');
-                            }
-                        } catch (err) {
-                            console.error(err);
-                            alert('Network error adding artwork to selection.');
-                        } finally {
-                            this.isSubmitting = false;
-                        }
-                    }
-                }"
-            >
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7">
-                    @forelse($products as $product)
-                        @php
-                            $firstImage = $product->images->first();
-                            $variants = $product->variants;
-                            $hasVariants = $variants->isNotEmpty();
-
-                            $uniqueSizes = $hasVariants ? $variants->pluck('size')->unique()->values() : collect();
-                            $uniqueColors = $hasVariants ? $variants->pluck('color')->unique()->values() : collect();
-
-                            if (!$hasVariants) {
-                                $manualSizes = $product->customizations['sizes'] ?? [];
-                                if (is_string($manualSizes)) $manualSizes = array_map('trim', explode(',', $manualSizes));
-                                $uniqueSizes = collect($manualSizes);
-
-                                $manualColors = $product->customizations['colors'] ?? [];
-                                if (is_string($manualColors)) $manualColors = array_map('trim', explode(',', $manualColors));
-                                $uniqueColors = collect($manualColors);
-                            }
-
-                            $variantsJson = $hasVariants ? $variants->map(fn($v) => [
-                                'id' => $v->id,
-                                'size' => $v->size,
-                                'color' => $v->color,
-                                'price' => (float) $v->price,
-                                'sku' => $v->sku,
-                            ])->values() : collect();
-
-                            $prodData = [
-                                'id' => $product->id,
-                                'title' => $product->title,
-                                'artist' => $product->user?->name ?? 'Quirka Studio',
-                                'slug' => $product->slug,
-                                'sku' => $product->sku,
-                                'base_price' => (float) $product->price,
-                                'image_url' => $firstImage ? Storage::url($firstImage->path) : null,
-                                'variants' => $variantsJson,
-                                'sizes' => $uniqueSizes,
-                                'colors' => $uniqueColors,
-                            ];
-                        @endphp
-
-                        <div class="group">
-                            {{-- Artwork: full-bleed 3:4, saturates on hover --}}
-                            <div class="relative aspect-[3/4] overflow-hidden bg-gallery-cream">
-                                <a href="{{ route('shop.show', $product) }}" class="block w-full h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gallery-charcoal" aria-label="View {{ $product->title }}">
-                                    @if($firstImage)
-                                        <img
-                                            src="{{ Storage::url($firstImage->path) }}"
-                                            alt="{{ $product->title }}"
-                                            loading="lazy"
-                                            class="w-full h-full object-cover saturate-[0.9] group-hover:saturate-[1.2] group-hover:scale-[1.02] transition duration-500 ease-out"
-                                        >
-                                    @else
-                                        <div class="w-full h-full flex flex-col items-center justify-center text-gallery-muted">
-                                            <svg class="w-10 h-10 stroke-1 mb-2 text-gallery-muted/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                            </svg>
-                                            <span class="text-xs uppercase tracking-wider text-gallery-muted">Print Preview</span>
-                                        </div>
-                                    @endif
-                                </a>
-
-                                {{-- Quick View Action Overlay --}}
-                                <div class="absolute bottom-3 left-3 right-3 opacity-0 translate-y-1 group-hover:opacity-100 group-focus-within:opacity-100 group-hover:translate-y-0 transition-all duration-200 flex items-center gap-2">
-                                    <button
-                                        type="button"
-                                        @click="openQuickAcquire({{ json_encode($prodData) }})"
-                                        class="btn-solid flex-1 !py-2.5 !px-3 !text-xs"
-                                    >
-                                        Quick Select
-                                    </button>
-                                    <a
-                                        href="{{ route('shop.show', $product) }}"
-                                        class="bg-gallery-surface hover:bg-gallery-cream text-gallery-charcoal p-2.5 border border-gallery-charcoal transition-colors"
-                                        title="View Details"
-                                        aria-label="View details for {{ $product->title }}"
-                                    >
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                                        </svg>
-                                    </a>
-                                </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7">
+                @forelse($designs as $design)
+                    <div class="group">
+                        <a href="{{ route('shop.design', $design) }}" class="block relative aspect-[3/4] overflow-hidden bg-gallery-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-gallery-charcoal" aria-label="View {{ $design->title }}">
+                            <img src="{{ $design->imageUrl() }}" alt="{{ $design->title }}" loading="lazy" class="w-full h-full object-cover saturate-[0.9] group-hover:saturate-[1.2] group-hover:scale-[1.02] transition duration-500 ease-out">
+                        </a>
+                        <div class="mt-3 flex items-baseline justify-between gap-3">
+                            <div class="min-w-0">
+                                <h3 class="font-display text-[22px] leading-tight text-gallery-charcoal line-clamp-1">
+                                    <a href="{{ route('shop.design', $design) }}">{{ $design->title }}</a>
+                                </h3>
+                                <p class="text-[13px] text-gallery-muted mt-0.5">{{ $design->user?->name ?? 'Quirka Studio' }} &middot; {{ $design->listings->count() }} {{ \Illuminate\Support\Str::plural('product', $design->listings->count()) }}</p>
                             </div>
-
-                            {{-- Metadata --}}
-                            <div class="mt-3 flex items-baseline justify-between gap-3">
-                                <div class="min-w-0">
-                                    <h3 class="font-display text-[22px] leading-tight text-gallery-charcoal line-clamp-1">
-                                        <a href="{{ route('shop.show', $product) }}">{{ $product->title }}</a>
-                                    </h3>
-                                    <p class="text-[13px] text-gallery-muted mt-0.5">{{ $product->user?->name ?? 'Quirka Studio' }}</p>
-                                </div>
-                                <div class="shrink-0 text-sm font-medium text-gallery-accent">
-                                    EGP {{ number_format($product->price, 2) }}
-                                </div>
-                            </div>
-                        </div>
-                    @empty
-                        <div class="col-span-full text-center py-24 bg-white rounded-xl border border-gallery-border p-8">
-                            <span class="text-xs uppercase tracking-wider text-gallery-muted font-medium block mb-2">Exhibition Pending</span>
-                            <h3 class="font-serif text-2xl text-gallery-charcoal">No Artworks Currently Available</h3>
-                            <p class="text-sm text-gallery-muted mt-2 font-normal">New curated releases are scheduled soon. Please check back shortly.</p>
-                        </div>
-                    @endforelse
-                </div>
-
-                {{-- Contemporary Quick-Acquisition Modal --}}
-                <template x-teleport="body">
-                    <div
-                        x-show="quickViewOpen"
-                        x-cloak
-                        class="fixed inset-0 z-50 overflow-y-auto"
-                        aria-labelledby="modal-title"
-                        role="dialog"
-                        aria-modal="true"
-                    >
-                        {{-- Backdrop --}}
-                        <div
-                            x-show="quickViewOpen"
-                            x-transition:enter="ease-out duration-300"
-                            x-transition:enter-start="opacity-0"
-                            x-transition:enter-end="opacity-100"
-                            x-transition:leave="ease-in duration-200"
-                            x-transition:leave-start="opacity-100"
-                            x-transition:leave-end="opacity-0"
-                            @click="quickViewOpen = false"
-                            class="fixed inset-0 bg-gallery-charcoal/40 backdrop-blur-sm transition-opacity"
-                        ></div>
-
-                        <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-0">
-                            <div
-                                x-show="quickViewOpen"
-                                x-transition:enter="ease-out duration-300"
-                                x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                                x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
-                                x-transition:leave="ease-in duration-200"
-                                x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-                                x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                                class="relative transform overflow-hidden bg-white rounded-xl border border-gallery-border text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl"
-                            >
-                                <button
-                                    type="button"
-                                    @click="quickViewOpen = false"
-                                    class="absolute top-4 right-4 text-gallery-muted hover:text-gallery-charcoal p-2 rounded-full hover:bg-gallery-cream transition-colors z-10"
-                                    aria-label="Close modal"
-                                >
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12"/>
-                                    </svg>
-                                </button>
-
-                                <div class="grid grid-cols-1 md:grid-cols-2">
-                                    {{-- Modal Artwork Preview --}}
-                                    <div class="bg-[#F9F9F8] p-8 flex items-center justify-center border-b md:border-b-0 md:border-r border-gallery-border">
-                                        <template x-if="activeProduct && activeProduct.image_url">
-                                            <img :src="activeProduct.image_url" :alt="activeProduct.title" class="max-h-72 object-contain drop-shadow-md">
-                                        </template>
-                                        <template x-if="activeProduct && !activeProduct.image_url">
-                                            <div class="text-gallery-muted text-xs uppercase tracking-wider font-medium">Archival Print</div>
-                                        </template>
-                                    </div>
-
-                                    {{-- Modal Controls --}}
-                                    <div class="p-6 sm:p-8 flex flex-col justify-between space-y-6">
-                                        <div class="space-y-1.5">
-                                            <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold">Direct Acquisition</span>
-                                            <h3 class="font-serif text-2xl text-gallery-charcoal" x-text="activeProduct ? activeProduct.title : ''"></h3>
-                                            <p class="text-xs text-gallery-muted" x-text="activeProduct ? activeProduct.artist : ''"></p>
-                                        </div>
-
-                                        {{-- Options --}}
-                                        <div class="space-y-4">
-                                            <template x-if="activeProduct && activeProduct.sizes && activeProduct.sizes.length > 0">
-                                                <div>
-                                                    <label class="block text-xs uppercase tracking-wider font-medium text-gallery-charcoal mb-1.5">Print Size</label>
-                                                    <select
-                                                        x-model="selectedSize"
-                                                        @change="updateSelection()"
-                                                        class="w-full bg-white border border-gallery-border rounded-md text-xs font-medium text-gallery-charcoal px-3 py-2.5 focus:border-gallery-accent focus:ring-1 focus:ring-gallery-accent"
-                                                    >
-                                                        <template x-for="sz in activeProduct.sizes" :key="sz">
-                                                            <option :value="sz" x-text="sz"></option>
-                                                        </template>
-                                                    </select>
-                                                </div>
-                                            </template>
-
-                                            <template x-if="activeProduct && activeProduct.colors && activeProduct.colors.length > 0">
-                                                <div>
-                                                    <label class="block text-xs uppercase tracking-wider font-medium text-gallery-charcoal mb-1.5">Frame Finish</label>
-                                                    <select
-                                                        x-model="selectedColor"
-                                                        @change="updateSelection()"
-                                                        class="w-full bg-white border border-gallery-border rounded-md text-xs font-medium text-gallery-charcoal px-3 py-2.5 focus:border-gallery-accent focus:ring-1 focus:ring-gallery-accent"
-                                                    >
-                                                        <template x-for="cl in activeProduct.colors" :key="cl">
-                                                            <option :value="cl" x-text="cl"></option>
-                                                        </template>
-                                                    </select>
-                                                </div>
-                                            </template>
-
-                                            <div class="pt-2 flex items-baseline justify-between border-t border-gallery-border">
-                                                <span class="text-xs uppercase tracking-wider text-gallery-muted font-medium">Price</span>
-                                                <div class="text-2xl font-semibold text-gallery-charcoal">
-                                                    <span class="text-xs font-normal text-gallery-muted uppercase">EGP</span>
-                                                    <span x-text="parseFloat(currentPrice).toFixed(2)"></span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {{-- Buttons --}}
-                                        <div class="space-y-3 pt-2">
-                                            <button
-                                                type="button"
-                                                @click="submitQuickAdd()"
-                                                :disabled="isSubmitting"
-                                                class="w-full bg-gallery-accent hover:bg-gallery-accent-hover disabled:opacity-50 text-white text-xs uppercase tracking-wider font-semibold py-3.5 rounded-md transition-colors shadow-sm"
-                                            >
-                                                <span x-show="!isSubmitting">Add Artwork to Bag</span>
-                                                <span x-show="isSubmitting">Preparing Artwork...</span>
-                                            </button>
-                                            <a
-                                                :href="'/products/' + (activeProduct ? activeProduct.slug : '')"
-                                                class="block text-center text-xs font-medium text-gallery-charcoal hover:text-gallery-accent transition-colors py-1"
-                                            >
-                                                View Complete Details &amp; Provenance &rarr;
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            @if($design->startingPrice() !== null)
+                                <div class="shrink-0 text-sm font-medium text-gallery-accent">from EGP {{ number_format($design->startingPrice(), 2) }}</div>
+                            @endif
                         </div>
                     </div>
-                </template>
+                @empty
+                    <div class="col-span-full text-center py-24 bg-white rounded-xl border border-gallery-border p-8">
+                        <span class="text-xs uppercase tracking-wider text-gallery-muted font-medium block mb-2">Exhibition Pending</span>
+                        <h3 class="font-serif text-2xl text-gallery-charcoal">No Designs Currently Available</h3>
+                        <p class="text-sm text-gallery-muted mt-2 font-normal">New curated releases are scheduled soon. Please check back shortly.</p>
+                    </div>
+                @endforelse
             </div>
 
-            {{-- Gallery Pagination --}}
-            @if($products->hasPages())
+            @if($designs->hasPages())
                 <div class="mt-16 pt-8 border-t border-gallery-border">
-                    {{ $products->links() }}
+                    {{ $designs->links() }}
                 </div>
             @endif
 

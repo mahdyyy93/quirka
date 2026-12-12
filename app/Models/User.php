@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -88,9 +87,9 @@ class User extends Authenticatable
         return $this->hasOne(ArtistApplication::class)->latestOfMany('id');
     }
 
-    public function products(): HasMany
+    public function designs(): HasMany
     {
-        return $this->hasMany(Product::class);
+        return $this->hasMany(Design::class);
     }
 
     public function isArtist(): bool

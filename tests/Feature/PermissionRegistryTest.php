@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 class PermissionRegistryTest extends TestCase
@@ -69,8 +70,7 @@ class PermissionRegistryTest extends TestCase
         $manager = User::factory()->create(['role' => 'manager']);
 
         foreach ([$artist, $manager] as $user) {
-            $this->actingAs($user)->get(route('products.index'))->assertOk();
-            $this->actingAs($user)->getJson(route('products.list'))->assertOk();
+            $this->actingAs($user)->get(route('designs.index'))->assertOk();
             $this->actingAs($user)->get(route('orders.index'))->assertOk();
             $this->actingAs($user)->getJson(route('orders.list'))->assertOk();
         }
@@ -107,11 +107,11 @@ class PermissionRegistryTest extends TestCase
         $direct->givePermissionTo(Permission::create(['name' => 'products.store', 'guard_name' => 'web']));
 
         (require database_path('migrations/2026_12_09_110000_rename_route_permissions_to_canonical_names.php'))->up();
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         $this->assertNull(Permission::where('name', 'orders.list')->first());
         $this->assertTrue($role->fresh()->hasPermissionTo('orders.view'));
-        $this->assertTrue($direct->fresh()->can('products.create'));
+        $this->assertTrue($direct->fresh()->can('designs.create'));
         $this->assertSame(0, DB::table('role_has_permissions')->where('permission_id', $old->id)->count());
     }
 }

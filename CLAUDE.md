@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Quirka is a print-on-demand storefront (Egypt, EGP) built on Laravel 13 + Livewire 4 + Flux, with Spatie `laravel-permission` for RBAC and Fortify for auth. Artists sell designs printed and shipped by **Printlet** (external fulfillment API v1). Admins/managers run the catalog, orders, pricing limits, artist applications and an escrow wallet ledger.
+Quirka is a print-on-demand storefront (Egypt, EGP) built on Laravel 13 + Livewire 4 + Flux, with Spatie `laravel-permission` for RBAC and Fortify for auth. Artists upload **Designs**; each design is offered on many **catalog products** (posters, apparel, mugs, …) as **Listings**, printed and shipped by **Printlet** (external fulfillment API v1). Admins/managers run the catalog mirror, design moderation, orders, pricing limits, artist applications and an escrow wallet ledger.
 
 ## Commands
 
@@ -22,7 +22,7 @@ npm run dev / npm run build                              # Vite (port 5173, stri
 
 Tests use PHPUnit (not Pest), in-memory SQLite, `QUEUE_CONNECTION=sync`, array mail. Printlet calls are stubbed with `Http::fake([...])` in tests.
 
-Domain artisan commands: `printlet:sync-events [--reset-cursor]`, `printlet:sync-poster-catalog [--product-id=]`, `pricing:reprice-all`, `permissions:sync-routes`. No scheduler is wired in `routes/console.php`; the sync commands are meant to be run by cron.
+Domain artisan commands: `printlet:sync-events [--reset-cursor]`, `pricing:reprice-all`, `permissions:sync-routes`. No scheduler is wired in `routes/console.php`; the sync commands are meant to be run by cron.
 
 ## Architecture
 
@@ -32,22 +32,29 @@ Domain artisan commands: `printlet:sync-events [--reset-cursor]`, `printlet:sync
 - Spatie roles are the only role source; the `users.role` column was dropped. `Gate::before` in `AppServiceProvider` grants admins everything. `EnsureUserIsAdmin` gates the back-office route group by "any back-office permission", and each route adds its own `permission:` middleware.
 - Livewire admin components (`RoleManager`, `WalletManager`) must authorize **inside every action**, not just at the route.
 
-### Checkout → Printlet fulfillment
-- `CheckoutController@store`: JIT `PrintletApiService::createQuote` → `createOrder`, then a DB transaction creates `Order` + `OrderItem`s (with frozen price breakdown snapshot) and clears the cart.
-- Payment methods are drivers implementing `Contracts\PaymentMethodInterface`, registered on the `PaymentService` singleton in `AppServiceProvider` (currently `CashOnDeliveryPayment`, `InstapayPayment`). COD → `pending_verification` until admin verify-cod (which also calls Printlet); Instapay → `pending_payment` until customer submits a reference and admin verifies.
-- Order status updates arrive via `POST /webhooks/printlet` (`WebhookController`, CSRF-exempt in `bootstrap/app.php`, HMAC-SHA256 + timestamp, **fails closed in every environment** if the secret/signature is missing) and are reconciled by `printlet:sync-events` from the cursor feed.
-- Config lives under `config('services.printlet')` (`PRINTLET_*` env vars).
+### Domain model: Design → Listing → ListingVariant
+- `Design` (artist upload; original on the private `local` disk, web preview on `public`; status `draft → submitted → approved | rejected` via `DesignService`, with `design_status_histories`). `Design::isFulfillable()` is the hook for Printlet artwork readiness (always true until the integration phase).
+- `CatalogProduct` / `CatalogVariant` / `CatalogPrintArea` / `CatalogTechnique` mirror Printlet's catalog (opaque string ids, revisions). Admin enables products for sale in `Livewire/Admin/CatalogManager`; rows are entered by hand until the Printlet sync ships.
+- `Listing` = Design × CatalogProduct, with `ListingPrintArea` (area + technique + catalog placement preset only) and one `ListingVariant` per catalog variant (print cost, price breakdown). `ListingService::create` enforces catalog-provided areas/presets and profit limits server-side. `Listing::isLive()` = design approved + product enabled + a purchasable variant.
+- Admin enters `print_cost` per listing variant in `Livewire/Admin/ListingCosts` (`cost_source=manual`); the integration phase replaces this with probe quotes.
+
+### Checkout and Printlet
+- `Contracts\PrintletClient` is the seam to Printlet (one method per OpenAPI operationId); it is bound to `UnavailablePrintletClient`, which throws. **The HTTP integration is a separate phase** (see the plan); the legacy `PrintletApiService`, `WebhookController` and `printlet:sync-events` remain for orders that already have a Printlet id.
+- `CheckoutController@store` only creates the local `Order` + `OrderItem`s (frozen price breakdown and `printlet_configuration` snapshot) and clears the cart; no external call. Orders with no `printlet_order_id` are `isPendingSubmission()`. A `submit_token` makes double submits return the same order.
+- Payment methods are drivers implementing `Contracts\PaymentMethodInterface`, registered on the `PaymentService` singleton in `AppServiceProvider` (`CashOnDeliveryPayment`, `InstapayPayment`). COD → `pending_verification`; Instapay → `pending_payment`; payment is only confirmed by admin verification.
+- Order status updates arrive via `POST /webhooks/printlet` (`WebhookController`, CSRF-exempt, HMAC-SHA256 + timestamp, fails closed) and `printlet:sync-events`.
+- Interim shipping and city list live in `config/shop.php`; `config('services.printlet')` holds `PRINTLET_*` env vars only.
 
 ### Side effects via observers
 - `OrderObserver` (attached via `#[ObservedBy]` on `Order`): queues status emails; on `delivered` calls `WalletService::holdOrderEarnings`, on `cancelled` calls `cancelOrderEscrow`.
-- Pricing observers (`ProductPricingObserver`, `ArtistPricingProfileObserver`, `PricingSettingObserver`, registered in `AppServiceProvider`) dispatch `RepriceProductJob`/`RepriceAllProductsJob` → `Services\Pricing\RepriceProductVariants` → `PricingCalculator`.
+- Pricing observers (`ListingPricingObserver`, `ArtistPricingProfileObserver`, `PricingSettingObserver`, registered in `AppServiceProvider`) dispatch `RepriceListingJob`/`RepriceAllListingsJob` → `Services\Pricing\RepriceListing` → `PricingCalculator`.
 
 ### Money
-- `PricingCalculator` computes in **integer piastres**: retail = print cost + artist profit (interpolated between artist min/max across variant costs) + platform cut (% + fixed fee), rounded up to a step. Limits come from `PricingSetting::current()` server-side.
+- `PricingCalculator` computes retail = print cost + artist profit (interpolated between artist min/max across a listing's variant costs) + platform cut (% + fixed fee), rounded up to a step. Limits come from `PricingSetting::current()` server-side. (Amounts are decimal EGP today; integer minor units is plan item 1.9.)
 - `WalletService` is a micro-ledger: every balance change writes a `WalletTransaction` with before/after for both `balance` and `pending_balance`, under `lockForUpdate`, idempotent per (wallet, reference, category). Earnings are held in escrow for `payout_holding_days` after delivery. See `docs/PLAN-wallet-micro-ledger.md`.
 
 ### Cart
-`Services\Cart\CartManager` (singleton) picks `SessionCartDriver` for guests and `DatabaseCartDriver` for logged-in users, merging the session cart into the DB cart on login (`Listeners\MergeCartOnLogin`).
+Cart lines reference a `ListingVariant` (+ optional `phone_model`; line key `lv{id}[-pm{hash}]`). `Services\Cart\CartManager` (singleton) picks `SessionCartDriver` for guests and `DatabaseCartDriver` for logged-in users, merging the session cart into the DB cart on login (`Listeners\MergeCartOnLogin`).
 
 ### UI
 Mix of classic controllers + Blade views (storefront, admin pages under `resources/views`) and full-page Livewire components (`app/Livewire/Admin/*`, `app/Livewire/Artist/*` with views in `resources/views/livewire/`). Flux UI components; Tailwind via Vite.

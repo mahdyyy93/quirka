@@ -2,8 +2,7 @@
 
 namespace App\Contracts;
 
-use App\Models\Product;
-use App\Models\Variant;
+use App\Models\ListingVariant;
 use Illuminate\Support\Collection;
 
 interface CartDriverInterface
@@ -13,7 +12,7 @@ interface CartDriverInterface
     /**
      * Raw normalized cart lines keyed by line key.
      *
-     * @return array<string, array{key: string, product_id: int, variant_id: ?int, quantity: int, size: ?string, color: ?string}>
+     * @return array<string, array{key: string, listing_variant_id: int, quantity: int, phone_model: ?string}>
      */
     public function raw(): array;
 
@@ -23,11 +22,11 @@ interface CartDriverInterface
     public function count(): int;
 
     /**
-     * Add a product/variant line to the cart and return the updated normalized line.
+     * Add a listing variant line to the cart and return the updated normalized line.
      *
-     * @return array{key: string, product_id: int, variant_id: ?int, quantity: int, size: ?string, color: ?string}
+     * @return array{key: string, listing_variant_id: int, quantity: int, phone_model: ?string}
      */
-    public function add(Product $product, ?Variant $variant, int $quantity, ?string $size = null, ?string $color = null): array;
+    public function add(ListingVariant $variant, int $quantity, ?string $phoneModel = null): array;
 
     /**
      * Update the quantity for an existing cart line.
@@ -45,7 +44,7 @@ interface CartDriverInterface
     public function clear(): void;
 
     /**
-     * Hydrated cart lines with Product and Variant models.
+     * Hydrated cart lines with listing, design and variant models.
      *
      * @return Collection<int, array<string, mixed>>
      */

@@ -1,7 +1,7 @@
 # Plan — Audit Remediation + Catalog Redesign
 
 > Source findings: [PRODUCTION_READINESS_AUDIT.md](PRODUCTION_READINESS_AUDIT.md) (IDs like C1, H3, M5 refer to it).
-> Status: **Planning — no work started.** Tick boxes as items are completed; add the PR/commit next to each.
+> Status: **Phase A (architecture) done; Phase B (Printlet integration: 2.2, 2.3, 2.5, 2.8, 2.13, 1.2–1.4) waiting on Printlet's answers.** Tick boxes as items are completed; add the PR/commit next to each.
 
 ## Principles
 
@@ -57,28 +57,28 @@
 ## Phase 2 — Redesign (replaces C3, C5, M3, H7 checkout, catalog sync)
 
 ### 2A Catalog
-- [ ] **2.1** Migrations + models: `catalog_products`, `catalog_variants` (cost, revisions, print areas, techniques, active flag)
+- [x] **2.1** Migrations + models: `catalog_products`, `catalog_variants`, `catalog_print_areas`, `catalog_techniques` (revisions, active flag; cost lives on `listing_variants` until the sync/probe phase)
 - [ ] **2.2** Scheduled catalog sync from Printlet (`/catalog/products`, `/catalog/changes`): updates revisions and costs, deactivates retired variants
 - [ ] **2.3** Admin view of catalog + sync status/errors
 
 ### 2B Designs
-- [ ] **2.4** `designs` table + model, status workflow, history
+- [x] **2.4** `designs` table + model, status workflow, history
 - [ ] **2.5** Artist upload flow: file validation, upload to Printlet (direct upload intent), poll artwork readiness (queued job)
-- [ ] **2.6** Artist selects catalog products for the design; sets profit per listing within limits (limits read server-side only, **no client-writable limit fields** — fixes C5)
-- [ ] **2.7** Admin moderation queue: approve/reject with reason; only `approved` + artwork `ready` designs create live listings
+- [x] **2.6** Artist selects catalog products for the design; sets profit per listing within limits (limits read server-side only, **no client-writable limit fields** — fixes C5)
+- [x] **2.7** Admin moderation queue: approve/reject with reason (artwork `ready` gate arrives with the integration phase via `Design::isFulfillable()`)
 - [ ] **2.8** Printlet preview/mockup per listing for the storefront
 
 ### 2C Listings and storefront
-- [ ] **2.9** `listings` table; price computation service (cost + profit + platform cut, rounding) with invariant test (parts sum to price); reprice on limit/catalog-cost change
-- [ ] **2.10** Storefront: browse listings, product page with variant selection; migrate/retire legacy `Product`/`Variant` data
-- [ ] **2.11** Cart refactor to reference listings
+- [x] **2.9** `listings` table; price computation service (cost + profit + platform cut, rounding) with invariant test (parts sum to price); reprice on limit/catalog-cost change
+- [x] **2.10** Storefront: browse listings, product page with variant selection; migrate/retire legacy `Product`/`Variant` data
+- [x] **2.11** Cart refactor to reference listings
 
 ### 2D Checkout (fixes C3, H7, M3)
-- [ ] **2.12** Create local order first (`pending`) with deterministic idempotency key; double-submit safe
+- [x] **2.12** Create local order first (`pending`) with deterministic idempotency key; double-submit safe
 - [ ] **2.13** Queued job: Printlet quote → compare quote cost against snapshot (block negative margin) → create Printlet order with retries/backoff and timeouts
 - [ ] **2.14** COD and Instapay stay on hold until payment verified; `payment_status` never set from a fulfillment webhook
 - [ ] **2.15** Throttle checkout; require verified email
-- [ ] **2.16** Real customer phone collection (no fake default)
+- [x] **2.16** Real customer phone collection (no fake default)
 
 ## Phase 3 — Hardening
 

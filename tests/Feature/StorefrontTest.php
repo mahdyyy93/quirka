@@ -1,0 +1,71 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\CatalogProduct;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\CreatesListings;
+use Tests\TestCase;
+
+class StorefrontTest extends TestCase
+{
+    use CreatesListings;
+    use RefreshDatabase;
+
+    public function test_design_page_lists_every_live_product_for_the_design(): void
+    {
+        [$listing] = $this->makeLiveListing([['A4', 100, 155]], product: CatalogProduct::factory()->create(['name' => 'Framed poster']));
+        $mug = CatalogProduct::factory()->create(['name' => 'Ceramic mug']);
+        [$mugListing] = $this->makeLiveListing([['11oz', 40, 90]], $listing->design->user, ['design_id' => $listing->design_id], $mug);
+
+        $this->get(route('shop.design', $listing->design))
+            ->assertOk()
+            ->assertSee('Framed poster')
+            ->assertSee('Ceramic mug');
+
+        $this->assertSame($listing->design_id, $mugListing->design_id);
+    }
+
+    public function test_listing_page_renders_variants_and_price(): void
+    {
+        [$listing] = $this->makeLiveListing([['A4', 100, 155], ['A3', 200, 300]]);
+
+        $this->get(route('shop.listing', $listing))
+            ->assertOk()
+            ->assertSee('A4')
+            ->assertSee('A3');
+    }
+
+    public function test_listing_of_an_unapproved_design_is_hidden(): void
+    {
+        [$listing] = $this->makeLiveListing();
+        $listing->design->update(['status' => 'submitted']);
+
+        $this->get(route('shop.listing', $listing))->assertNotFound();
+        $this->get(route('shop.design', $listing->design))->assertNotFound();
+    }
+
+    public function test_disabled_catalog_product_hides_the_listing(): void
+    {
+        [$listing] = $this->makeLiveListing();
+        $listing->catalogProduct->update(['is_enabled' => false]);
+
+        $this->get(route('shop.listing', $listing))->assertNotFound();
+    }
+
+    public function test_shop_index_shows_designs_with_starting_price_and_filters_by_product(): void
+    {
+        [$poster] = $this->makeLiveListing([['A4', 100, 155], ['A3', 200, 300]], product: CatalogProduct::factory()->create(['name' => 'Framed poster']));
+        [$mug] = $this->makeLiveListing([['11oz', 40, 90]], product: CatalogProduct::factory()->create(['name' => 'Ceramic mug']));
+
+        $this->get(route('shop.index'))
+            ->assertOk()
+            ->assertSee($poster->design->title)
+            ->assertSee($mug->design->title)
+            ->assertSee('from EGP 155.00');
+
+        $filtered = $this->get(route('shop.index', ['product' => $mug->catalog_product_id]))->assertOk()->viewData('designs');
+
+        $this->assertSame([$mug->design_id], $filtered->pluck('id')->all());
+    }
+}

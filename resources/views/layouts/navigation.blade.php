@@ -25,10 +25,24 @@
                     </a>
                 @endauth
 
-                @can('products.view')
-                    <a href="{{ route('products.index') }}"
-                       {{ request()->routeIs('products.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
-                        {{ __('Curate Art') }}
+                @can('designs.view')
+                    <a href="{{ route('designs.index') }}"
+                       {{ request()->routeIs('designs.*', 'artist.designs.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
+                        {{ __('My Designs') }}
+                    </a>
+                @endcan
+
+                @can('designs.moderate')
+                    <a href="{{ route('design-moderation.index') }}"
+                       {{ request()->routeIs('design-moderation.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
+                        {{ __('Review Designs') }}
+                    </a>
+                @endcan
+
+                @can('catalog.view')
+                    <a href="{{ route('catalog.index') }}"
+                       {{ request()->routeIs('catalog.*', 'listing-costs.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
+                        {{ __('Catalog') }}
                     </a>
                 @endcan
 
@@ -188,8 +202,8 @@
                 </a>
             @endauth
 
-            @can('products.view')
-                <a href="{{ route('products.index') }}" class="block py-2 text-sm font-medium text-gallery-charcoal hover:text-gallery-accent">
+            @can('designs.view')
+                <a href="{{ route('designs.index') }}" class="block py-2 text-sm font-medium text-gallery-charcoal hover:text-gallery-accent">
                     {{ __('Curate Art') }}
                 </a>
             @endcan

@@ -5,9 +5,8 @@ namespace App\Services\Cart;
 use App\Contracts\CartDriverInterface;
 use App\Models\Cart as CartModel;
 use App\Models\CartItem;
-use App\Models\Product;
+use App\Models\ListingVariant;
 use App\Models\User;
-use App\Models\Variant;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -53,28 +52,19 @@ class CartManager
         $mergedExistingCart = DB::transaction(function () use ($user, $sessionLines) {
             $cart = CartModel::query()->firstOrCreate(['user_id' => $user->id]);
 
-            $hadExistingItems = $cart->items()
-                ->whereHas('product', fn ($query) => $query->where('is_available', true))
-                ->exists();
+            $hadExistingItems = $cart->items()->exists();
 
-            $validProductIds = Product::query()
-                ->whereIn('id', collect($sessionLines)->pluck('product_id')->unique())
+            $validVariantIds = ListingVariant::query()
+                ->whereIn('id', collect($sessionLines)->pluck('listing_variant_id')->unique())
                 ->pluck('id')
                 ->flip();
 
-            $validVariantIds = Variant::query()
-                ->whereIn('id', collect($sessionLines)->pluck('variant_id')->filter()->unique())
-                ->pluck('product_id', 'id');
-
             foreach ($sessionLines as $line) {
-                if (! $validProductIds->has($line['product_id'])) {
+                if (! $validVariantIds->has($line['listing_variant_id'])) {
                     continue;
                 }
 
-                $variantId = ($line['variant_id'] && ($validVariantIds[$line['variant_id']] ?? null) === $line['product_id'])
-                    ? $line['variant_id']
-                    : null;
-                $lineKey = CartHydrator::lineKey($line['product_id'], $variantId);
+                $lineKey = CartHydrator::lineKey($line['listing_variant_id'], $line['phone_model']);
 
                 $existing = CartItem::query()
                     ->where('cart_id', $cart->id)
@@ -85,18 +75,14 @@ class CartManager
                 if ($existing) {
                     $existing->update([
                         'quantity' => CartHydrator::clampQuantity($existing->quantity + $line['quantity']),
-                        'size' => $line['size'] ?? $existing->size,
-                        'color' => $line['color'] ?? $existing->color,
                     ]);
                 } else {
                     CartItem::query()->create([
                         'cart_id' => $cart->id,
                         'line_key' => $lineKey,
-                        'product_id' => $line['product_id'],
-                        'variant_id' => $variantId,
+                        'listing_variant_id' => $line['listing_variant_id'],
                         'quantity' => CartHydrator::clampQuantity($line['quantity']),
-                        'size' => $line['size'],
-                        'color' => $line['color'],
+                        'phone_model' => $line['phone_model'],
                     ]);
                 }
             }

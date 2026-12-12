@@ -16,14 +16,18 @@ class PermissionRegistry
     public static function groups(): array
     {
         return [
-            'Products' => [
-                'products.view',
-                'products.view-all',
-                'products.create',
-                'products.edit',
-                'products.delete',
-                'products.toggle-availability',
-                'products.toggle-featured',
+            'Designs' => [
+                'designs.view',
+                'designs.view-all',
+                'designs.create',
+                'designs.edit',
+                'designs.delete',
+                'designs.moderate',
+                'designs.feature',
+            ],
+            'Catalog' => [
+                'catalog.view',
+                'catalog.manage',
             ],
             'Orders' => [
                 'orders.view',
@@ -97,22 +101,23 @@ class PermissionRegistry
     {
         return [
             'manager' => [
-                'products.view',
-                'products.view-all',
-                'products.create',
-                'products.edit',
-                'products.toggle-availability',
+                'designs.view',
+                'designs.view-all',
+                'designs.create',
+                'designs.edit',
+                'designs.moderate',
+                'catalog.view',
                 'orders.view',
                 'orders.view-all',
                 'orders.update-status',
                 'customers.view',
                 'roles.view',
             ],
-            // Own products and own orders only; no order-status or payout powers.
+            // Own designs and own orders only; no order-status or payout powers.
             'artist' => [
-                'products.view',
-                'products.create',
-                'products.edit',
+                'designs.view',
+                'designs.create',
+                'designs.edit',
                 'orders.view',
                 'artist.wallet',
                 'artist.pricing',
@@ -129,11 +134,18 @@ class PermissionRegistry
     public static function legacyRenames(): array
     {
         return [
-            'products.index' => 'products.view',
-            'products.list' => 'products.view',
-            'products.store' => 'products.create',
-            'products.update' => 'products.edit',
-            'products.destroy' => 'products.delete',
+            'products.index' => 'designs.view',
+            'products.list' => 'designs.view',
+            'products.view' => 'designs.view',
+            'products.view-all' => 'designs.view-all',
+            'products.store' => 'designs.create',
+            'products.create' => 'designs.create',
+            'products.update' => 'designs.edit',
+            'products.edit' => 'designs.edit',
+            'products.toggle-availability' => 'designs.edit',
+            'products.destroy' => 'designs.delete',
+            'products.delete' => 'designs.delete',
+            'products.toggle-featured' => 'designs.feature',
             'orders.index' => 'orders.view',
             'orders.list' => 'orders.view',
             'customers.index' => 'customers.view',

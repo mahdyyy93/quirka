@@ -1,0 +1,74 @@
+<x-app-layout>
+    @php $product = $listing->catalogProduct; $design = $listing->design; @endphp
+    <div class="py-8 lg:py-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-10">
+            <div class="bg-gallery-cream border border-gallery-border">
+                <img src="{{ $design->imageUrl() }}" alt="{{ $design->title }} on {{ $product->name }}" class="w-full object-contain">
+            </div>
+
+            <div x-data="{ prices: {{ $purchasableVariants->mapWithKeys(fn ($v) => [$v->id => (float) $v->price])->toJson() }}, variant: {{ $purchasableVariants->first()->id }} }">
+                <p class="text-xs uppercase tracking-wider text-gallery-muted"><a href="{{ route('shop.design', $design) }}" class="hover:underline">{{ $design->title }}</a></p>
+                <h1 class="font-display text-4xl text-gallery-charcoal leading-tight">{{ $product->name }}</h1>
+                <p class="text-sm text-gallery-muted mt-1">Design by {{ $design->user?->name ?? 'Quirka Studio' }}</p>
+                @if($product->description)
+                    <p class="mt-4 text-sm text-gallery-charcoal">{{ $product->description }}</p>
+                @endif
+
+                @if(session('error'))
+                    <div class="mt-4 p-3 text-sm text-red-700 bg-red-50 border border-red-200">{{ session('error') }}</div>
+                @endif
+                @if(session('success'))
+                    <div class="mt-4 p-3 text-sm text-green-700 bg-green-50 border border-green-200">{{ session('success') }}</div>
+                @endif
+
+                <form method="POST" action="{{ route('cart.add') }}" class="mt-6 space-y-4">
+                    @csrf
+
+                    <div>
+                        <label for="listing_variant_id" class="block text-xs uppercase tracking-wider font-medium text-gallery-charcoal mb-1.5">Option</label>
+                        <select id="listing_variant_id" name="listing_variant_id" x-model.number="variant" class="w-full bg-white border border-gallery-border rounded-md text-sm px-3 py-2.5">
+                            @foreach($purchasableVariants as $variant)
+                                <option value="{{ $variant->id }}">{{ $variant->catalogVariant->label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    @if($product->requires_phone_model)
+                        <div>
+                            <label for="phone_model" class="block text-xs uppercase tracking-wider font-medium text-gallery-charcoal mb-1.5">Phone model</label>
+                            <select id="phone_model" name="phone_model" required class="w-full bg-white border border-gallery-border rounded-md text-sm px-3 py-2.5">
+                                <option value="">Select your phone</option>
+                                @foreach($product->phone_models ?? [] as $model)
+                                    <option value="{{ $model }}">{{ $model }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+
+                    <div>
+                        <label for="quantity" class="block text-xs uppercase tracking-wider font-medium text-gallery-charcoal mb-1.5">Quantity</label>
+                        <input id="quantity" type="number" name="quantity" value="1" min="1" max="99" class="w-24 bg-white border border-gallery-border rounded-md text-sm px-3 py-2.5">
+                    </div>
+
+                    <div class="flex items-baseline justify-between border-t border-gallery-border pt-4">
+                        <span class="text-xs uppercase tracking-wider text-gallery-muted font-medium">Price</span>
+                        <span class="text-2xl font-semibold text-gallery-charcoal">EGP <span x-text="parseFloat(prices[variant]).toFixed(2)"></span></span>
+                    </div>
+
+                    <button type="submit" class="btn-solid w-full">Add to bag</button>
+                </form>
+
+                @if($siblings->isNotEmpty())
+                    <div class="mt-8">
+                        <h2 class="text-xs uppercase tracking-wider font-semibold text-gallery-muted">Also available on</h2>
+                        <ul class="mt-2 flex flex-wrap gap-2">
+                            @foreach($siblings as $sibling)
+                                <li><a href="{{ route('shop.listing', $sibling) }}" class="border border-gallery-border px-3 py-1.5 text-sm hover:border-gallery-charcoal">{{ $sibling->catalogProduct->name }}</a></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+</x-app-layout>

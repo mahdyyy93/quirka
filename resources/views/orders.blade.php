@@ -282,7 +282,7 @@
                             const tbody = document.getElementById('modalItems');
                             tbody.innerHTML = '';
                             (order.items ?? []).forEach(item => {
-                                const name = item.product?.title ?? 'Unknown product';
+                                const name = item.customizations?.title ?? 'Item';
                                 const subtotal = (item.quantity * item.unit_price).toFixed(2);
                                 const tr = document.createElement('tr');
                                 tr.innerHTML = `

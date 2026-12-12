@@ -6,12 +6,11 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PricingSetting;
-use App\Models\PrintletRemittance;
-use App\Models\Product;
 use App\Models\User;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
 use App\Services\WalletService;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use InvalidArgumentException;
 use Tests\TestCase;
@@ -35,8 +34,6 @@ class WalletMicroLedgerTest extends TestCase
         $customerUser = User::factory()->create(['role' => 'customer']);
         $customer = Customer::factory()->create(['user_id' => $customerUser->id]);
 
-        $product = Product::factory()->create(['user_id' => $artist->id]);
-
         $order = Order::create([
             'customer_id' => $customer->id,
             'status' => 'processing',
@@ -48,7 +45,6 @@ class WalletMicroLedgerTest extends TestCase
 
         OrderItem::create([
             'order_id' => $order->id,
-            'product_id' => $product->id,
             'artist_id' => $artist->id,
             'quantity' => 2,
             'unit_price' => 130.00,
@@ -88,7 +84,6 @@ class WalletMicroLedgerTest extends TestCase
         $artist = User::factory()->create(['role' => 'artist']);
         $customerUser = User::factory()->create(['role' => 'customer']);
         $customer = Customer::factory()->create(['user_id' => $customerUser->id]);
-        $product = Product::factory()->create(['user_id' => $artist->id]);
 
         $order = Order::create([
             'customer_id' => $customer->id,
@@ -99,7 +94,6 @@ class WalletMicroLedgerTest extends TestCase
 
         OrderItem::create([
             'order_id' => $order->id,
-            'product_id' => $product->id,
             'artist_id' => $artist->id,
             'quantity' => 1,
             'unit_price' => 200.00,
@@ -175,7 +169,6 @@ class WalletMicroLedgerTest extends TestCase
         $artist = User::factory()->create(['role' => 'artist']);
         $customerUser = User::factory()->create(['role' => 'customer']);
         $customer = Customer::factory()->create(['user_id' => $customerUser->id]);
-        $product = Product::factory()->create(['user_id' => $artist->id]);
 
         $order = Order::create([
             'customer_id' => $customer->id,
@@ -186,7 +179,6 @@ class WalletMicroLedgerTest extends TestCase
 
         OrderItem::create([
             'order_id' => $order->id,
-            'product_id' => $product->id,
             'artist_id' => $artist->id,
             'quantity' => 1,
             'unit_price' => 200.00,
@@ -235,7 +227,6 @@ class WalletMicroLedgerTest extends TestCase
     {
         $artist = User::factory()->create(['role' => 'artist']);
         $customer = Customer::factory()->create();
-        $product = Product::factory()->create(['user_id' => $artist->id]);
 
         // The "created" observer caches an empty items relation on this instance.
         $order = Order::create([
@@ -248,7 +239,6 @@ class WalletMicroLedgerTest extends TestCase
 
         OrderItem::create([
             'order_id' => $order->id,
-            'product_id' => $product->id,
             'artist_id' => $artist->id,
             'quantity' => 1,
             'unit_price' => 200.00,
@@ -269,16 +259,15 @@ class WalletMicroLedgerTest extends TestCase
     {
         $artist = User::factory()->create(['role' => 'artist']);
         $customer = Customer::factory()->create();
-        $product = Product::factory()->create(['user_id' => $artist->id]);
         $order = Order::create(['customer_id' => $customer->id, 'status' => 'processing', 'total_price' => 1]);
-        OrderItem::create(['order_id' => $order->id, 'product_id' => $product->id, 'artist_id' => $artist->id, 'quantity' => 1, 'unit_price' => 1, 'artist_profit' => 5]);
+        OrderItem::create(['order_id' => $order->id, 'artist_id' => $artist->id, 'quantity' => 1, 'unit_price' => 1, 'artist_profit' => 5]);
 
         $this->mock(WalletService::class)
             ->shouldReceive('holdOrderEarnings')
             ->andThrow(new \RuntimeException('boom'));
 
         $reported = [];
-        $this->app->make(\Illuminate\Contracts\Debug\ExceptionHandler::class)
+        $this->app->make(ExceptionHandler::class)
             ->reportable(function (\RuntimeException $e) use (&$reported) {
                 $reported[] = $e->getMessage();
 

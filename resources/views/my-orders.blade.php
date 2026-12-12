@@ -92,7 +92,7 @@
 
         function renderOrderCard(order) {
             const itemSummary = (order.items ?? [])
-                .map(i => `${i.product?.title ?? 'Item'} ×${i.quantity}`)
+                .map(i => `${i.customizations?.title ?? 'Item'} ×${i.quantity}`)
                 .join(', ');
 
             return `<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">

@@ -2,8 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Product;
-use App\Models\Variant;
+use App\Models\ListingVariant;
 use App\Services\Cart\CartHydrator;
 use App\Services\Cart\CartManager;
 use Illuminate\Support\Collection;
@@ -14,13 +13,13 @@ use Illuminate\Support\Collection;
  */
 class Cart
 {
-    public static function lineKey(int $productId, ?int $variantId): string
+    public static function lineKey(int $listingVariantId, ?string $phoneModel = null): string
     {
-        return CartHydrator::lineKey($productId, $variantId);
+        return CartHydrator::lineKey($listingVariantId, $phoneModel);
     }
 
     /**
-     * @return array<string, array{key: string, product_id: int, variant_id: ?int, quantity: int, size: ?string, color: ?string}>
+     * @return array<string, array{key: string, listing_variant_id: int, quantity: int, phone_model: ?string}>
      */
     public static function raw(): array
     {
@@ -33,11 +32,11 @@ class Cart
     }
 
     /**
-     * @return array{key: string, product_id: int, variant_id: ?int, quantity: int, size: ?string, color: ?string}
+     * @return array{key: string, listing_variant_id: int, quantity: int, phone_model: ?string}
      */
-    public static function add(Product $product, ?Variant $variant, int $quantity, ?string $size = null, ?string $color = null): array
+    public static function add(ListingVariant $variant, int $quantity, ?string $phoneModel = null): array
     {
-        return app(CartManager::class)->driver()->add($product, $variant, $quantity, $size, $color);
+        return app(CartManager::class)->driver()->add($variant, $quantity, $phoneModel);
     }
 
     public static function setQuantity(string $key, int $quantity): void

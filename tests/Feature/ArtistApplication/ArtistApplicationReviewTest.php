@@ -127,7 +127,7 @@ class ArtistApplicationReviewTest extends TestCase
         $this->assertTrue($customer->hasRole('artist'));
         $this->assertTrue($customer->hasRole('artist'));
         $this->assertTrue($customer->can('artist.wallet'));
-        $this->assertTrue($customer->can('products.view'));
+        $this->assertTrue($customer->can('designs.view'));
 
         // Wallet provisioning is queued after approval
         Queue::assertPushed(ProvisionArtistWalletJob::class, function (ProvisionArtistWalletJob $job) use ($customer) {

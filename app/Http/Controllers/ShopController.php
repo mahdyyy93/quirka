@@ -2,77 +2,80 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product;
+use App\Models\CatalogProduct;
+use App\Models\Design;
+use App\Models\Listing;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ShopController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $featuredProducts = Product::featured()
-            ->with(['images', 'user'])
-            ->take(8)
-            ->get();
+        $withPricing = ['user', 'listings' => fn ($q) => $q->live(), 'listings.variants.catalogVariant'];
 
-        if ($featuredProducts->isEmpty()) {
-            $featuredProducts = Product::where('is_available', true)
-                ->with(['images', 'user'])
-                ->latest()
-                ->take(4)
-                ->get();
+        $featuredDesigns = Design::featured()->with($withPricing)->take(8)->get();
+
+        if ($featuredDesigns->isEmpty()) {
+            $featuredDesigns = Design::onSale()->with($withPricing)->latest()->take(4)->get();
         }
 
-        // Featured works lead the listing, then everything else newest-first.
-        $products = Product::where('is_available', true)
-            ->with(['stockLevels', 'images', 'variants'])
+        $selectedProductId = $request->integer('product') ?: null;
+
+        $designs = Design::onSale()
+            ->when($selectedProductId, fn ($query) => $query->whereHas(
+                'listings',
+                fn ($q) => $q->live()->where('catalog_product_id', $selectedProductId)
+            ))
+            ->with($withPricing)
             ->orderByDesc('is_featured')
             ->orderByRaw('featured_order IS NULL, featured_order ASC')
             ->latest()
-            ->paginate(12);
+            ->paginate(12)
+            ->withQueryString();
 
-        // Artists with at least one live work; the view shows up to three thumbnails each.
-        $artists = User::whereHas('products', fn ($q) => $q->where('is_available', true))
-            ->withCount(['products as works_count' => fn ($q) => $q->where('is_available', true)])
-            ->with(['products' => fn ($q) => $q->where('is_available', true)->latest()->with('images')])
+        $artists = User::whereHas('designs', fn ($q) => $q->onSale())
+            ->withCount(['designs as works_count' => fn ($q) => $q->onSale()])
+            ->with(['designs' => fn ($q) => $q->onSale()->latest()])
             ->orderByDesc('works_count')
             ->take(8)
             ->get();
 
-        // Placeholder until product types come from Printlet integrations.
-        $productTypes = [
-            ['name' => 'Framed prints', 'available' => true],
-            ['name' => 'Posters', 'available' => false],
-            ['name' => 'Canvas', 'available' => false],
-            ['name' => 'Mugs', 'available' => false],
-            ['name' => 'Tote bags', 'available' => false],
-            ['name' => 'T-shirts', 'available' => false],
-        ];
-
-        return view('shop', compact('products', 'featuredProducts', 'artists', 'productTypes'));
-    }
-
-    public function show(Product $product): View
-    {
-        if (! $product->is_available) {
-            abort(404, 'Product not found or unavailable.');
-        }
-
-        $product->load([
-            'images',
-            'variants',
-            'user',
-            'stockLevels',
-        ]);
-
-        // Related or recommended products
-        $relatedProducts = Product::where('is_available', true)
-            ->where('id', '!=', $product->id)
-            ->with(['images', 'variants'])
-            ->inRandomOrder()
-            ->take(4)
+        $productTypes = CatalogProduct::sellable()
+            ->whereHas('listings', fn ($q) => $q->live())
+            ->orderBy('name')
             ->get();
 
-        return view('products.show', compact('product', 'relatedProducts'));
+        return view('shop', compact('designs', 'featuredDesigns', 'artists', 'productTypes', 'selectedProductId'));
+    }
+
+    public function design(Design $design): View
+    {
+        abort_unless($design->isApproved(), 404);
+
+        $design->load([
+            'user',
+            'listings' => fn ($q) => $q->live(),
+            'listings.catalogProduct',
+            'listings.variants.catalogVariant',
+        ]);
+
+        abort_if($design->listings->isEmpty(), 404);
+
+        return view('shop.design', compact('design'));
+    }
+
+    public function listing(Listing $listing): View
+    {
+        $listing->load(['design.user', 'catalogProduct', 'variants.catalogVariant']);
+
+        abort_unless($listing->isLive(), 404);
+
+        $siblings = $listing->design->listings()->live()->with('catalogProduct')->where('id', '!=', $listing->id)->get();
+
+        $purchasableVariants = $listing->variants->filter->isPurchasable()->values();
+
+        return view('shop.listing', compact('listing', 'siblings', 'purchasableVariants'));
     }
 }

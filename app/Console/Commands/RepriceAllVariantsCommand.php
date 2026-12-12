@@ -2,36 +2,29 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Product;
-use App\Models\Variant;
-use App\Services\Pricing\RepriceProductVariants;
+use App\Models\Listing;
+use App\Services\Pricing\RepriceListing;
 use Illuminate\Console\Command;
 
 class RepriceAllVariantsCommand extends Command
 {
     protected $signature = 'pricing:reprice-all';
 
-    protected $description = 'Compute default print_cost for any unpriced variants and reprice all products.';
+    protected $description = 'Reprice every listing from its variants\' print costs.';
 
-    public function handle(RepriceProductVariants $repricer): int
+    public function handle(RepriceListing $repricer): int
     {
-        $this->info('Checking variants without print_cost...');
+        $listings = 0;
+        $variants = 0;
 
-        // For variants missing print_cost, default to 100.00
-        $updatedMissing = Variant::whereNull('print_cost')->update(['print_cost' => 100.00]);
-        if ($updatedMissing > 0) {
-            $this->info("Updated {$updatedMissing} variants with fallback print_cost.");
-        }
+        Listing::query()->chunkById(100, function ($chunk) use ($repricer, &$listings, &$variants) {
+            foreach ($chunk as $listing) {
+                $variants += $repricer->reprice($listing);
+                $listings++;
+            }
+        });
 
-        $products = Product::with('variants')->get();
-        $totalVariantsRepriced = 0;
-
-        foreach ($products as $product) {
-            $count = $repricer->reprice($product);
-            $totalVariantsRepriced += $count;
-        }
-
-        $this->info("Repricing complete! Updated prices for {$totalVariantsRepriced} variants across {$products->count()} products.");
+        $this->info("Repricing complete! Updated {$variants} variants across {$listings} listings.");
 
         return self::SUCCESS;
     }

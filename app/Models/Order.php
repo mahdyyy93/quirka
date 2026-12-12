@@ -18,6 +18,10 @@ class Order extends Model
 
     protected $fillable = [
         'customer_id',
+        'merchant_order_id',
+        'submit_token',
+        'recipient',
+        'printlet_submitted_at',
         'status',
         'total_price',
         'shipping_amount',
@@ -38,6 +42,8 @@ class Order extends Model
         'total_price' => 'decimal:2',
         'shipping_amount' => 'decimal:2',
         'delivered_at' => 'datetime',
+        'printlet_submitted_at' => 'datetime',
+        'recipient' => 'array',
     ];
 
     public function customer(): BelongsTo
@@ -48,5 +54,13 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * Local orders wait here until the Printlet integration submits them for fulfillment.
+     */
+    public function isPendingSubmission(): bool
+    {
+        return $this->printlet_order_id === null && $this->printlet_submitted_at === null;
     }
 }

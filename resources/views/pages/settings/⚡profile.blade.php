@@ -52,7 +52,7 @@ new #[Title('Profile settings')] class extends Component {
         $user = Auth::user();
 
         if ($user->hasVerifiedEmail()) {
-            $this->redirectIntended(default: route('products.index', absolute: false));
+            $this->redirectIntended(default: route('designs.index', absolute: false));
 
             return;
         }

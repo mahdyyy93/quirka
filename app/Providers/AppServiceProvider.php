@@ -2,16 +2,18 @@
 
 namespace App\Providers;
 
+use App\Contracts\PrintletClient;
 use App\Models\ArtistPricingProfile;
+use App\Models\Listing;
 use App\Models\PricingSetting;
-use App\Models\Product;
 use App\Observers\ArtistPricingProfileObserver;
+use App\Observers\ListingPricingObserver;
 use App\Observers\PricingSettingObserver;
-use App\Observers\ProductPricingObserver;
 use App\Payments\CashOnDeliveryPayment;
 use App\Payments\InstapayPayment;
 use App\Services\Cart\CartManager;
 use App\Services\PaymentService;
+use App\Services\Printlet\UnavailablePrintletClient;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Date;
@@ -29,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(CartManager::class);
+
+        // Phase B binds the real HTTP client here.
+        $this->app->bind(PrintletClient::class, UnavailablePrintletClient::class);
 
         $this->app->singleton(PaymentService::class, function () {
             $service = new PaymentService;
@@ -55,7 +60,7 @@ class AppServiceProvider extends ServiceProvider
             return $user->hasRole('admin') ? true : null;
         });
 
-        Product::observe(ProductPricingObserver::class);
+        Listing::observe(ListingPricingObserver::class);
         ArtistPricingProfile::observe(ArtistPricingProfileObserver::class);
         PricingSetting::observe(PricingSettingObserver::class);
 

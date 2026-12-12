@@ -4,18 +4,23 @@ namespace Tests\Feature;
 
 use App\Models\Customer;
 use App\Models\Order;
-use App\Models\Product;
+use App\Models\OrderItem;
 use App\Models\User;
-use App\Models\Variant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use Tests\Support\CreatesListings;
 use Tests\TestCase;
 
 class CheckoutTest extends TestCase
 {
+    use CreatesListings;
     use RefreshDatabase;
 
-    protected function setupCartAndUser(): array
+    /**
+     * @return array{0: User, 1: Customer}
+     */
+    protected function makeCustomer(): array
     {
         $user = User::factory()->create(['role' => 'customer']);
         $customer = Customer::create([
@@ -25,109 +30,126 @@ class CheckoutTest extends TestCase
             'address' => '123 Nile Corniche, Cairo, Egypt',
         ]);
 
-        $product = Product::create([
-            'title' => 'Vintage Cairo Poster',
-            'sku' => 'POSTER-CAIRO-01',
-            'price' => 250.00,
-            'is_available' => true,
-            'printlet_artwork_id' => 'art_test_123',
-            'printlet_artwork_revision' => 1,
-        ]);
+        return [$user, $customer];
+    }
 
-        $variant = Variant::create([
-            'product_id' => $product->id,
-            'size' => '50x70',
-            'color' => 'Black Wood',
-            'price' => 250.00,
-            'sku' => 'POSTER-CAIRO-01-5070',
-            'printlet_variant_id' => 'var_5070',
-            'printlet_variant_revision' => 1,
-        ]);
-
-        return [$user, $customer, $product, $variant];
+    /**
+     * @param  array<string, mixed>  $extra
+     * @return array<string, mixed>
+     */
+    protected function payload(array $extra = []): array
+    {
+        return array_merge([
+            'payment_method' => 'cod',
+            'submit_token' => (string) Str::uuid(),
+            'phone' => '01012345678',
+            'address_line_1' => 'Zamalek, Cairo',
+            'city_id' => 'city_cairo',
+        ], $extra);
     }
 
     public function test_checkout_page_renders_with_instapay_and_cod_options(): void
     {
-        [$user, $customer, $product, $variant] = $this->setupCartAndUser();
+        [, [$variant]] = $this->makeLiveListing();
+        [$user] = $this->makeCustomer();
 
-        $response = $this->actingAs($user)
-            ->withSession(['cart' => [$product->id => ['quantity' => 1]]])
-            ->get(route('checkout.show'));
+        $this->actingAs($user)->postJson(route('cart.add'), ['quantity' => 1, 'listing_variant_id' => $variant->id])->assertOk();
 
-        $response->assertStatus(200);
-        $response->assertSee('Cash on Delivery');
-        $response->assertSee('Instapay Direct Transfer');
-        $response->assertSee('Your order will be saved first');
+        $this->get(route('checkout.show'))
+            ->assertOk()
+            ->assertSee('Cash on Delivery')
+            ->assertSee('Instapay Direct Transfer')
+            ->assertSee('Your order will be saved first');
+    }
+
+    public function test_checkout_creates_a_local_order_without_calling_printlet(): void
+    {
+        Http::preventStrayRequests();
+        [, [$variant]] = $this->makeLiveListing();
+        [$user, $customer] = $this->makeCustomer();
+
+        $this->actingAs($user)->postJson(route('cart.add'), ['quantity' => 2, 'listing_variant_id' => $variant->id])->assertOk();
+
+        $this->post(route('checkout.store'), $this->payload())->assertRedirect();
+
+        $order = Order::where('customer_id', $customer->id)->firstOrFail();
+        $this->assertTrue($order->isPendingSubmission());
+        $this->assertNotNull($order->merchant_order_id);
+        $this->assertSame('city_cairo', $order->recipient['city']);
+        $this->assertSame('01012345678', $order->recipient['phone']);
+        $this->assertEquals(310.00, (float) $order->total_price);
+
+        $item = $order->items->first();
+        $this->assertSame($variant->id, $item->listing_variant_id);
+        $this->assertSame($variant->listing->design_id, $item->design_id);
+        $this->assertSame($variant->listing->design->user_id, $item->artist_id);
+        $this->assertSame($variant->catalogVariant->printlet_id, $item->printlet_configuration['variant']['id']);
+        $this->assertSame('center', $item->printlet_configuration['print_areas'][0]['placement_preset']);
+    }
+
+    public function test_double_submit_with_same_token_creates_a_single_order(): void
+    {
+        [, [$variant]] = $this->makeLiveListing();
+        [$user] = $this->makeCustomer();
+        $payload = $this->payload();
+
+        $this->actingAs($user)->postJson(route('cart.add'), ['quantity' => 1, 'listing_variant_id' => $variant->id])->assertOk();
+
+        $first = $this->post(route('checkout.store'), $payload);
+        $second = $this->post(route('checkout.store'), $payload);
+
+        $this->assertSame(1, Order::count());
+        $this->assertSame(1, OrderItem::count());
+        $second->assertRedirect($first->headers->get('Location'));
+    }
+
+    public function test_checkout_rejects_missing_phone_and_unknown_city(): void
+    {
+        [, [$variant]] = $this->makeLiveListing();
+        [$user] = $this->makeCustomer();
+        $this->actingAs($user)->postJson(route('cart.add'), ['quantity' => 1, 'listing_variant_id' => $variant->id])->assertOk();
+
+        $this->post(route('checkout.store'), $this->payload(['phone' => '']))->assertSessionHasErrors('phone');
+        $this->post(route('checkout.store'), $this->payload(['city_id' => 'city_atlantis']))->assertSessionHasErrors('city_id');
+
+        $this->assertSame(0, Order::count());
     }
 
     public function test_instapay_order_is_placed_first_without_losing_info(): void
     {
-        Http::fake([
-            '*/quotes' => Http::response([
-                'id' => 'quote_mock_123',
-                'status' => 'valid',
-                'totals' => [
-                    'items' => 250.00,
-                    'shipping' => 45.00,
-                    'total' => 295.00,
-                ],
-            ], 200),
-            '*/orders' => Http::response([
-                'id' => 'ord_mock_123',
-                'status' => 'accepted',
-            ], 200),
-        ]);
+        [, [$variant]] = $this->makeLiveListing();
+        [$user, $customer] = $this->makeCustomer();
 
-        [$user, $customer, $product, $variant] = $this->setupCartAndUser();
+        $this->actingAs($user)->postJson(route('cart.add'), ['quantity' => 1, 'listing_variant_id' => $variant->id])->assertOk();
 
-        // Customer places order choosing Instapay WITHOUT needing reference upfront
-        $response = $this->actingAs($user)
-            ->withSession(['cart' => [$product->id => ['quantity' => 1]]])
-            ->post(route('checkout.store'), [
-                'payment_method' => 'instapay',
-                'variant_id' => $variant->id,
-                'quantity' => 1,
-                'name' => $user->name,
-                'email' => $user->email,
-                'phone' => '01012345678',
-                'address_line_1' => 'Zamalek, Cairo',
-            ]);
+        $response = $this->post(route('checkout.store'), $this->payload(['payment_method' => 'instapay']));
 
-        $order = Order::where('customer_id', $customer->id)->latest()->first();
+        $order = Order::where('customer_id', $customer->id)->latest()->firstOrFail();
 
-        $this->assertNotNull($order);
         $this->assertEquals('instapay', $order->payment_method);
         $this->assertEquals('unpaid', $order->payment_status);
-        $this->assertEquals('pending_payment', $order->status);
+        $this->assertEquals('pending_payment', $order->status->value);
         $this->assertNull($order->payment_reference);
 
         $response->assertRedirect(route('order.confirmation', $order));
 
-        // Now visit confirmation page: customer sees transfer details, mobile link, and QR code
-        $confirmPage = $this->actingAs($user)->get(route('order.confirmation', $order));
-        $confirmPage->assertStatus(200);
-        $confirmPage->assertSee('Complete Your Transfer for Order #'.$order->id);
-        $confirmPage->assertSee('quirka@instapay');
-        $confirmPage->assertSee('For Mobile Users');
-        $confirmPage->assertSee('Desktop Users');
-        $confirmPage->assertSee('I Have Paid — Submit Reference');
+        $this->get(route('order.confirmation', $order))
+            ->assertOk()
+            ->assertSee('Complete Your Transfer for Order #'.$order->id)
+            ->assertSee(config('services.instapay.handle'))
+            ->assertSee('For Mobile Users')
+            ->assertSee('Desktop Users')
+            ->assertSee('I Have Paid — Submit Reference');
 
-        // Customer submits payment reference after transfer
-        $refResponse = $this->actingAs($user)
-            ->post(route('order.instapay-reference', $order), [
-                'payment_reference' => 'INSTA-REF-998877',
-            ]);
+        $this->post(route('order.instapay-reference', $order), ['payment_reference' => 'INSTA-REF-998877'])
+            ->assertRedirect(route('order.confirmation', $order));
 
-        $refResponse->assertRedirect(route('order.confirmation', $order));
-        $order->refresh();
-        $this->assertEquals('INSTA-REF-998877', $order->payment_reference);
+        $this->assertEquals('INSTA-REF-998877', $order->fresh()->payment_reference);
     }
 
     public function test_admin_can_verify_instapay_order_payment(): void
     {
-        [$user, $customer, $product, $variant] = $this->setupCartAndUser();
-
+        [, $customer] = $this->makeCustomer();
         $admin = User::factory()->create(['role' => 'admin']);
 
         $order = Order::create([
@@ -140,14 +162,13 @@ class CheckoutTest extends TestCase
             'shipping_amount' => 45.00,
         ]);
 
-        $response = $this->actingAs($admin)
-            ->postJson(route('admin.orders.verify-instapay', $order));
-
-        $response->assertStatus(200);
-        $response->assertJson(['message' => 'Instapay payment verified successfully.']);
+        $this->actingAs($admin)
+            ->postJson(route('orders.verify-instapay', $order))
+            ->assertOk()
+            ->assertJson(['message' => 'Instapay payment verified successfully.']);
 
         $order->refresh();
         $this->assertEquals('paid', $order->payment_status);
-        $this->assertEquals('processing', $order->status);
+        $this->assertEquals('processing', $order->status->value);
     }
 }

@@ -3,8 +3,7 @@
 namespace App\Services\Cart;
 
 use App\Contracts\CartDriverInterface;
-use App\Models\Product;
-use App\Models\Variant;
+use App\Models\ListingVariant;
 use Illuminate\Support\Collection;
 
 /**
@@ -22,18 +21,20 @@ class SessionCartDriver implements CartDriverInterface
     {
         $lines = [];
 
-        foreach (session()->get(self::SESSION_KEY, []) as $key => $entry) {
-            $productId = (int) ($entry['product_id'] ?? $key);
-            $variantId = ! empty($entry['variant_id']) ? (int) $entry['variant_id'] : null;
-            $lineKey = CartHydrator::lineKey($productId, $variantId);
+        foreach (session()->get(self::SESSION_KEY, []) as $entry) {
+            $variantId = (int) ($entry['listing_variant_id'] ?? 0);
+            if ($variantId < 1) {
+                continue;
+            }
+
+            $phoneModel = ! empty($entry['phone_model']) ? (string) $entry['phone_model'] : null;
+            $lineKey = CartHydrator::lineKey($variantId, $phoneModel);
 
             $lines[$lineKey] = [
                 'key' => $lineKey,
-                'product_id' => $productId,
-                'variant_id' => $variantId,
+                'listing_variant_id' => $variantId,
                 'quantity' => CartHydrator::clampQuantity((int) ($entry['quantity'] ?? 1)),
-                'size' => $entry['size'] ?? null,
-                'color' => $entry['color'] ?? null,
+                'phone_model' => $phoneModel,
             ];
         }
 
@@ -45,19 +46,17 @@ class SessionCartDriver implements CartDriverInterface
         return (int) collect($this->raw())->sum('quantity');
     }
 
-    public function add(Product $product, ?Variant $variant, int $quantity, ?string $size = null, ?string $color = null): array
+    public function add(ListingVariant $variant, int $quantity, ?string $phoneModel = null): array
     {
         $lines = $this->raw();
-        $key = CartHydrator::lineKey($product->id, $variant?->id);
+        $key = CartHydrator::lineKey($variant->id, $phoneModel);
         $newQuantity = CartHydrator::clampQuantity(($lines[$key]['quantity'] ?? 0) + $quantity);
 
         $lines[$key] = [
             'key' => $key,
-            'product_id' => $product->id,
-            'variant_id' => $variant?->id,
+            'listing_variant_id' => $variant->id,
             'quantity' => $newQuantity,
-            'size' => $variant ? $variant->size : $size,
-            'color' => $variant ? $variant->color : $color,
+            'phone_model' => $phoneModel,
         ];
 
         $this->store($lines);
@@ -93,7 +92,7 @@ class SessionCartDriver implements CartDriverInterface
     }
 
     /**
-     * @param  array<string, array{key: string, product_id: int, variant_id: ?int, quantity: int, size: ?string, color: ?string}>  $lines
+     * @param  array<string, array{key: string, listing_variant_id: int, quantity: int, phone_model: ?string}>  $lines
      */
     protected function store(array $lines): void
     {

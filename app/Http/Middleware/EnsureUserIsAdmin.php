@@ -18,7 +18,7 @@ class EnsureUserIsAdmin
 
         if (
             $user->isAdmin() ||
-            $user->can('products.view') ||
+            $user->can('designs.view') ||
             $user->can('orders.view') ||
             $user->can('customers.view') ||
             $user->can('roles.view') ||

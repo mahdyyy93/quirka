@@ -12,8 +12,10 @@ class OrderItem extends Model
 
     protected $fillable = [
         'order_id',
-        'product_id',
-        'variant_id',
+        'listing_id',
+        'listing_variant_id',
+        'design_id',
+        'merchant_line_id',
         'artist_id',
         'quantity',
         'unit_price',
@@ -22,10 +24,12 @@ class OrderItem extends Model
         'platform_cut',
         'platform_fixed_fee',
         'customizations',
+        'printlet_configuration',
     ];
 
     protected $casts = [
         'customizations' => 'array',
+        'printlet_configuration' => 'array',
         'unit_price' => 'decimal:2',
         'print_cost' => 'decimal:2',
         'artist_profit' => 'decimal:2',
@@ -38,18 +42,31 @@ class OrderItem extends Model
         return $this->belongsTo(Order::class);
     }
 
-    public function product(): BelongsTo
+    public function listing(): BelongsTo
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Listing::class);
     }
 
-    public function variant(): BelongsTo
+    public function listingVariant(): BelongsTo
     {
-        return $this->belongsTo(Variant::class);
+        return $this->belongsTo(ListingVariant::class);
+    }
+
+    public function design(): BelongsTo
+    {
+        return $this->belongsTo(Design::class);
     }
 
     public function artist(): BelongsTo
     {
         return $this->belongsTo(User::class, 'artist_id');
+    }
+
+    /**
+     * Human-readable line name from the checkout snapshot (survives listing deletion).
+     */
+    public function displayName(): string
+    {
+        return $this->customizations['title'] ?? 'Custom Item';
     }
 }

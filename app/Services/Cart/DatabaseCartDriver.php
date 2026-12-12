@@ -5,9 +5,8 @@ namespace App\Services\Cart;
 use App\Contracts\CartDriverInterface;
 use App\Models\Cart as CartModel;
 use App\Models\CartItem;
-use App\Models\Product;
+use App\Models\ListingVariant;
 use App\Models\User;
-use App\Models\Variant;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -42,11 +41,9 @@ class DatabaseCartDriver implements CartDriverInterface
         foreach ($cart->items()->orderBy('id')->get() as $item) {
             $lines[$item->line_key] = [
                 'key' => $item->line_key,
-                'product_id' => $item->product_id,
-                'variant_id' => $item->variant_id,
+                'listing_variant_id' => $item->listing_variant_id,
                 'quantity' => CartHydrator::clampQuantity($item->quantity),
-                'size' => $item->size,
-                'color' => $item->color,
+                'phone_model' => $item->phone_model,
             ];
         }
 
@@ -60,14 +57,12 @@ class DatabaseCartDriver implements CartDriverInterface
         return $cart ? (int) $cart->items()->sum('quantity') : 0;
     }
 
-    public function add(Product $product, ?Variant $variant, int $quantity, ?string $size = null, ?string $color = null): array
+    public function add(ListingVariant $variant, int $quantity, ?string $phoneModel = null): array
     {
         $user = $this->resolveUser();
-        $lineKey = CartHydrator::lineKey($product->id, $variant?->id);
-        $resolvedSize = $variant ? $variant->size : $size;
-        $resolvedColor = $variant ? $variant->color : $color;
+        $lineKey = CartHydrator::lineKey($variant->id, $phoneModel);
 
-        $item = DB::transaction(function () use ($user, $product, $variant, $lineKey, $quantity, $resolvedSize, $resolvedColor) {
+        $item = DB::transaction(function () use ($user, $variant, $lineKey, $quantity, $phoneModel) {
             $cart = CartModel::query()->firstOrCreate(['user_id' => $user->id]);
 
             $existing = CartItem::query()
@@ -79,8 +74,6 @@ class DatabaseCartDriver implements CartDriverInterface
             if ($existing) {
                 $existing->update([
                     'quantity' => CartHydrator::clampQuantity($existing->quantity + $quantity),
-                    'size' => $resolvedSize ?? $existing->size,
-                    'color' => $resolvedColor ?? $existing->color,
                 ]);
 
                 return $existing->fresh();
@@ -89,21 +82,17 @@ class DatabaseCartDriver implements CartDriverInterface
             return CartItem::query()->create([
                 'cart_id' => $cart->id,
                 'line_key' => $lineKey,
-                'product_id' => $product->id,
-                'variant_id' => $variant?->id,
+                'listing_variant_id' => $variant->id,
                 'quantity' => CartHydrator::clampQuantity($quantity),
-                'size' => $resolvedSize,
-                'color' => $resolvedColor,
+                'phone_model' => $phoneModel,
             ]);
         });
 
         return [
             'key' => $item->line_key,
-            'product_id' => $item->product_id,
-            'variant_id' => $item->variant_id,
+            'listing_variant_id' => $item->listing_variant_id,
             'quantity' => $item->quantity,
-            'size' => $item->size,
-            'color' => $item->color,
+            'phone_model' => $item->phone_model,
         ];
     }
 

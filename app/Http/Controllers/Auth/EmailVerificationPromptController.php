@@ -15,7 +15,7 @@ class EmailVerificationPromptController extends Controller
     public function __invoke(Request $request): RedirectResponse|View
     {
         return $request->user()->hasVerifiedEmail()
-                    ? redirect()->intended(route('products.index', absolute: false))
+                    ? redirect()->intended(route('designs.index', absolute: false))
                     : view('auth.verify-email');
     }
 }

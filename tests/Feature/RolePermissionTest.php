@@ -3,15 +3,17 @@
 namespace Tests\Feature;
 
 use App\Livewire\Admin\RoleManager;
+use App\Livewire\Artist\Designs\Manage;
 use App\Models\Customer;
+use App\Models\Design;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Permission;
-use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -90,14 +92,14 @@ class RolePermissionTest extends TestCase
     {
         $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
 
-        $permission = Permission::findByName('products.view');
+        $permission = Permission::findByName('designs.view');
 
         Livewire::actingAs($this->admin)
             ->test(RoleManager::class)
             ->call('selectRoleForMatrix', $role->id)
-            ->call('togglePermission', 'products.view');
+            ->call('togglePermission', 'designs.view');
 
-        $this->assertTrue($role->fresh()->hasPermissionTo('products.view'));
+        $this->assertTrue($role->fresh()->hasPermissionTo('designs.view'));
     }
 
     public function test_single_role_assignment_to_user_replaces_spatie_role(): void
@@ -114,7 +116,7 @@ class RolePermissionTest extends TestCase
 
         $this->assertTrue($user->hasRole('manager'));
         $this->assertFalse($user->hasRole('customer'));
-        $this->assertTrue($user->can('products.view'));
+        $this->assertTrue($user->can('designs.view'));
     }
 
     public function test_removing_the_role_revokes_admin_access(): void
@@ -134,8 +136,8 @@ class RolePermissionTest extends TestCase
 
     public function test_users_table_has_no_legacy_role_columns(): void
     {
-        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('users', 'role'));
-        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('users', 'role_id'));
+        $this->assertFalse(Schema::hasColumn('users', 'role'));
+        $this->assertFalse(Schema::hasColumn('users', 'role_id'));
     }
 
     public function test_admin_role_cannot_be_deleted(): void
@@ -152,95 +154,51 @@ class RolePermissionTest extends TestCase
 
     public function test_super_admin_bypass_allows_any_ability(): void
     {
-        $this->assertTrue($this->admin->can('products.view'));
+        $this->assertTrue($this->admin->can('designs.view'));
         $this->assertTrue($this->admin->can('any.arbitrary.permission'));
     }
 
-    public function test_customer_with_products_permission_sees_products_tab_and_can_access_products_page(): void
+    public function test_customer_with_designs_permission_can_access_the_designs_page(): void
     {
         $customerRole = Role::findByName('customer');
-        $customerRole->givePermissionTo('products.view');
+        $customerRole->givePermissionTo('designs.view');
 
-        $customer = User::factory()->create([
-            'role' => 'customer',
-        ]);
+        $customer = User::factory()->create(['role' => 'customer']);
 
-        $response = $this->actingAs($customer)->get(route('products.index'));
-        $response->assertOk();
-        $response->assertSee('Products');
+        $this->actingAs($customer)->get(route('designs.index'))->assertOk();
     }
 
-    public function test_artist_can_only_view_their_own_products(): void
+    public function test_artist_only_sees_their_own_designs(): void
     {
-        $artistRole = Role::findByName('artist');
+        $artistA = User::factory()->create(['role' => 'artist']);
+        $artistB = User::factory()->create(['role' => 'artist']);
 
-        $artistA = User::factory()->create([
-            'role' => 'artist',
-        ]);
+        Design::factory()->create(['user_id' => $artistA->id, 'title' => 'Artist A Painting']);
+        Design::factory()->create(['user_id' => $artistB->id, 'title' => 'Artist B Sculpture']);
 
-        $artistB = User::factory()->create([
-            'role' => 'artist',
-        ]);
+        $this->actingAs($artistA)->get(route('designs.index'))
+            ->assertOk()
+            ->assertSee('Artist A Painting')
+            ->assertDontSee('Artist B Sculpture');
 
-        $productA = Product::factory()->create([
-            'user_id' => $artistA->id,
-            'title' => 'Artist A Painting',
-        ]);
-
-        $productB = Product::factory()->create([
-            'user_id' => $artistB->id,
-            'title' => 'Artist B Sculpture',
-        ]);
-
-        // Artist A query should only return Product A
-        $responseA = $this->actingAs($artistA)->getJson('/admin/products');
-        $responseA->assertOk();
-        $responseA->assertJsonCount(1, 'data');
-        $responseA->assertJsonFragment(['id' => $productA->id]);
-        $responseA->assertJsonMissing(['id' => $productB->id]);
-
-        // Admin query should return both products (has products.view-all)
-        $responseAdmin = $this->actingAs($this->admin)->getJson('/admin/products');
-        $responseAdmin->assertOk();
-        $responseAdmin->assertJsonCount(2, 'data');
+        $this->actingAs($this->admin)->get(route('designs.index'))
+            ->assertSee('Artist A Painting')
+            ->assertSee('Artist B Sculpture');
     }
 
-    public function test_artist_cannot_update_or_delete_another_artists_product(): void
+    public function test_artist_cannot_open_or_modify_another_artists_design(): void
     {
-        $artistRole = Role::findByName('artist');
+        $artistA = User::factory()->create(['role' => 'artist']);
+        $artistB = User::factory()->create(['role' => 'artist']);
 
-        $artistA = User::factory()->create([
-            'role' => 'artist',
-        ]);
+        $design = Design::factory()->draft()->create(['user_id' => $artistB->id]);
 
-        $artistB = User::factory()->create([
-            'role' => 'artist',
-        ]);
+        $this->actingAs($artistA)->get(route('artist.designs.manage', $design))->assertForbidden();
+        $this->actingAs($artistB)->get(route('artist.designs.manage', $design))->assertOk();
 
-        $productB = Product::factory()->create([
-            'user_id' => $artistB->id,
-            'title' => 'Artist B Masterpiece',
-        ]);
-
-        // Artist A tries to update Artist B's product
-        $updateResponse = $this->actingAs($artistA)->putJson("/admin/products/{$productB->id}", [
-            'title' => 'Hacked title',
-            'sku' => $productB->sku,
-            'price' => 100,
-        ]);
-        $updateResponse->assertStatus(403);
-
-        // Artist A tries to delete Artist B's product
-        $deleteResponse = $this->actingAs($artistA)->deleteJson("/admin/products/{$productB->id}");
-        $deleteResponse->assertStatus(403);
-
-        // Artist B can update their own product
-        $validUpdateResponse = $this->actingAs($artistB)->putJson("/admin/products/{$productB->id}", [
-            'title' => 'Updated by B',
-            'sku' => $productB->sku,
-            'price' => 120,
-        ]);
-        $validUpdateResponse->assertOk();
+        Livewire::actingAs($artistA)
+            ->test(Manage::class, ['design' => $design])
+            ->assertForbidden();
     }
 
     public function test_artist_can_only_view_orders_containing_their_products(): void
@@ -257,18 +215,6 @@ class RolePermissionTest extends TestCase
             'email' => 'jane@example.com',
         ]);
 
-        $productA = Product::factory()->create([
-            'user_id' => $artistA->id,
-            'title' => 'Artwork A',
-            'price' => 100,
-        ]);
-
-        $productB = Product::factory()->create([
-            'user_id' => $artistB->id,
-            'title' => 'Artwork B',
-            'price' => 200,
-        ]);
-
         // Order 1 contains Product A (Artist A)
         $order1 = Order::create([
             'customer_id' => $customer->id,
@@ -279,7 +225,7 @@ class RolePermissionTest extends TestCase
         ]);
         OrderItem::create([
             'order_id' => $order1->id,
-            'product_id' => $productA->id,
+            'artist_id' => $artistA->id,
             'quantity' => 1,
             'unit_price' => 100,
         ]);
@@ -294,7 +240,7 @@ class RolePermissionTest extends TestCase
         ]);
         OrderItem::create([
             'order_id' => $order2->id,
-            'product_id' => $productB->id,
+            'artist_id' => $artistB->id,
             'quantity' => 1,
             'unit_price' => 200,
         ]);
@@ -303,15 +249,13 @@ class RolePermissionTest extends TestCase
         $responseA = $this->actingAs($artistA)->getJson('/admin/orders');
         $responseA->assertOk();
         $responseA->assertJsonCount(1, 'data');
-        $responseA->assertJsonFragment(['id' => $order1->id]);
-        $responseA->assertJsonMissing(['id' => $order2->id]);
+        $this->assertSame([$order1->id], $responseA->json('data.*.id'));
 
         // Artist B should only see Order 2
         $responseB = $this->actingAs($artistB)->getJson('/admin/orders');
         $responseB->assertOk();
         $responseB->assertJsonCount(1, 'data');
-        $responseB->assertJsonFragment(['id' => $order2->id]);
-        $responseB->assertJsonMissing(['id' => $order1->id]);
+        $this->assertSame([$order2->id], $responseB->json('data.*.id'));
 
         // Admin sees both orders (orders.view-all)
         $responseAdmin = $this->actingAs($this->admin)->getJson('/admin/orders');

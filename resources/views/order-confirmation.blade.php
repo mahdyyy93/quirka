@@ -185,7 +185,7 @@
                 @php
                     $steps = [
                         'pending'       => ['label' => 'Order Placed', 'icon' => '📝'],
-                        'in_production' => ['label' => 'Printing & Framing', 'icon' => '🖼️'],
+                        'in_production' => ['label' => 'Printing', 'icon' => '🖼️'],
                         'shipped'       => ['label' => 'In Transit', 'icon' => '🚚'],
                         'delivered'     => ['label' => 'Delivered', 'icon' => '🎉'],
                     ];
@@ -260,22 +260,14 @@
                 <div class="divide-y divide-gray-100">
                     @foreach($order->items as $item)
                         @php
-                            $product = $item->product;
-                            $firstImage = $product?->images->first();
                             $lineTotal = $item->quantity * $item->unit_price;
                         @endphp
                         <div class="py-4 flex items-center justify-between gap-4">
                             <div class="flex items-center gap-4">
-                                @if($firstImage)
-                                    <img src="{{ Storage::url($firstImage->path) }}" alt="{{ $product->title }}" class="w-16 h-16 object-cover rounded-xl border border-gray-100 shrink-0">
-                                @else
-                                    <div class="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center text-gray-400 shrink-0">
-                                        🖼️
-                                    </div>
-                                @endif
+                                <img src="{{ $item->design?->imageUrl() ?? asset('favicon.svg') }}" alt="{{ $item->displayName() }}" class="w-16 h-16 object-cover rounded-xl border border-gray-100 shrink-0 bg-gray-100">
 
                                 <div>
-                                    <h4 class="font-bold text-gray-900 text-sm leading-snug">{{ $product?->title ?? 'Framed Art Print' }}</h4>
+                                    <h4 class="font-bold text-gray-900 text-sm leading-snug">{{ $item->displayName() }}</h4>
                                     <p class="text-xs text-gray-400 mt-0.5">Quantity: {{ $item->quantity }} &times; ${{ number_format($item->unit_price, 2) }}</p>
                                 </div>
                             </div>

@@ -2,9 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\OrderItem;
 use App\Models\Order;
-use App\Models\Product;
+use App\Models\OrderItem;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -21,7 +20,7 @@ class OrderItemFactory extends Factory
     {
         return [
             'order_id' => Order::factory(),
-            'product_id' => Product::factory(),
+            'customizations' => ['title' => 'Sample Design - Sample Product'],
             'quantity' => 1,
             'unit_price' => 300.00,
             'print_cost' => 150.00,
