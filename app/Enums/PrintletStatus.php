@@ -11,6 +11,9 @@ enum PrintletStatus: string
     case SHIPPED = 'shipped';
     case DELIVERED = 'delivered';
     case CANCELLED = 'cancelled';
+    case CANCELLATION_REQUESTED = 'cancellation_requested';
+    case FAILED = 'failed';
+    case REFUNDED = 'refunded';
 
     public function label(): string
     {
@@ -22,6 +25,9 @@ enum PrintletStatus: string
             self::SHIPPED => 'Shipped',
             self::DELIVERED => 'Delivered',
             self::CANCELLED => 'Cancelled',
+            self::CANCELLATION_REQUESTED => 'Cancellation Requested',
+            self::FAILED => 'Failed',
+            self::REFUNDED => 'Refunded',
         };
     }
 }

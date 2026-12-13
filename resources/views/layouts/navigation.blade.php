@@ -67,6 +67,13 @@
                     </a>
                 @endcan
 
+                @can('fulfillment.manage')
+                    <a href="{{ route('fulfillment-settings.index') }}"
+                       {{ request()->routeIs('fulfillment-settings.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
+                        {{ __('Fulfillment') }}
+                    </a>
+                @endcan
+
                 @can('customers.view')
                     <a href="{{ route('customers.index') }}"
                        {{ request()->routeIs('customers.*') ? 'aria-current=page' : '' }} class="nav-pill-link">

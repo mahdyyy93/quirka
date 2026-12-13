@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\Printlet\SubmitOrderToPrintletJob;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PricingSetting;
 use App\Services\Cart;
 use App\Services\PaymentService;
 use App\Services\Pricing\PricingCalculator;
+use App\Services\Printlet\PrintletConfig;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -129,6 +131,11 @@ class CheckoutController extends Controller
         });
 
         Cart::clear();
+
+        // COD orders go to Printlet straight away (verified afterwards); Instapay waits for payment verification.
+        if ($order->payment_method === 'cod' && app(PrintletConfig::class)->isConfigured()) {
+            SubmitOrderToPrintletJob::dispatch($order->id)->afterCommit();
+        }
 
         $successMessage = match ($order->payment_method) {
             'instapay' => 'Order #'.$order->id.' placed successfully! Please complete your Instapay transfer below.',

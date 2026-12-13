@@ -22,6 +22,9 @@ class Order extends Model
         'submit_token',
         'recipient',
         'printlet_submitted_at',
+        'printlet_resource_version',
+        'printlet_payment_status',
+        'submission_error',
         'status',
         'total_price',
         'shipping_amount',
@@ -46,11 +49,17 @@ class Order extends Model
         'recipient' => 'array',
     ];
 
+    /**
+     * @return BelongsTo<Customer, $this>
+     */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }
 
+    /**
+     * @return HasMany<OrderItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);

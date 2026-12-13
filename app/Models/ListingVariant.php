@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ListingVariant extends Model
 {
@@ -57,6 +58,14 @@ class ListingVariant extends Model
     public function catalogVariant(): BelongsTo
     {
         return $this->belongsTo(CatalogVariant::class);
+    }
+
+    /**
+     * @return HasOne<ListingPreview, $this>
+     */
+    public function preview(): HasOne
+    {
+        return $this->hasOne(ListingPreview::class);
     }
 
     public function isPurchasable(): bool

@@ -19,6 +19,7 @@ class PrintletException extends RuntimeException
         public readonly ?string $requestId = null,
         public readonly bool $retryable = false,
         public readonly array $details = [],
+        public readonly ?int $retryAfterSeconds = null,
     ) {
         parent::__construct($message);
     }

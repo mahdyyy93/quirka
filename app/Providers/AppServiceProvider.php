@@ -13,6 +13,9 @@ use App\Payments\CashOnDeliveryPayment;
 use App\Payments\InstapayPayment;
 use App\Services\Cart\CartManager;
 use App\Services\PaymentService;
+use App\Services\Printlet\Events\WebhookVerifier;
+use App\Services\Printlet\HttpPrintletClient;
+use App\Services\Printlet\PrintletConfig;
 use App\Services\Printlet\UnavailablePrintletClient;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\DevCommands;
@@ -32,8 +35,12 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(CartManager::class);
 
-        // Phase B binds the real HTTP client here.
-        $this->app->bind(PrintletClient::class, UnavailablePrintletClient::class);
+        $this->app->singleton(PrintletConfig::class, fn () => PrintletConfig::fromConfig());
+        $this->app->bind(WebhookVerifier::class, fn () => WebhookVerifier::fromConfig());
+
+        $this->app->bind(PrintletClient::class, fn ($app) => $app->make(PrintletConfig::class)->isConfigured()
+            ? new HttpPrintletClient($app->make(PrintletConfig::class))
+            : new UnavailablePrintletClient);
 
         $this->app->singleton(PaymentService::class, function () {
             $service = new PaymentService;

@@ -16,6 +16,7 @@ use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Livewire\Admin\ArtistApplicationManager;
 use App\Livewire\Admin\CatalogManager;
 use App\Livewire\Admin\DesignModeration;
+use App\Livewire\Admin\FulfillmentSettings;
 use App\Livewire\Admin\ListingCosts;
 use App\Livewire\Admin\PricingLimits;
 use App\Livewire\Admin\RoleManager;
@@ -101,6 +102,9 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::get('/admin/customers', [CustomerController::class, 'index'])->name('customers.list')->middleware('permission:customers.view');
     Route::patch('/admin/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status')->middleware('permission:orders.update-status');
     Route::post('/admin/orders/{order}/verify-cod', [PrintletAdminOrderController::class, 'verifyCod'])->name('orders.verify-cod')->middleware('permission:orders.verify-cod');
+    Route::post('/admin/orders/{order}/pay-fulfillment', [PrintletAdminOrderController::class, 'payFulfillment'])->name('orders.pay-fulfillment')->middleware('permission:orders.pay-fulfillment');
+    Route::post('/admin/orders/{order}/cancel', [PrintletAdminOrderController::class, 'cancel'])->name('orders.cancel')->middleware('permission:orders.cancel');
+    Route::get('/admin/fulfillment-settings', FulfillmentSettings::class)->name('fulfillment-settings.index')->middleware('permission:fulfillment.manage');
     Route::post('/admin/orders/{order}/verify-instapay', [PrintletAdminOrderController::class, 'verifyInstapay'])->name('orders.verify-instapay')->middleware('permission:orders.verify-instapay');
 });
 

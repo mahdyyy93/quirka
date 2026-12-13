@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\Printlet\SubmitOrderToPrintletJob;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
+use App\Services\Printlet\PrintletConfig;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Support\CreatesListings;
 use Tests\TestCase;
@@ -85,6 +88,23 @@ class CheckoutTest extends TestCase
         $this->assertSame($variant->listing->design->user_id, $item->artist_id);
         $this->assertSame($variant->catalogVariant->printlet_id, $item->printlet_configuration['variant']['id']);
         $this->assertSame('center', $item->printlet_configuration['print_areas'][0]['placement_preset']);
+    }
+
+    public function test_cod_orders_are_queued_for_printlet_only_when_the_integration_is_configured(): void
+    {
+        Queue::fake([SubmitOrderToPrintletJob::class]);
+        [, [$variant]] = $this->makeLiveListing();
+        [$user] = $this->makeCustomer();
+        $this->actingAs($user)->postJson(route('cart.add'), ['quantity' => 1, 'listing_variant_id' => $variant->id])->assertOk();
+
+        $this->post(route('checkout.store'), $this->payload())->assertRedirect();
+        Queue::assertNothingPushed();
+
+        $this->app->instance(PrintletConfig::class, new PrintletConfig('https://x.test', 'prnt_test_k'));
+        $this->actingAs($user)->postJson(route('cart.add'), ['quantity' => 1, 'listing_variant_id' => $variant->id])->assertOk();
+        $this->post(route('checkout.store'), $this->payload())->assertRedirect();
+
+        Queue::assertPushed(SubmitOrderToPrintletJob::class, 1);
     }
 
     public function test_double_submit_with_same_token_creates_a_single_order(): void

@@ -68,7 +68,7 @@ class ShopController extends Controller
 
     public function listing(Listing $listing): View
     {
-        $listing->load(['design.user', 'catalogProduct', 'variants.catalogVariant']);
+        $listing->load(['design.user', 'catalogProduct', 'variants.catalogVariant', 'variants.preview']);
 
         abort_unless($listing->isLive(), 404);
 

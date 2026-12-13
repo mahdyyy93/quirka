@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\DesignStatus;
+use App\Jobs\Printlet\GenerateListingPreviewJob;
+use App\Services\Printlet\Data\Artwork;
 use Database\Factories\DesignFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -114,12 +116,35 @@ class Design extends Model
     }
 
     /**
-     * Whether the artwork can be printed. The Printlet artwork pipeline (Phase B) will require a
-     * `ready` artwork here; until then moderation approval is the only gate.
+     * Whether the artwork can be printed. With PRINTLET_REQUIRE_READY_ARTWORK on, Printlet must
+     * have validated the artwork (`ready`); otherwise moderation approval is the only gate.
      */
     public function isFulfillable(): bool
     {
-        return true;
+        return ! config('services.printlet.require_ready_artwork') || $this->artwork_status === 'ready';
+    }
+
+    /**
+     * Record Printlet's view of this design's artwork.
+     */
+    public function applyArtwork(Artwork $artwork): void
+    {
+        $becameReady = $artwork->isReady() && $this->artwork_status !== 'ready';
+
+        $this->update([
+            'printlet_artwork_id' => $artwork->id,
+            'artwork_revision' => $artwork->revision,
+            'artwork_status' => $artwork->status,
+            'artwork_warnings' => $artwork->warnings === [] ? null : $artwork->warnings,
+        ]);
+
+        if ($becameReady && $this->isApproved()) {
+            $this->listings()->with('variants')->get()->each(function (Listing $listing) {
+                if ($variant = $listing->variants->first()) {
+                    GenerateListingPreviewJob::dispatch($variant->id)->afterCommit();
+                }
+            });
+        }
     }
 
     public function isApproved(): bool

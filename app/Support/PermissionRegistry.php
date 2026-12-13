@@ -35,6 +35,8 @@ class PermissionRegistry
                 'orders.update-status',
                 'orders.verify-cod',
                 'orders.verify-instapay',
+                'orders.pay-fulfillment',
+                'orders.cancel',
             ],
             'Customers' => [
                 'customers.view',
@@ -54,6 +56,9 @@ class PermissionRegistry
                 'artist-applications.under-review',
                 'artist-applications.approve',
                 'artist-applications.reject',
+            ],
+            'Fulfillment' => [
+                'fulfillment.manage',
             ],
             'Pricing Limits' => [
                 'pricing-limits.index',

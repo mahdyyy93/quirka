@@ -1,12 +1,17 @@
 <x-app-layout>
-    @php $product = $listing->catalogProduct; $design = $listing->design; @endphp
+    @php
+        $product = $listing->catalogProduct;
+        $design = $listing->design;
+        $mockups = $purchasableVariants->mapWithKeys(fn ($v) => [$v->id => $v->preview?->isReady() ? ($v->preview->mockupUrls()[0] ?? null) : null])->filter();
+    @endphp
     <div class="py-8 lg:py-12">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-10">
+            <div x-data="{ prices: {{ $purchasableVariants->mapWithKeys(fn ($v) => [$v->id => (float) $v->price])->toJson() }}, mockups: {{ $mockups->toJson() }}, variant: {{ $purchasableVariants->first()->id }}, design: {{ Js::from($design->imageUrl()) }} }" class="contents">
             <div class="bg-gallery-cream border border-gallery-border">
-                <img src="{{ $design->imageUrl() }}" alt="{{ $design->title }} on {{ $product->name }}" class="w-full object-contain">
+                <img :src="mockups[variant] ?? design" alt="{{ $design->title }} on {{ $product->name }}" class="w-full object-contain">
             </div>
 
-            <div x-data="{ prices: {{ $purchasableVariants->mapWithKeys(fn ($v) => [$v->id => (float) $v->price])->toJson() }}, variant: {{ $purchasableVariants->first()->id }} }">
+            <div>
                 <p class="text-xs uppercase tracking-wider text-gallery-muted"><a href="{{ route('shop.design', $design) }}" class="hover:underline">{{ $design->title }}</a></p>
                 <h1 class="font-display text-4xl text-gallery-charcoal leading-tight">{{ $product->name }}</h1>
                 <p class="text-sm text-gallery-muted mt-1">Design by {{ $design->user?->name ?? 'Quirka Studio' }}</p>
@@ -68,6 +73,7 @@
                         </ul>
                     </div>
                 @endif
+            </div>
             </div>
         </div>
     </div>

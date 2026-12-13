@@ -3,9 +3,12 @@
 namespace App\Services\Designs;
 
 use App\Enums\DesignStatus;
+use App\Jobs\Printlet\GenerateListingPreviewJob;
+use App\Jobs\Printlet\UploadDesignArtworkJob;
 use App\Models\Design;
 use App\Models\DesignStatusHistory;
 use App\Models\User;
+use App\Services\Printlet\PrintletConfig;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -63,14 +66,32 @@ class DesignService
 
     public function submit(Design $design, User $actor): Design
     {
-        return $this->transition($design, DesignStatus::SUBMITTED, $actor);
+        $design = $this->transition($design, DesignStatus::SUBMITTED, $actor);
+
+        if (app(PrintletConfig::class)->isConfigured() && ! in_array($design->artwork_status, ['processing', 'ready'], true)) {
+            UploadDesignArtworkJob::dispatch($design->id)->afterCommit();
+        }
+
+        return $design;
     }
 
     public function approve(Design $design, User $actor): Design
     {
         abort_unless($actor->can('designs.moderate'), 403);
 
-        return $this->transition($design, DesignStatus::APPROVED, $actor);
+        $design = $this->transition($design, DesignStatus::APPROVED, $actor);
+
+        if (app(PrintletConfig::class)->isConfigured()) {
+            $design->listings()->with('variants')->get()->each(function ($listing) {
+                $default = $listing->variants->first();
+
+                if ($default) {
+                    GenerateListingPreviewJob::dispatch($default->id)->afterCommit();
+                }
+            });
+        }
+
+        return $design;
     }
 
     public function reject(Design $design, User $actor, string $reason): Design
