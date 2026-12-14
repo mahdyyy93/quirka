@@ -61,11 +61,14 @@ class BackOfficeMenu
     /**
      * The full menu before any permission filtering.
      *
+     * Staff see platform-wide "Orders" under Sales. Everyone else only ever sees orders containing
+     * their own designs, so there it is "My sales" inside their Studio group.
+     *
      * @return list<array{heading: string, items: list<array{label: string, route: string, active: list<string>, permission: string, icon: string, badge?: array{key: string, permission: string}}>}>
      */
-    public static function definition(): array
+    public static function definition(bool $isStaff = true): array
     {
-        return [
+        $menu = [
             [
                 'heading' => 'Studio',
                 'items' => [
@@ -116,6 +119,23 @@ class BackOfficeMenu
                 ],
             ],
         ];
+
+        if ($isStaff) {
+            return $menu;
+        }
+
+        $mySales = ['label' => 'My sales', 'route' => 'orders.index', 'active' => ['orders.*'], 'permission' => 'orders.view', 'icon' => 'shopping-bag'];
+
+        foreach ($menu as &$group) {
+            if ($group['heading'] === 'Studio') {
+                array_splice($group['items'], 1, 0, [$mySales]);
+            } elseif ($group['heading'] === 'Sales') {
+                $group['items'] = array_values(array_filter($group['items'], fn (array $item): bool => $item['route'] !== 'orders.index'));
+            }
+        }
+        unset($group);
+
+        return $menu;
     }
 
     /**
@@ -127,8 +147,9 @@ class BackOfficeMenu
     public static function for(User $user): array
     {
         $menu = [];
+        $isStaff = self::title($user) === 'Back office';
 
-        foreach (self::definition() as $group) {
+        foreach (self::definition($isStaff) as $group) {
             $items = [];
 
             foreach ($group['items'] as $item) {

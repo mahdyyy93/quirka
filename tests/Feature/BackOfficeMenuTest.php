@@ -44,8 +44,7 @@ class BackOfficeMenuTest extends TestCase
         $labels = $this->labelsByGroup(BackOfficeMenu::for($artist));
 
         $this->assertSame([
-            'Studio' => ['My designs', 'My pricing', 'My wallet'],
-            'Sales' => ['Orders'],
+            'Studio' => ['My designs', 'My sales', 'My pricing', 'My wallet'],
         ], $labels);
         $this->assertSame('Studio', BackOfficeMenu::title($artist));
         $this->assertSame(route('designs.index'), BackOfficeMenu::homeUrl($artist));
@@ -98,7 +97,7 @@ class BackOfficeMenuTest extends TestCase
 
         $badges = $this->badgesByLabel(BackOfficeMenu::for($artist));
 
-        $this->assertSame(0, $badges['Orders']);
+        $this->assertSame(0, $badges['My sales']);
     }
 
     public function test_back_office_page_renders_sidebar_with_current_page_and_badge(): void
@@ -123,6 +122,18 @@ class BackOfficeMenuTest extends TestCase
         $response->assertOk();
         $response->assertSee('Back office');
         $response->assertDontSee('href="'.route('roles.index').'"', false);
+    }
+
+    public function test_storefront_nav_links_artists_to_their_studio(): void
+    {
+        $artist = User::factory()->artist()->create();
+
+        $response = $this->actingAs($artist)->get(route('shop.index'));
+
+        $response->assertOk();
+        $response->assertSee('href="'.route('designs.index').'"', false);
+        $response->assertSee('Studio');
+        $response->assertDontSee('Back office');
     }
 
     public function test_storefront_nav_shows_no_workspace_link_to_customers(): void
