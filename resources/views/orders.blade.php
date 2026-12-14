@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-back-office-layout>
     <div class="py-8">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white rounded-none border border-stone-300 shadow-sm p-6 sm:p-8">
@@ -511,4 +511,4 @@
             </div>
         </div>
     </div>
-</x-app-layout>
+</x-back-office-layout>

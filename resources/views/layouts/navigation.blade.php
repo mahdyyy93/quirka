@@ -1,3 +1,16 @@
+@php
+    $canSell = ! auth()->check() || (! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin'));
+    $workspaceUrl = auth()->check() ? \App\Support\BackOfficeMenu::homeUrl(auth()->user()) : null;
+    $workspaceTitle = $workspaceUrl ? \App\Support\BackOfficeMenu::title(auth()->user()) : null;
+
+    /** Storefront links, shared by the desktop bar and the mobile drawer. */
+    $storefrontLinks = array_values(array_filter([
+        ['label' => __('Gallery'), 'url' => route('shop.index'), 'active' => request()->routeIs('shop.*')],
+        auth()->check() ? ['label' => __('My Orders'), 'url' => route('my-orders.index'), 'active' => request()->routeIs('my-orders.*')] : null,
+        $workspaceUrl ? ['label' => __($workspaceTitle), 'url' => $workspaceUrl, 'active' => false] : null,
+    ]));
+    $cartCount = \App\Services\Cart::count();
+@endphp
 <nav x-data="{ open: false }" class="sticky top-0 z-40 bg-gallery-ivory border-b border-gallery-charcoal transition-colors">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -13,113 +26,31 @@
 
             <!-- Navigation Links -->
             <div class="nav-pill hidden sm:flex sm:items-center justify-center">
-                <a href="{{ route('shop.index') }}"
-                   {{ request()->routeIs('shop.index') ? 'aria-current=page' : '' }} class="nav-pill-link">
-                    {{ __('Gallery') }}
-                </a>
-
-                @auth
-                    <a href="{{ route('my-orders.index') }}"
-                       {{ request()->routeIs('my-orders.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
-                        {{ __('My Orders') }}
+                @foreach($storefrontLinks as $link)
+                    <a href="{{ $link['url'] }}" @if($link['active']) aria-current="page" @endif class="nav-pill-link">
+                        {{ $link['label'] }}
                     </a>
-                @endauth
-
-                @can('designs.view')
-                    <a href="{{ route('designs.index') }}"
-                       {{ request()->routeIs('designs.*', 'artist.designs.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
-                        {{ __('My Designs') }}
-                    </a>
-                @endcan
-
-                @can('designs.moderate')
-                    <a href="{{ route('design-moderation.index') }}"
-                       {{ request()->routeIs('design-moderation.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
-                        {{ __('Review Designs') }}
-                    </a>
-                @endcan
-
-                @can('catalog.view')
-                    <a href="{{ route('catalog.index') }}"
-                       {{ request()->routeIs('catalog.*', 'listing-costs.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
-                        {{ __('Catalog') }}
-                    </a>
-                @endcan
-
-                @can('orders.view')
-                    <a href="{{ route('orders.index') }}"
-                       {{ request()->routeIs('orders.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
-                        {{ __('Orders') }}
-                    </a>
-                @endcan
-
-                @can('wallets.index')
-                    <a href="{{ route('wallets.index') }}"
-                       {{ request()->routeIs('wallets.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
-                        {{ __('Payouts & Wallets') }}
-                    </a>
-                @endcan
-
-                @can('pricing-limits.index')
-                    <a href="{{ route('pricing-limits.index') }}"
-                       {{ request()->routeIs('pricing-limits.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
-                        {{ __('Pricing') }}
-                    </a>
-                @endcan
-
-                @can('fulfillment.manage')
-                    <a href="{{ route('fulfillment-settings.index') }}"
-                       {{ request()->routeIs('fulfillment-settings.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
-                        {{ __('Fulfillment') }}
-                    </a>
-                @endcan
-
-                @can('customers.view')
-                    <a href="{{ route('customers.index') }}"
-                       {{ request()->routeIs('customers.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
-                        {{ __('Clients') }}
-                    </a>
-                @endcan
-
-                @can('roles.view')
-                    <a href="{{ route('roles.index') }}"
-                       {{ request()->routeIs('roles.*') ? 'aria-current=page' : '' }} class="nav-pill-link">
-                        {{ __('Permissions') }}
-                    </a>
-                @endcan
-
-                @can('artist-applications.index')
-                    <a href="{{ route('artist-applications.index') }}"
-                       {{ request()->routeIs('artist-applications.index') ? 'aria-current=page' : '' }} class="nav-pill-link">
-                        {{ __('Artist Applications') }}
-                    </a>
-                @endcan
+                @endforeach
             </div>
 
             <!-- Right Side Action Cluster (Sell + Cart + Auth) -->
             <div class="hidden sm:flex sm:items-center sm:justify-end sm:gap-3 shrink-0">
                 <x-theme-toggle />
-                @if(! auth()->check() || (! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin')))
+                @if($canSell)
                     <a href="{{ route('artist-applications.create') }}"
                        class="inline-flex items-center px-3.5 py-2 border border-gallery-charcoal text-gallery-charcoal hover:bg-gallery-charcoal hover:text-gallery-ivory text-xs font-medium uppercase tracking-wider transition-colors whitespace-nowrap">
                         {{ __('Sell your designs') }}
                     </a>
                 @endif
                 {{-- Cart Button --}}
-                @php $cartCount = \App\Services\Cart::count(); @endphp
                 <div
                     x-data="{ count: {{ $cartCount }} }"
                     x-on:cart-updated.window="if ($event.detail && typeof $event.detail.cartCount !== 'undefined') count = $event.detail.cartCount"
                     class="relative"
                 >
-                    <a href="{{ route('cart.index') }}" class="inline-flex items-center px-1 py-2 text-base text-gallery-charcoal hover:text-gallery-accent focus:outline-none transition-colors" aria-label="Cart">
+                    <a href="{{ route('cart.index') }}" class="inline-flex items-center px-1 py-2 text-base whitespace-nowrap text-gallery-charcoal hover:text-gallery-accent focus:outline-none transition-colors" aria-label="Cart">
                         Cart (<span x-text="count">{{ $cartCount }}</span>)
                     </a>
-                    @if(session('success') || session('error'))
-                        <div x-data="{ visible: true }" x-init="setTimeout(() => visible = false, 3000)" x-show="visible" x-transition class="absolute top-full right-0 z-50 mt-2 w-64 rounded-md border px-3.5 py-2.5 text-xs shadow-lg {{ session('success') ? 'border-gallery-border bg-white text-gallery-charcoal' : 'border-red-200 bg-red-50 text-red-800' }}">
-                            {{ session('success') ?? session('error') }}
-                        </div>
-                    @endif
                 </div>
 
                 @auth
@@ -138,14 +69,14 @@
                             <x-dropdown-link :href="route('profile.edit')" class="text-xs text-gallery-charcoal hover:bg-gallery-cream/60">
                                 {{ __('Profile') }}
                             </x-dropdown-link>
-                            @if(! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin'))
+                            @if($canSell)
                                 <x-dropdown-link :href="route('artist-applications.create')" class="text-xs text-gallery-charcoal hover:bg-gallery-cream/60">
                                     {{ __('Become an Artist') }}
                                 </x-dropdown-link>
                             @endif
-                            @if(auth()->user()->isArtist() || auth()->user()->hasRole('admin'))
-                                <x-dropdown-link :href="route('artist.wallet')" class="text-xs text-gallery-charcoal hover:bg-gallery-cream/60">
-                                    {{ __('Artist Wallet') }}
+                            @if($workspaceUrl)
+                                <x-dropdown-link :href="$workspaceUrl" class="text-xs text-gallery-charcoal hover:bg-gallery-cream/60">
+                                    {{ __($workspaceTitle) }}
                                 </x-dropdown-link>
                             @endif
                             <form method="POST" action="{{ route('logout') }}">
@@ -159,10 +90,10 @@
                 @else
                     {{-- Guest Auth Links --}}
                     <div class="flex items-center gap-3 text-xs font-medium">
-                        <a href="{{ route('login') }}" class="text-gallery-charcoal px-2 py-2 uppercase tracking-wider hover:text-gallery-accent transition-colors">
+                        <a href="{{ route('login') }}" class="whitespace-nowrap text-gallery-charcoal px-2 py-2 uppercase tracking-wider hover:text-gallery-accent transition-colors">
                             Sign In
                         </a>
-                        <a href="{{ route('register') }}" class="btn-solid !px-4 !py-2 !text-xs">
+                        <a href="{{ route('register') }}" class="btn-solid !px-4 !py-2 !text-xs whitespace-nowrap">
                             Join Quirka
                         </a>
                     </div>
@@ -199,59 +130,13 @@
     <!-- Mobile Navigation Drawer -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden bg-gallery-ivory border-b border-gallery-border">
         <div class="pt-3 pb-4 px-4 space-y-1">
-            <a href="{{ route('shop.index') }}" class="block py-2 text-sm font-medium {{ request()->routeIs('shop.index') ? 'text-gallery-accent font-semibold' : 'text-gallery-charcoal' }}">
-                {{ __('Gallery') }}
-            </a>
-
-            @auth
-                <a href="{{ route('my-orders.index') }}" class="block py-2 text-sm font-medium {{ request()->routeIs('my-orders.*') ? 'text-gallery-accent font-semibold' : 'text-gallery-charcoal' }}">
-                    {{ __('My Orders') }}
+            @foreach($storefrontLinks as $link)
+                <a href="{{ $link['url'] }}" @if($link['active']) aria-current="page" @endif class="block py-2 text-sm font-medium {{ $link['active'] ? 'text-gallery-accent font-semibold' : 'text-gallery-charcoal hover:text-gallery-accent' }}">
+                    {{ $link['label'] }}
                 </a>
-            @endauth
+            @endforeach
 
-            @can('designs.view')
-                <a href="{{ route('designs.index') }}" class="block py-2 text-sm font-medium text-gallery-charcoal hover:text-gallery-accent">
-                    {{ __('Curate Art') }}
-                </a>
-            @endcan
-
-            @can('orders.view')
-                <a href="{{ route('orders.index') }}" class="block py-2 text-sm font-medium text-gallery-charcoal hover:text-gallery-accent">
-                    {{ __('Orders') }}
-                </a>
-            @endcan
-
-            @can('wallets.index')
-                <a href="{{ route('wallets.index') }}" class="block py-2 text-sm font-medium text-gallery-charcoal hover:text-gallery-accent">
-                    {{ __('Payouts & Wallets') }}
-                </a>
-            @endcan
-
-            @can('pricing-limits.index')
-                <a href="{{ route('pricing-limits.index') }}" class="block py-2 text-sm font-medium text-gallery-charcoal hover:text-gallery-accent">
-                    {{ __('Pricing') }}
-                </a>
-            @endcan
-
-            @can('customers.view')
-                <a href="{{ route('customers.index') }}" class="block py-2 text-sm font-medium text-gallery-charcoal hover:text-gallery-accent">
-                    {{ __('Clients') }}
-                </a>
-            @endcan
-
-            @can('roles.view')
-                <a href="{{ route('roles.index') }}" class="block py-2 text-sm font-medium text-gallery-charcoal hover:text-gallery-accent">
-                    {{ __('Permissions') }}
-                </a>
-            @endcan
-
-            @can('artist-applications.index')
-                <a href="{{ route('artist-applications.index') }}" class="block py-2 text-sm font-medium text-gallery-charcoal hover:text-gallery-accent">
-                    {{ __('Artist Applications') }}
-                </a>
-            @endcan
-
-            @if(! auth()->check() || (! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin')))
+            @if($canSell)
                 <a href="{{ route('artist-applications.create') }}" class="block mt-2 py-2.5 px-3 border border-gallery-charcoal text-center text-xs font-medium uppercase tracking-wider text-gallery-charcoal hover:bg-gallery-charcoal hover:text-gallery-ivory">
                     {{ __('Sell your designs') }}
                 </a>
@@ -264,11 +149,8 @@
                 <div class="text-xs text-gallery-muted">{{ auth()->user()->email }}</div>
                 <div class="mt-3 space-y-1.5">
                     <a href="{{ route('profile.edit') }}" class="block text-xs font-medium text-gallery-charcoal hover:text-gallery-accent py-1">{{ __('Profile') }}</a>
-                    @if(! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin'))
+                    @if($canSell)
                         <a href="{{ route('artist-applications.create') }}" class="block text-xs font-medium text-gallery-charcoal hover:text-gallery-accent py-1">{{ __('Become an Artist') }}</a>
-                    @endif
-                    @if(auth()->user()->isArtist() || auth()->user()->hasRole('admin'))
-                        <a href="{{ route('artist.wallet') }}" class="block text-xs font-medium text-gallery-charcoal hover:text-gallery-accent py-1">{{ __('Artist Wallet') }}</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

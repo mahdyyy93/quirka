@@ -1,24 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-
-        <title>{{ config('app.name', 'Quirka — Contemporary Art & Editions') }}</title>
-
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=inter-tight:400,500,600,700|instrument-serif:400,400i&display=swap" rel="stylesheet" />
-
-        @include('partials.theme-init')
-
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @include('partials.site-head')
     </head>
     <body class="font-sans antialiased bg-gallery-canvas text-gallery-charcoal selection:bg-gallery-accent/15 selection:text-gallery-accent min-h-screen">
 
@@ -40,6 +23,7 @@
 
             @include('partials.footer')
             @include('partials.cart-drawer')
+            @include('partials.flash-toast')
 
             @if(session('cart_merged'))
                 <div
@@ -76,5 +60,6 @@
                 </div>
             @endif
         </div>
+        @livewireScriptConfig
     </body>
 </html>

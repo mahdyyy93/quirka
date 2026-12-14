@@ -5,8 +5,10 @@ namespace App\Livewire\Admin;
 use App\Jobs\RepriceAllListingsJob;
 use App\Models\PricingSetting;
 use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
+#[Layout('layouts.back-office')]
 class PricingLimits extends Component
 {
     public float $artist_profit_floor;

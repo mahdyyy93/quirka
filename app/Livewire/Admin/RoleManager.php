@@ -15,7 +15,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Spatie\Permission\PermissionRegistrar;
 
-#[Layout('layouts.app')]
+#[Layout('layouts.back-office')]
 class RoleManager extends Component
 {
     use WithPagination;

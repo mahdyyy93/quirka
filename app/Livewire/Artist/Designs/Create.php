@@ -5,10 +5,12 @@ namespace App\Livewire\Artist\Designs;
 use App\Services\Designs\DesignService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
+#[Layout('layouts.back-office')]
 class Create extends Component
 {
     use WithFileUploads;

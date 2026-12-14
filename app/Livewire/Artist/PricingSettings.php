@@ -6,8 +6,10 @@ use App\Models\ArtistPricingProfile;
 use App\Models\PricingSetting;
 use App\Services\Pricing\PricingCalculator;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
+#[Layout('layouts.back-office')]
 class PricingSettings extends Component
 {
     public float $artist_min_profit = 20.00;

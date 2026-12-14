@@ -5,8 +5,10 @@ namespace App\Livewire\Admin;
 use App\Models\FulfillmentSetting;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
+#[Layout('layouts.back-office')]
 class FulfillmentSettings extends Component
 {
     public bool $autoCommitPrepaid = false;

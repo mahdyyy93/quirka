@@ -5,9 +5,11 @@ namespace App\Livewire\Artist;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
 
+#[Layout('layouts.back-office')]
 class WalletDashboard extends Component
 {
     use WithPagination;
