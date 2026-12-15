@@ -48,8 +48,11 @@
                     x-on:cart-updated.window="if ($event.detail && typeof $event.detail.cartCount !== 'undefined') count = $event.detail.cartCount"
                     class="relative"
                 >
-                    <a href="{{ route('cart.index') }}" class="inline-flex items-center px-1 py-2 text-base whitespace-nowrap text-gallery-charcoal hover:text-gallery-accent focus:outline-none transition-colors" aria-label="Cart">
-                        Cart (<span x-text="count">{{ $cartCount }}</span>)
+                    <a href="{{ route('cart.index') }}" class="relative inline-flex items-center p-2 text-gallery-charcoal hover:text-gallery-accent focus:outline-none transition-colors" aria-label="Cart">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                        <template x-if="count > 0">
+                            <span x-text="count" class="absolute top-0.5 right-0.5 bg-gallery-accent text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center">{{ $cartCount }}</span>
+                        </template>
                     </a>
                 </div>
 
