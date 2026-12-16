@@ -5,18 +5,18 @@ namespace App\Services\Printlet\Events;
 use Illuminate\Http\Request;
 
 /**
- * Verifies a webhook delivery against the exact raw request bytes.
- *
- * Printlet's contract only says the HMAC is computed from the timestamp and the raw body with the
- * webhook secret. The header names (configurable) and the signed string below are assumptions
- * pending Printlet's answer; see docs/PRINTLET-OPEN-ITEMS.md. This is the only place to change.
+ * Verifies a webhook delivery against the exact raw request bytes, per the spec's `webhooks.event`:
+ * `Printlet-Signature` carries one or more comma-separated `v1=<lowercase hex>` entries, each an
+ * HMAC-SHA256 of "{Printlet-Timestamp}.{raw body}" with the webhook secret; `Printlet-Timestamp` is
+ * Unix seconds. During a secret rotation the header carries `v1=<new>,v1=<previous>` for 24 hours,
+ * so a delivery is accepted when any entry matches.
  */
 class WebhookVerifier
 {
     public function __construct(
         protected string $secret,
-        protected string $signatureHeader,
-        protected string $timestampHeader,
+        protected string $signatureHeader = 'Printlet-Signature',
+        protected string $timestampHeader = 'Printlet-Timestamp',
         protected int $toleranceSeconds = 300,
     ) {}
 
@@ -43,23 +43,27 @@ class WebhookVerifier
             return false;
         }
 
-        $signature = (string) $request->header($this->signatureHeader, '');
+        $signatureHeader = (string) $request->header($this->signatureHeader, '');
         $timestamp = (string) $request->header($this->timestampHeader, '');
 
-        if ($signature === '' || $timestamp === '') {
+        if ($signatureHeader === '' || ! ctype_digit($timestamp)) {
             return false;
         }
 
-        $signedAt = ctype_digit($timestamp) ? (int) $timestamp : strtotime($timestamp);
-
-        if (! $signedAt || abs(time() - $signedAt) > $this->toleranceSeconds) {
+        if (abs(time() - (int) $timestamp) > $this->toleranceSeconds) {
             return false;
         }
 
-        if (str_starts_with($signature, 'sha256=')) {
-            $signature = substr($signature, 7);
+        $expected = hash_hmac('sha256', $timestamp.'.'.$request->getContent(), $this->secret);
+
+        foreach (explode(',', $signatureHeader) as $entry) {
+            $entry = trim($entry);
+
+            if (str_starts_with($entry, 'v1=') && hash_equals($expected, substr($entry, 3))) {
+                return true;
+            }
         }
 
-        return hash_equals(hash_hmac('sha256', $timestamp.'.'.$request->getContent(), $this->secret), $signature);
+        return false;
     }
 }

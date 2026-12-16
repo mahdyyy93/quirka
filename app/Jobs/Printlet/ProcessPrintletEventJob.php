@@ -50,6 +50,7 @@ class ProcessPrintletEventJob implements ShouldQueue
                 'artwork' => $this->refreshArtwork($event, $client),
                 'preview' => $this->refreshPreview($event),
                 'catalog' => $this->refreshCatalog(),
+                'installation' => 'Ignored: installation event (e.g. test.ping).',
                 default => 'Ignored: unrecognised event type.',
             };
 

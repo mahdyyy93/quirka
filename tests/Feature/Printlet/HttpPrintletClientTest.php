@@ -99,6 +99,36 @@ class HttpPrintletClientTest extends TestCase
         }
     }
 
+    public function test_rate_limit_waits_until_the_documented_reset_at(): void
+    {
+        $this->freezeSecond();
+        Http::fake(['*' => Http::response(
+            ['error' => ['code' => 'rate_limited', 'message' => 'Slow down.', 'request_id' => 'req_2', 'retryable' => false, 'details' => ['reset_at' => now()->addSeconds(42)->toIso8601String()]]],
+            429,
+            ['Retry-After' => '5'],
+        )]);
+
+        try {
+            $this->client()->listEvents();
+            $this->fail('Expected exception');
+        } catch (PrintletException $e) {
+            $this->assertTrue($e->retryable);
+            $this->assertSame(42, $e->retryAfterSeconds);
+        }
+    }
+
+    public function test_server_errors_are_retried_only_when_printlet_marks_them_retryable(): void
+    {
+        Http::fake(['*' => Http::response(['error' => ['code' => 'internal', 'message' => 'Boom.', 'request_id' => 'req_3', 'retryable' => false]], 500)]);
+
+        try {
+            $this->client()->listEvents();
+            $this->fail('Expected exception');
+        } catch (PrintletException $e) {
+            $this->assertFalse($e->retryable);
+        }
+    }
+
     public function test_connection_failures_are_retryable(): void
     {
         Http::fake(fn () => throw new ConnectionException('timed out'));

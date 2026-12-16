@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property list<array{name: string, value: string, color_hex: string|null}>|null $options
+ */
 class CatalogVariant extends Model
 {
     /** @use HasFactory<CatalogVariantFactory> */
@@ -17,6 +20,7 @@ class CatalogVariant extends Model
         'printlet_id',
         'revision',
         'sku',
+        'options',
         'label',
         'available',
         'is_active',
@@ -25,6 +29,7 @@ class CatalogVariant extends Model
     protected function casts(): array
     {
         return [
+            'options' => 'array',
             'revision' => 'integer',
             'available' => 'boolean',
             'is_active' => 'boolean',
@@ -37,6 +42,18 @@ class CatalogVariant extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(CatalogProduct::class, 'catalog_product_id');
+    }
+
+    /**
+     * The label the catalog sync would give this variant: its option values ("XL / Black"), else the sku, else the id.
+     *
+     * @param  list<array{name: string, value: string, color_hex: string|null}>|null  $options
+     */
+    public static function defaultLabel(?array $options, ?string $sku, string $printletId): string
+    {
+        $values = array_values(array_filter(array_column($options ?? [], 'value'), fn ($value) => $value !== ''));
+
+        return $values !== [] ? implode(' / ', $values) : ($sku ?? $printletId);
     }
 
     public function isOrderable(): bool

@@ -96,6 +96,28 @@ class CatalogSyncTest extends TestCase
         $this->assertSame('c1', PrintletSyncCursor::get(CatalogSync::CHANGES_STREAM));
     }
 
+    public function test_variants_are_labelled_from_their_options_and_relabelled_until_an_admin_edits_them(): void
+    {
+        $options = [['option_id' => 'o1', 'name' => 'Size', 'value_id' => 'v1', 'value' => 'XL', 'color_hex' => null], ['option_id' => 'o2', 'name' => 'Color', 'value_id' => 'v2', 'value' => 'Black', 'color_hex' => '#000000']];
+        $this->details = ['p1' => $this->detail('p1', ['variants' => [
+            ['id' => 'p1-v1', 'revision' => 1, 'sku' => 'SKU-1', 'available' => true],
+            ['id' => 'p1-v2', 'revision' => 1, 'sku' => 'SKU-2', 'available' => true, 'options' => $options],
+        ]])];
+        $this->bind();
+        app(CatalogSync::class)->full();
+
+        $product = CatalogProduct::firstOrFail();
+        $this->assertSame('XL / Black', $product->variants()->where('printlet_id', 'p1-v2')->value('label'));
+        $this->assertSame(['name' => 'Color', 'value' => 'Black', 'color_hex' => '#000000'], $product->variants()->where('printlet_id', 'p1-v2')->firstOrFail()->options[1]);
+        $product->variants()->where('printlet_id', 'p1-v2')->update(['label' => 'Extra large, black']);
+
+        $this->details['p1']['variants'][0]['options'] = [['name' => 'Size', 'value' => 'A3']];
+        app(CatalogSync::class)->full();
+
+        $this->assertSame('A3', $product->variants()->where('printlet_id', 'p1-v1')->value('label'));
+        $this->assertSame('Extra large, black', $product->variants()->where('printlet_id', 'p1-v2')->value('label'));
+    }
+
     public function test_resync_keeps_admin_choices_and_deactivates_removed_variants_and_techniques(): void
     {
         $this->details = ['p1' => $this->detail('p1')];
