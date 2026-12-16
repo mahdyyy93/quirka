@@ -28,8 +28,15 @@
     display: none !important;
 }
 
+/* Contour hairlines: a seamless 240px tile of wavy 1px strokes over the canvas.
+   Each path starts and ends at the same height so the tile repeats without seams.
+   The top layer is a canvas-coloured gradient that hides the tile at the top of the
+   page and fades out by about 55% down, so the lines grow in toward the bottom. */
 .bg-gallery-canvas {
     background-color: var(--color-gallery-ivory);
+    background-image: linear-gradient(to bottom, var(--color-gallery-ivory) 0%, transparent 55%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%236a6a64' stroke-opacity='0.14' stroke-width='1'%3E%3Cpath d='M0 40 C60 10 120 70 240 40'/%3E%3Cpath d='M0 100 C50 140 110 60 180 100 S230 120 240 100'/%3E%3Cpath d='M0 170 C70 200 150 140 240 170'/%3E%3Cpath d='M0 220 C40 190 90 240 130 210 S200 190 240 220'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 100% 100%, 240px 240px;
+    background-repeat: no-repeat, repeat;
 }
 
 .bg-gallery-breadcrumb {

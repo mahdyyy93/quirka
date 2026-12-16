@@ -7,9 +7,11 @@ use App\Models\Design;
 use App\Services\Designs\DesignService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
+#[Layout('layouts.back-office')]
 class DesignModeration extends Component
 {
     #[Locked]

@@ -36,9 +36,25 @@ return [
     ],
 
     'printlet' => [
-        'base_url' => env('PRINTLET_BASE_URL', 'https://printleteg.com/api/integrations/v1'),
-        'api_key' => env('PRINTLET_API_KEY', 'prnt_test_default_key'),
+        'base_url' => env('PRINTLET_API_BASE_URL', env('PRINTLET_BASE_URL', 'https://printleteg.com/api/integrations/v1')),
+        'api_key' => env('PRINTLET_API_KEY'),
         'webhook_secret' => env('PRINTLET_WEBHOOK_SECRET', ''),
+
+        // A prnt_live_ key is refused unless this is true (see docs/PRINTLET.md).
+        'allow_live' => (bool) env('PRINTLET_ALLOW_LIVE', false),
+
+        // Market the storefront sells into (matched against catalog countries).
+        'country_code' => env('PRINTLET_COUNTRY_CODE', 'EG'),
+
+        // Require a Printlet-validated (ready) artwork before a design can be sold.
+        'require_ready_artwork' => (bool) env('PRINTLET_REQUIRE_READY_ARTWORK', false),
+
+        // Webhook signing is not specified by Printlet yet; see docs/PRINTLET-OPEN-ITEMS.md.
+        'webhook' => [
+            'signature_header' => env('PRINTLET_WEBHOOK_SIGNATURE_HEADER', 'X-Printlet-Signature'),
+            'timestamp_header' => env('PRINTLET_WEBHOOK_TIMESTAMP_HEADER', 'X-Printlet-Timestamp'),
+            'tolerance_seconds' => (int) env('PRINTLET_WEBHOOK_TOLERANCE', 300),
+        ],
     ],
 
     'instapay' => [

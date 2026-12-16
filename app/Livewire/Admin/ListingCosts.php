@@ -7,11 +7,13 @@ use App\Services\Pricing\RepriceListing;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
  * Manual print costs per listing variant. Phase B replaces this with probe quotes from Printlet.
  */
+#[Layout('layouts.back-office')]
 class ListingCosts extends Component
 {
     /** @var array<int, string|float|null> */

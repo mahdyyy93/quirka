@@ -7,10 +7,12 @@ use App\Models\Wallet;
 use App\Models\WalletTransaction;
 use App\Services\WalletService;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
+#[Layout('layouts.back-office')]
 class WalletManager extends Component
 {
     use WithPagination;

@@ -4,11 +4,11 @@ namespace Tests\Feature\Wallet;
 
 use App\Livewire\Admin\WalletManager;
 use App\Models\Permission;
-use App\Models\Role;
 use App\Models\User;
 use App\Models\Wallet;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -107,7 +107,7 @@ class WalletManagerAuthorizationTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->expectException(\Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException::class);
+        $this->expectException(CannotUpdateLockedPropertyException::class);
 
         Livewire::actingAs($admin)->test(WalletManager::class)->set('selectedWalletId', $this->targetWallet->id);
     }
@@ -116,8 +116,9 @@ class WalletManagerAuthorizationTest extends TestCase
     {
         $manager = $this->userWith('manager', ['orders.view']);
 
-        $this->actingAs($manager)->get('/')
-            ->assertSee(route('orders.index'))
-            ->assertDontSee(route('wallets.index'));
+        $this->actingAs($manager)->get(route('orders.index'))
+            ->assertOk()
+            ->assertSee('href="'.route('orders.index').'"', false)
+            ->assertDontSee('href="'.route('wallets.index').'"', false);
     }
 }

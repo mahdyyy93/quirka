@@ -20,9 +20,9 @@ php artisan test --filter='test_method_name'             # single method
 npm run dev / npm run build                              # Vite (port 5173, strictPort)
 ```
 
-Tests use PHPUnit (not Pest), in-memory SQLite, `QUEUE_CONNECTION=sync`, array mail. Printlet calls are stubbed with `Http::fake([...])` in tests.
+Tests use PHPUnit (not Pest), in-memory SQLite, `QUEUE_CONNECTION=sync`, array mail. Tests never reach Printlet: `Http::preventStrayRequests()` is on in `tests/TestCase.php`, and Printlet is faked with `Tests\Support\RecordingPrintletClient` (or `Http::fake` for `HttpPrintletClient`).
 
-Domain artisan commands: `printlet:sync-events [--reset-cursor]`, `pricing:reprice-all`, `permissions:sync-routes`. No scheduler is wired in `routes/console.php`; the sync commands are meant to be run by cron.
+Domain artisan commands: `printlet:sync-catalog [--changes]`, `printlet:sync-events [--reset-cursor]`, `pricing:reprice-all`, `permissions:sync-routes`. The Printlet syncs are scheduled in `routes/console.php` (only once a key is set); cron must run `schedule:run` and a queue worker must be running.
 
 ## Architecture
 
@@ -33,17 +33,19 @@ Domain artisan commands: `printlet:sync-events [--reset-cursor]`, `pricing:repri
 - Livewire admin components (`RoleManager`, `WalletManager`) must authorize **inside every action**, not just at the route.
 
 ### Domain model: Design → Listing → ListingVariant
-- `Design` (artist upload; original on the private `local` disk, web preview on `public`; status `draft → submitted → approved | rejected` via `DesignService`, with `design_status_histories`). `Design::isFulfillable()` is the hook for Printlet artwork readiness (always true until the integration phase).
-- `CatalogProduct` / `CatalogVariant` / `CatalogPrintArea` / `CatalogTechnique` mirror Printlet's catalog (opaque string ids, revisions). Admin enables products for sale in `Livewire/Admin/CatalogManager`; rows are entered by hand until the Printlet sync ships.
+- `Design` (artist upload; original on the private `local` disk, web preview on `public`; status `draft → submitted → approved | rejected` via `DesignService`, with `design_status_histories`). `Design::isFulfillable()` requires Printlet-validated artwork when `PRINTLET_REQUIRE_READY_ARTWORK` is on.
+- `CatalogProduct` / `CatalogVariant` / `CatalogPrintArea` / `CatalogTechnique` mirror Printlet's catalog (opaque string ids, revisions). Admin enables products for sale in `Livewire/Admin/CatalogManager`; synced by `printlet:sync-catalog` (admins can also edit labels and enable products).
 - `Listing` = Design × CatalogProduct, with `ListingPrintArea` (area + technique + catalog placement preset only) and one `ListingVariant` per catalog variant (print cost, price breakdown). `ListingService::create` enforces catalog-provided areas/presets and profit limits server-side. `Listing::isLive()` = design approved + product enabled + a purchasable variant.
-- Admin enters `print_cost` per listing variant in `Livewire/Admin/ListingCosts` (`cost_source=manual`); the integration phase replaces this with probe quotes.
+- Admin enters `print_cost` per listing variant in `Livewire/Admin/ListingCosts` (`cost_source=manual`); probe quotes are waiting on Printlet (see open items).
 
 ### Checkout and Printlet
-- `Contracts\PrintletClient` is the seam to Printlet (one method per OpenAPI operationId); it is bound to `UnavailablePrintletClient`, which throws. **The HTTP integration is a separate phase** (see the plan); the legacy `PrintletApiService`, `WebhookController` and `printlet:sync-events` remain for orders that already have a Printlet id.
-- `CheckoutController@store` only creates the local `Order` + `OrderItem`s (frozen price breakdown and `printlet_configuration` snapshot) and clears the cart; no external call. Orders with no `printlet_order_id` are `isPendingSubmission()`. A `submit_token` makes double submits return the same order.
-- Payment methods are drivers implementing `Contracts\PaymentMethodInterface`, registered on the `PaymentService` singleton in `AppServiceProvider` (`CashOnDeliveryPayment`, `InstapayPayment`). COD → `pending_verification`; Instapay → `pending_payment`; payment is only confirmed by admin verification.
-- Order status updates arrive via `POST /webhooks/printlet` (`WebhookController`, CSRF-exempt, HMAC-SHA256 + timestamp, fails closed) and `printlet:sync-events`.
-- Interim shipping and city list live in `config/shop.php`; `config('services.printlet')` holds `PRINTLET_*` env vars only.
+- Printlet access goes through `Contracts\PrintletClient` (one method per OpenAPI operationId). `HttpPrintletClient` is bound when `PRINTLET_API_KEY` is set (`PrintletConfig`: key never defaulted, environment from the `prnt_test_`/`prnt_live_` prefix, live refused without `PRINTLET_ALLOW_LIVE`); otherwise `UnavailablePrintletClient` throws. Every POST's `Idempotency-Key` is stored via `PrintletOperations` (`printlet_operations`) and reused on retry. Jobs live in `app/Jobs/Printlet` and share the retry policy in `InteractsWithPrintlet`. Read `docs/PRINTLET.md` (operation map, going live) and `docs/PRINTLET-OPEN-ITEMS.md` (what Printlet hasn't specified yet) before touching this area.
+- `CheckoutController@store` only creates the local `Order` + `OrderItem`s (frozen price breakdown and `printlet_configuration` snapshot) and clears the cart. COD orders then queue `SubmitOrderToPrintletJob` (quote → margin guard against the snapshot → order); Instapay orders are queued when an admin verifies the transfer. Orders with no `printlet_order_id` are `isPendingSubmission()`; failures put the order `on_hold` with `submission_error`. A `submit_token` makes double submits return the same order.
+- Payment methods are drivers implementing `Contracts\PaymentMethodInterface` (`CashOnDeliveryPayment`, `InstapayPayment`). COD → `pending_verification`; Instapay → `pending_payment`; customer payment is only confirmed by admin verification and never derived from Printlet status.
+- Paying Printlet (wallet only, `FulfillmentPayment`) is manual (`orders.pay-fulfillment`) or automatic per `FulfillmentSetting` (prepaid after submission, COD only after verification).
+- Status comes back via `POST /webhooks/printlet` (`WebhookController`, raw-body HMAC via `WebhookVerifier`, fails closed) and `printlet:sync-events`; both persist to `printlet_events` (unique `event_id`) and `ProcessPrintletEventJob` refetches the resource. `PrintletOrderStatusMapper` is the only place Printlet state updates an `Order`, and only moves it forward.
+- Catalog: `printlet:sync-catalog [--changes]` (`CatalogSync`); checkout cities map to Printlet ids through `CatalogCityResolver`. Designs upload artwork via `UploadDesignArtworkJob`/`PollArtworkJob`; previews via `GenerateListingPreviewJob`. Sync commands are scheduled in `routes/console.php` once a key is configured.
+- Interim shipping and the city list live in `config/shop.php`; `config('services.printlet')` holds `PRINTLET_*` settings.
 
 ### Side effects via observers
 - `OrderObserver` (attached via `#[ObservedBy]` on `Order`): queues status emails; on `delivered` calls `WalletService::holdOrderEarnings`, on `cancelled` calls `cancelOrderEscrow`.

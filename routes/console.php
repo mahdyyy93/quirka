@@ -1,8 +1,17 @@
 <?php
 
+use App\Services\Printlet\PrintletConfig;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Printlet reconciliation runs only once an API key is configured (cron must call `schedule:run`).
+$printletConfigured = fn () => app(PrintletConfig::class)->isConfigured();
+
+Schedule::command('printlet:sync-events')->everyMinute()->withoutOverlapping()->when($printletConfigured);
+Schedule::command('printlet:sync-catalog --changes')->everyFifteenMinutes()->withoutOverlapping()->when($printletConfigured);
+Schedule::command('printlet:sync-catalog')->dailyAt('03:00')->withoutOverlapping()->when($printletConfigured);

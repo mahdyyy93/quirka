@@ -1,7 +1,7 @@
 # Plan — Audit Remediation + Catalog Redesign
 
 > Source findings: [PRODUCTION_READINESS_AUDIT.md](PRODUCTION_READINESS_AUDIT.md) (IDs like C1, H3, M5 refer to it).
-> Status: **Phase A (architecture) done; Phase B (Printlet integration: 2.2, 2.3, 2.5, 2.8, 2.13, 1.2–1.4) waiting on Printlet's answers.** Tick boxes as items are completed; add the PR/commit next to each.
+> Status: **Phase A (architecture) done; Phase B (Printlet integration) built against the published contract; open questions are in `PRINTLET-OPEN-ITEMS.md`.** `[~]` = partly done. Tick boxes as items are completed; add the PR/commit next to each.
 
 ## Principles
 
@@ -35,7 +35,7 @@
 - [x] **0.3 H1** Webhook fails closed in every environment (require secret + signature + signed timestamp); stop logging headers
 - [x] **0.4 H4** Add `permission:` middleware to `/wallets`; authorize inside every `WalletManager` action; tests for artist/manager denial
 - [ ] **0.5 H5** Authorize `RoleManager` actions; protect core roles (`admin`, `artist`, `customer`) from rename/delete; block demoting last admin; `#[Locked]` ID props
-- [ ] **0.6 H7 (part)** Remove Printlet mock fallbacks from non-test code
+- [x] **0.6 H7 (part)** Remove Printlet mock fallbacks from non-test code
 - [ ] **0.7 C2** Whitelist payment methods to `cod` and `instapay` (interim fix; checkout is rewritten in Phase 2)
 - [ ] **0.8 M2** Single canonical permission list shared by seeder and routes; fix failing `RolePermissionTest`
 - [ ] **0.9** Repair remaining failing tests (`CheckoutTest` enum assertion, unregistered route names, 2FA/security pages) so the suite is green
@@ -43,9 +43,9 @@
 ## Phase 1 — Order and money foundation
 
 - [ ] **1.1 H6/M6** Order state machine (allowed transitions, guards); route all status changes (admin, webhook, poller) through it; scope admin updates by ownership/permission
-- [ ] **1.2 H2** `printlet_events` table with unique `event_id`; queued idempotent processor; forward-only transitions; one shared mapping for webhook and poller
-- [ ] **1.3 H2** Schedule the poller; store its cursor in the DB (not the cache)
-- [ ] **1.4 H6** Printlet cancel endpoint support; admin cancel calls Printlet
+- [x] **1.2 H2** `printlet_events` table with unique `event_id`; queued idempotent processor; forward-only transitions; one shared mapping for webhook and poller
+- [x] **1.3 H2** Schedule the poller; store its cursor in the DB (not the cache)
+- [x] **1.4 H6** Printlet cancel endpoint support; admin cancel calls Printlet
 - [ ] **1.5 H3** Payouts only from matured holds, tied to specific ledger rows; unique constraint on `(wallet_id, reference_type, reference_id, category)`; re-check status under lock in cancel
 - [ ] **1.6 H3** Clawback path for cancellation/return after payout; platform fee booked only for paid orders
 - [ ] **1.7 M5** Singleton platform wallet constraint; unique `orders.printlet_order_id`; CHECK constraints on balances
@@ -58,15 +58,15 @@
 
 ### 2A Catalog
 - [x] **2.1** Migrations + models: `catalog_products`, `catalog_variants`, `catalog_print_areas`, `catalog_techniques` (revisions, active flag; cost lives on `listing_variants` until the sync/probe phase)
-- [ ] **2.2** Scheduled catalog sync from Printlet (`/catalog/products`, `/catalog/changes`): updates revisions and costs, deactivates retired variants
-- [ ] **2.3** Admin view of catalog + sync status/errors
+- [x] **2.2** Scheduled catalog sync from Printlet (`/catalog/products`, `/catalog/changes`): updates revisions, deactivates retired variants (costs stay manual until Printlet answers, see PRINTLET-OPEN-ITEMS.md)
+- [~] **2.3** Admin view of catalog + sync status/errors
 
 ### 2B Designs
 - [x] **2.4** `designs` table + model, status workflow, history
-- [ ] **2.5** Artist upload flow: file validation, upload to Printlet (direct upload intent), poll artwork readiness (queued job)
+- [x] **2.5** Artist upload flow: file validation, upload to Printlet (direct upload intent), poll artwork readiness (queued job)
 - [x] **2.6** Artist selects catalog products for the design; sets profit per listing within limits (limits read server-side only, **no client-writable limit fields** — fixes C5)
 - [x] **2.7** Admin moderation queue: approve/reject with reason (artwork `ready` gate arrives with the integration phase via `Design::isFulfillable()`)
-- [ ] **2.8** Printlet preview/mockup per listing for the storefront
+- [x] **2.8** Printlet preview/mockup per listing for the storefront
 
 ### 2C Listings and storefront
 - [x] **2.9** `listings` table; price computation service (cost + profit + platform cut, rounding) with invariant test (parts sum to price); reprice on limit/catalog-cost change
@@ -75,8 +75,8 @@
 
 ### 2D Checkout (fixes C3, H7, M3)
 - [x] **2.12** Create local order first (`pending`) with deterministic idempotency key; double-submit safe
-- [ ] **2.13** Queued job: Printlet quote → compare quote cost against snapshot (block negative margin) → create Printlet order with retries/backoff and timeouts
-- [ ] **2.14** COD and Instapay stay on hold until payment verified; `payment_status` never set from a fulfillment webhook
+- [x] **2.13** Queued job: Printlet quote → compare quote cost against snapshot (block negative margin) → create Printlet order with retries/backoff and timeouts
+- [x] **2.14** COD and Instapay stay on hold until payment verified; `payment_status` never set from a fulfillment webhook
 - [ ] **2.15** Throttle checkout; require verified email
 - [x] **2.16** Real customer phone collection (no fake default)
 

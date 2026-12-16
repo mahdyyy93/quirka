@@ -5,8 +5,10 @@ namespace App\Livewire\Artist\Designs;
 use App\Models\Design;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
+#[Layout('layouts.back-office')]
 class Index extends Component
 {
     public function render(): View

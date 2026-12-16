@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-back-office-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             {{ __('Revenue & Party Totals Report') }}
@@ -62,4 +62,4 @@
             </div>
         </div>
     </div>
-</x-app-layout>
+</x-back-office-layout>

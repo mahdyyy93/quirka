@@ -9,6 +9,7 @@ use App\Models\CatalogVariant;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -16,6 +17,7 @@ use Livewire\Component;
  * Admin view of the catalog mirror. Until the Printlet sync ships (Phase B) rows are entered by hand
  * using the opaque ids from Printlet's catalog.
  */
+#[Layout('layouts.back-office')]
 class CatalogManager extends Component
 {
     #[Locked]
