@@ -2,14 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ArtistPricingProfile extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'user_id',
         'artist_min_profit',
@@ -21,6 +18,9 @@ class ArtistPricingProfile extends Model
         'artist_max_profit' => 'decimal:2',
     ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

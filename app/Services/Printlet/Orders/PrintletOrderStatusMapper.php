@@ -13,19 +13,6 @@ use App\Services\Printlet\Data\PrintletOrder;
  */
 class PrintletOrderStatusMapper
 {
-    /** Local progress along the fulfillment path. Anything not listed never overrides. */
-    private const RANK = [
-        'pending' => 0,
-        'pending_payment' => 1,
-        'pending_verification' => 1,
-        'on_hold' => 1,
-        'processing' => 2,
-        'in_production' => 3,
-        'shipped' => 4,
-        'delivered' => 5,
-        'completed' => 6,
-    ];
-
     /** Printlet status → local status it implies (null: bookkeeping only). */
     private const TARGET = [
         'accepted' => OrderStatus::PROCESSING,
@@ -59,18 +46,6 @@ class PrintletOrderStatusMapper
 
     public function canMove(OrderStatus $current, OrderStatus $target): bool
     {
-        if (in_array($current, [OrderStatus::CANCELLED, OrderStatus::COMPLETED], true)) {
-            return false;
-        }
-
-        if ($target === OrderStatus::CANCELLED) {
-            return ! in_array($current, [OrderStatus::DELIVERED], true);
-        }
-
-        if ($target === OrderStatus::ON_HOLD) {
-            return true;
-        }
-
-        return (self::RANK[$target->value] ?? -1) > (self::RANK[$current->value] ?? -1);
+        return $current->canMoveTo($target);
     }
 }

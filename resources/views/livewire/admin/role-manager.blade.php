@@ -4,7 +4,7 @@
         {{-- Header & Notification --}}
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">Roles & Permissions</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">{{ __('Roles & Permissions') }}</h1>
                 <p class="text-sm text-gray-500 mt-1">Manage dynamic system roles, define modular permissions, and assign access control.</p>
             </div>
 

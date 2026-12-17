@@ -24,9 +24,9 @@ class ShopController extends Controller
         $selectedProductId = $request->integer('product') ?: null;
 
         $designs = Design::onSale()
-            ->when($selectedProductId, fn ($query) => $query->whereHas(
-                'listings',
-                fn ($q) => $q->live()->where('catalog_product_id', $selectedProductId)
+            ->when($selectedProductId, fn ($query) => $query->whereIn(
+                'id',
+                Listing::query()->live()->where('catalog_product_id', $selectedProductId)->select('design_id')
             ))
             ->with($withPricing)
             ->orderByDesc('is_featured')
@@ -35,7 +35,7 @@ class ShopController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        $artists = User::whereHas('designs', fn ($q) => $q->onSale())
+        $artists = User::whereIn('id', Design::onSale()->select('user_id'))
             ->withCount(['designs as works_count' => fn ($q) => $q->onSale()])
             ->with(['designs' => fn ($q) => $q->onSale()->latest()])
             ->orderByDesc('works_count')
@@ -43,7 +43,7 @@ class ShopController extends Controller
             ->get();
 
         $productTypes = CatalogProduct::sellable()
-            ->whereHas('listings', fn ($q) => $q->live())
+            ->whereIn('id', Listing::query()->live()->select('catalog_product_id'))
             ->orderBy('name')
             ->get();
 

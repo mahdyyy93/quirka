@@ -91,6 +91,42 @@
                             </div>
                             @endcan
 
+                            <!-- Why the order is on hold / could not be submitted to Printlet -->
+                            <div id="holdBanner" class="hidden mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-800">
+                                <span class="font-bold block">Order on hold</span>
+                                <span id="holdReason"></span>
+                            </div>
+
+                            @canany(['orders.pay-fulfillment', 'orders.cancel'])
+                            <div class="mb-4 flex flex-wrap items-center gap-2">
+                                @can('orders.pay-fulfillment')
+                                    <button id="payFulfillmentBtn" onclick="payFulfillment()" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white font-medium px-3 py-1.5 rounded text-xs shadow-sm">
+                                        Pay Printlet from wallet
+                                    </button>
+                                @endcan
+                                @can('orders.cancel')
+                                    <button id="cancelOrderBtn" onclick="cancelOrder()" class="hidden bg-white border border-red-300 text-red-700 hover:bg-red-50 font-medium px-3 py-1.5 rounded text-xs">
+                                        Cancel order
+                                    </button>
+                                @endcan
+                            </div>
+                            @endcanany
+
+                            <!-- Courier tracking (entered by hand until Printlet exposes it) -->
+                            <div class="mb-4 p-3 border border-stone-300 text-xs space-y-2">
+                                <span class="font-semibold text-stone-700 block">Courier tracking</span>
+                                @can('orders.update-status')
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <input id="trackingCarrier" maxlength="100" placeholder="Carrier" class="border border-stone-300 px-2 py-1.5 text-sm">
+                                        <input id="trackingNumber" maxlength="100" placeholder="Tracking number" class="border border-stone-300 px-2 py-1.5 text-sm">
+                                        <input id="trackingUrl" maxlength="500" placeholder="https://… tracking link" class="sm:col-span-2 border border-stone-300 px-2 py-1.5 text-sm">
+                                    </div>
+                                    <button onclick="saveTracking()" class="bg-gray-900 text-white px-3 py-1.5 rounded text-xs hover:bg-gray-700">Save tracking</button>
+                                @else
+                                    <span id="trackingReadOnly" class="text-gray-700"></span>
+                                @endcan
+                            </div>
+
                             <div class="overflow-x-auto border border-stone-300 rounded-none mb-4">
                                 <table class="min-w-full divide-y divide-stone-300 text-sm">
                                     <thead class="bg-stone-100 text-stone-700">
@@ -279,6 +315,30 @@
                                 }
                             }
 
+                            // Hold reason (submission failures and margin-guard holds are stored on the order)
+                            const holdBanner = document.getElementById('holdBanner');
+                            if (order.status === 'on_hold' || order.submission_error) {
+                                document.getElementById('holdReason').textContent = order.submission_error || 'No reason was recorded.';
+                                holdBanner.classList.remove('hidden');
+                            } else {
+                                holdBanner.classList.add('hidden');
+                            }
+
+                            // Printlet actions
+                            const isOpen = !['cancelled', 'delivered', 'completed'].includes(order.status);
+                            document.getElementById('payFulfillmentBtn')?.classList.toggle('hidden', !(order.printlet_order_id && order.printlet_payment_status !== 'committed' && isOpen));
+                            document.getElementById('cancelOrderBtn')?.classList.toggle('hidden', !isOpen);
+
+                            // Tracking
+                            if (document.getElementById('trackingNumber')) {
+                                document.getElementById('trackingCarrier').value = order.carrier ?? '';
+                                document.getElementById('trackingNumber').value = order.tracking_number ?? '';
+                                document.getElementById('trackingUrl').value = order.tracking_url ?? '';
+                            }
+                            if (document.getElementById('trackingReadOnly')) {
+                                document.getElementById('trackingReadOnly').textContent = [order.carrier, order.tracking_number].filter(Boolean).join(' · ') || '—';
+                            }
+
                             const tbody = document.getElementById('modalItems');
                             tbody.innerHTML = '';
                             (order.items ?? []).forEach(item => {
@@ -356,6 +416,48 @@
                             }
                         }
 
+                        async function adminAction(url, method, body) {
+                            const res = await fetch(url, {
+                                method,
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                    'Accept': 'application/json',
+                                },
+                                body: body ? JSON.stringify(body) : undefined,
+                            });
+                            const data = await res.json().catch(() => ({}));
+                            return { ok: res.ok, message: data.message || data.error || (data.errors ? Object.values(data.errors).flat().join(' ') : null) };
+                        }
+
+                        async function payFulfillment() {
+                            if (!currentOrder || !confirm(`Pay Printlet for Order #${currentOrder.id} from the wallet?`)) return;
+
+                            const result = await adminAction(`/admin/orders/${currentOrder.id}/pay-fulfillment`, 'POST');
+                            alert(result.message || (result.ok ? 'Done.' : 'Payment failed.'));
+                            if (result.ok) { closeModal(); fetchOrders(currentPage); }
+                        }
+
+                        async function cancelOrder() {
+                            if (!currentOrder || !confirm(`Cancel Order #${currentOrder.id}? Printlet is asked to cancel it too when it was submitted.`)) return;
+
+                            const result = await adminAction(`/admin/orders/${currentOrder.id}/cancel`, 'POST');
+                            alert(result.message || (result.ok ? 'Done.' : 'Cancellation failed.'));
+                            if (result.ok) { closeModal(); fetchOrders(currentPage); }
+                        }
+
+                        async function saveTracking() {
+                            if (!currentOrder) return;
+
+                            const result = await adminAction(`/admin/orders/${currentOrder.id}/tracking`, 'PATCH', {
+                                carrier: document.getElementById('trackingCarrier').value || null,
+                                tracking_number: document.getElementById('trackingNumber').value || null,
+                                tracking_url: document.getElementById('trackingUrl').value || null,
+                            });
+
+                            if (result.ok) { closeModal(); fetchOrders(currentPage); } else { alert(result.message || 'Failed to save tracking.'); }
+                        }
+
                         async function saveStatus() {
                             if (!currentOrder) return;
                             const status = document.getElementById('modalStatus').value;
@@ -374,7 +476,8 @@
                                 closeModal();
                                 fetchOrders(currentPage);
                             } else {
-                                alert('Failed to update status.');
+                                const data = await res.json().catch(() => ({}));
+                                alert(data.message || 'Failed to update status.');
                             }
                         }
 

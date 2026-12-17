@@ -11,6 +11,7 @@ use App\Models\Wallet;
 use App\Models\WalletTransaction;
 use App\Services\WalletService;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use InvalidArgumentException;
 use Tests\TestCase;
@@ -90,6 +91,7 @@ class WalletMicroLedgerTest extends TestCase
             'status' => 'delivered',
             'delivered_at' => now(),
             'total_price' => 200.00,
+            'payment_status' => 'paid',
         ]);
 
         OrderItem::create([
@@ -114,17 +116,44 @@ class WalletMicroLedgerTest extends TestCase
         $this->assertEquals(1, $txCount);
     }
 
-    public function test_record_manual_artist_payout_deducts_pending_balance_and_records_transfer_reference(): void
+    /**
+     * A paid, delivered order whose artist earns `$artistProfit`; its escrow hold is created by the delivery observer.
+     */
+    private function deliveredOrder(User $artist, float $artistProfit, float $platformCut = 0.00, string $paymentStatus = 'paid'): Order
+    {
+        $order = Order::create([
+            'customer_id' => Customer::factory()->create()->id,
+            'status' => 'processing',
+            'total_price' => 300.00,
+            'payment_method' => 'instapay',
+            'payment_status' => $paymentStatus,
+        ]);
+
+        OrderItem::create([
+            'order_id' => $order->id,
+            'artist_id' => $artist->id,
+            'quantity' => 1,
+            'unit_price' => 200.00,
+            'print_cost' => 100.00,
+            'artist_profit' => $artistProfit,
+            'platform_cut' => $platformCut,
+            'platform_fixed_fee' => 0.00,
+        ]);
+
+        $order->update(['status' => 'delivered']);
+
+        return $order;
+    }
+
+    public function test_payout_settles_matured_holds_deducts_pending_balance_and_records_transfer_reference(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $artist = User::factory()->create(['role' => 'artist']);
-
+        $order = $this->deliveredOrder($artist, 250.00);
         $wallet = Wallet::forUser($artist);
-        $wallet->update([
-            'pending_balance' => 250.00,
-            'payout_method' => 'instapay',
-            'payout_details' => ['instapay_handle' => 'artist@instapay'],
-        ]);
+        $wallet->update(['payout_method' => 'instapay', 'payout_details' => ['instapay_handle' => 'artist@instapay']]);
+
+        $this->travel(15)->days();
 
         $payoutTx = $this->walletService->recordManualArtistPayout(
             wallet: $wallet,
@@ -144,23 +173,151 @@ class WalletMicroLedgerTest extends TestCase
         $this->assertEquals('IPA-REF-998811', $payoutTx->transfer_reference);
         $this->assertEquals($admin->id, $payoutTx->transferred_by);
         $this->assertEquals('completed', $payoutTx->status);
+
+        $hold = WalletTransaction::where('category', 'order_escrow_hold')->where('reference_id', $order->id)->firstOrFail();
+        $this->assertEquals('cleared', $hold->status);
+        $this->assertEquals('IPA-REF-998811', $hold->transfer_reference);
+    }
+
+    public function test_earnings_still_in_the_holding_period_cannot_be_paid_out(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $artist = User::factory()->create(['role' => 'artist']);
+        $this->deliveredOrder($artist, 250.00);
+        $wallet = Wallet::forUser($artist);
+
+        $this->travel(5)->days();
+
+        try {
+            $this->walletService->recordManualArtistPayout($wallet, 250.00, 'IPA-TOO-EARLY', $admin);
+            $this->fail('Expected the payout to be refused.');
+        } catch (InvalidArgumentException $e) {
+            $this->assertStringContainsString('no matured earnings', $e->getMessage());
+        }
+
+        $wallet->refresh();
+        $this->assertEquals(250.00, (float) $wallet->pending_balance);
+        $this->assertEquals(0.00, (float) $wallet->total_paid_out);
+        $this->assertSame(0, WalletTransaction::where('category', 'manual_artist_payout')->count());
+    }
+
+    public function test_a_payout_must_equal_whole_matured_holds_and_can_be_limited_to_chosen_orders(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $artist = User::factory()->create(['role' => 'artist']);
+        $first = $this->deliveredOrder($artist, 100.00);
+        $second = $this->deliveredOrder($artist, 60.00);
+        $wallet = Wallet::forUser($artist);
+
+        $this->travel(15)->days();
+
+        foreach ([200.00, 100.00, 159.99] as $wrongAmount) {
+            try {
+                $this->walletService->recordManualArtistPayout($wallet, $wrongAmount, 'IPA-WRONG', $admin);
+                $this->fail("Expected {$wrongAmount} to be refused.");
+            } catch (InvalidArgumentException $e) {
+                $this->assertStringContainsString('whole matured holds', $e->getMessage());
+            }
+        }
+
+        $this->walletService->recordManualArtistPayout($wallet, 100.00, 'IPA-FIRST', $admin, [$first->id]);
+
+        $wallet->refresh();
+        $this->assertEquals(60.00, (float) $wallet->pending_balance);
+        $this->assertEquals('pending', WalletTransaction::where('category', 'order_escrow_hold')->where('reference_id', $second->id)->value('status'));
     }
 
     public function test_cannot_payout_more_than_pending_balance(): void
     {
-        $this->expectException(InvalidArgumentException::class);
-
         $admin = User::factory()->create(['role' => 'admin']);
         $artist = User::factory()->create(['role' => 'artist']);
-
         $wallet = Wallet::forUser($artist);
         $wallet->update(['pending_balance' => 100.00]);
+
+        $this->expectException(InvalidArgumentException::class);
 
         $this->walletService->recordManualArtistPayout(
             wallet: $wallet,
             amount: 200.00,
             transferReference: 'IPA-OVERDRAFT',
             admin: $admin
+        );
+    }
+
+    public function test_earnings_of_an_unpaid_order_are_not_booked_when_it_is_marked_delivered(): void
+    {
+        $artist = User::factory()->create(['role' => 'artist']);
+
+        $this->deliveredOrder($artist, 75.00, 25.00, paymentStatus: 'unpaid');
+
+        $this->assertEquals(0.00, (float) Wallet::forUser($artist)->pending_balance);
+        $this->assertEquals(0.00, (float) Wallet::platform()->balance);
+        $this->assertSame(0, WalletTransaction::count());
+    }
+
+    public function test_cancelling_after_payout_claws_the_artist_back_and_reverses_the_platform_fee_once(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $artist = User::factory()->create(['role' => 'artist']);
+        $order = $this->deliveredOrder($artist, 75.00, 30.00);
+        $wallet = Wallet::forUser($artist);
+
+        $this->travel(15)->days();
+        $this->walletService->recordManualArtistPayout($wallet, 75.00, 'IPA-PAID', $admin);
+
+        $order->update(['status' => 'cancelled']);
+        $this->walletService->cancelOrderEscrow($order); // replay: must not double-reverse
+
+        $wallet->refresh();
+        $this->assertEquals(-75.00, (float) $wallet->pending_balance);
+        $this->assertEquals(75.00, (float) $wallet->total_paid_out);
+        $this->assertSame(1, WalletTransaction::where('category', 'order_clawback')->count());
+        $this->assertEquals(0.00, (float) Wallet::platform()->balance);
+        $this->assertSame(1, WalletTransaction::where('category', 'platform_fee_reversed')->count());
+    }
+
+    public function test_a_clawback_debt_is_netted_against_later_earnings_before_payout(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $artist = User::factory()->create(['role' => 'artist']);
+        $wallet = Wallet::forUser($artist);
+        $cancelled = $this->deliveredOrder($artist, 75.00);
+
+        $this->travel(15)->days();
+        $this->walletService->recordManualArtistPayout($wallet, 75.00, 'IPA-PAID', $admin);
+        $cancelled->update(['status' => 'cancelled']);
+
+        $this->deliveredOrder($artist, 60.00); // pending: -75 + 60
+        $this->travel(15)->days();
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('clawback');
+
+        $this->walletService->recordManualArtistPayout($wallet->refresh(), 60.00, 'IPA-NET', $admin);
+    }
+
+    public function test_the_ledger_and_wallet_tables_enforce_their_uniqueness_rules(): void
+    {
+        $artist = User::factory()->create(['role' => 'artist']);
+        $order = $this->deliveredOrder($artist, 40.00);
+        $wallet = Wallet::forUser($artist);
+
+        $duplicate = fn () => WalletTransaction::create([
+            'wallet_id' => $wallet->id,
+            'type' => 'credit',
+            'category' => 'order_escrow_hold',
+            'amount' => 40.00,
+            'status' => 'pending',
+            'reference_type' => Order::class,
+            'reference_id' => $order->id,
+            'description' => 'duplicate',
+        ]);
+        $this->assertThrows($duplicate, UniqueConstraintViolationException::class);
+
+        $this->assertSame(Wallet::platform()->id, Wallet::platform()->id);
+        $this->assertThrows(
+            fn () => Wallet::create(['type' => 'platform', 'platform_key' => 'platform']),
+            UniqueConstraintViolationException::class
         );
     }
 
@@ -175,6 +332,7 @@ class WalletMicroLedgerTest extends TestCase
             'status' => 'delivered',
             'delivered_at' => now(),
             'total_price' => 200.00,
+            'payment_status' => 'paid',
         ]);
 
         OrderItem::create([

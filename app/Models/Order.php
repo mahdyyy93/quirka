@@ -5,16 +5,19 @@ namespace App\Models;
 use App\Enums\OrderStatus;
 use App\Enums\PrintletStatus;
 use App\Observers\OrderObserver;
+use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[ObservedBy([OrderObserver::class])]
 class Order extends Model
 {
-    use HasFactory;
+    /** @use HasFactory<OrderFactory> */
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'customer_id',
@@ -36,6 +39,9 @@ class Order extends Model
         'printlet_quote_id',
         'printlet_status',
         'cod_reference',
+        'tracking_number',
+        'carrier',
+        'tracking_url',
         'delivered_at',
     ];
 

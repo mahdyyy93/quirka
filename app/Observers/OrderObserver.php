@@ -34,14 +34,14 @@ class OrderObserver
         }
 
         // 2. Shipping milestone
-        if ($order->wasChanged('status') && ($order->status === OrderStatus::SHIPPED || $order->status?->value === 'shipped')) {
+        if ($order->wasChanged('status') && $order->status === OrderStatus::SHIPPED) {
             $this->dispatchStatusEmail($order, 'shipped');
 
             return;
         }
 
         // 3. Delivery milestone
-        $statusValue = $order->status instanceof \BackedEnum ? $order->status->value : (string) $order->status;
+        $statusValue = $order->status->value;
         if ($order->wasChanged('status') && in_array($statusValue, ['delivered', 'completed'])) {
             $this->dispatchStatusEmail($order, 'delivered');
 
@@ -76,7 +76,7 @@ class OrderObserver
         try {
             $order->loadMissing(['customer.user', 'items.listing']);
 
-            $email = $order->customer?->email ?? $order->customer?->user?->email;
+            $email = $order->customer->email ?? $order->customer->user?->email;
 
             if (empty($email)) {
                 Log::warning("OrderObserver: No recipient email found for Order #{$order->id} ({$statusKey})");
@@ -84,7 +84,7 @@ class OrderObserver
                 return;
             }
 
-            Mail::to($email)->queue(new OrderStatusUpdated($order, $statusKey));
+            Mail::to($email)->queue(new OrderStatusUpdated($order, $statusKey, $order->tracking_number));
 
             Log::info("OrderObserver: Queued '{$statusKey}' email for Order #{$order->id} to {$email}");
         } catch (\Throwable $e) {

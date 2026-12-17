@@ -2,13 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class PricingSetting extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'artist_profit_floor',
         'artist_profit_ceiling',

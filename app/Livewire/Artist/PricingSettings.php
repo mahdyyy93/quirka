@@ -5,6 +5,7 @@ namespace App\Livewire\Artist;
 use App\Models\ArtistPricingProfile;
 use App\Models\PricingSetting;
 use App\Services\Pricing\PricingCalculator;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -42,7 +43,7 @@ class PricingSettings extends Component
         }
     }
 
-    public function updated($propertyName): void
+    public function updated(string $propertyName): void
     {
         if ($this->artist_max_profit < $this->artist_min_profit) {
             $this->artist_max_profit = $this->artist_min_profit;
@@ -72,7 +73,7 @@ class PricingSettings extends Component
         session()->flash('message', 'Pricing settings saved successfully!');
     }
 
-    public function render()
+    public function render(): View
     {
         $calculator = app(PricingCalculator::class);
 

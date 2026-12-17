@@ -40,6 +40,17 @@
                 </div>
             </div>
 
+            @if($order->tracking_number || $order->tracking_url)
+                <div class="mb-6 p-4 bg-white border border-gray-200 rounded-xl text-sm text-gray-700">
+                    <span class="font-semibold text-gray-900">Tracking</span>
+                    @if($order->carrier) &middot; {{ $order->carrier }} @endif
+                    @if($order->tracking_number) &middot; <span class="font-mono">{{ $order->tracking_number }}</span> @endif
+                    @if($order->tracking_url)
+                        &middot; <a href="{{ $order->tracking_url }}" target="_blank" rel="noopener noreferrer" class="text-gray-900 underline">Track your parcel</a>
+                    @endif
+                </div>
+            @endif
+
             @if($order->payment_method === 'instapay')
                 <!-- Instapay Transfer & Reference Card -->
                 <div x-data="{

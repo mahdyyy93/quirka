@@ -45,22 +45,32 @@ class UserFactory extends Factory
     protected static ?WeakMap $pendingRoles = null;
 
     /**
+     * @return WeakMap<User, string>
+     */
+    protected static function pendingRoles(): WeakMap
+    {
+        return static::$pendingRoles ??= new WeakMap;
+    }
+
+    /**
      * Allow `User::factory()->create(['role' => 'artist'])`: the role is assigned as a Spatie role,
      * since there is no `role` column.
      */
     public function configure(): static
     {
-        static::$pendingRoles ??= new WeakMap;
-
         return $this->afterMaking(function (User $user) {
-            if (array_key_exists('role', $user->getAttributes())) {
-                static::$pendingRoles[$user] = $user->getAttributes()['role'];
+            $role = $user->getAttributes()['role'] ?? null;
+
+            if (is_string($role)) {
+                static::pendingRoles()[$user] = $role;
                 unset($user->role);
             }
         })->afterCreating(function (User $user) {
-            if (isset(static::$pendingRoles[$user])) {
-                $user->assignSingleRole(static::$pendingRoles[$user]);
-                unset(static::$pendingRoles[$user]);
+            $pending = static::pendingRoles();
+
+            if (isset($pending[$user])) {
+                $user->assignSingleRole($pending[$user]);
+                unset($pending[$user]);
             }
         });
     }

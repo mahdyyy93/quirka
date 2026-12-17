@@ -7,6 +7,20 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
+            <form method="GET" action="{{ route('revenue-report.index') }}" class="flex flex-wrap items-end gap-4 bg-white p-4 border border-stone-300">
+                <div>
+                    <label for="from" class="block text-xs font-medium text-gray-500">{{ __('Delivered from') }}</label>
+                    <input type="date" id="from" name="from" value="{{ $from }}" class="mt-1 border-stone-300 text-sm">
+                </div>
+                <div>
+                    <label for="to" class="block text-xs font-medium text-gray-500">{{ __('to') }}</label>
+                    <input type="date" id="to" name="to" value="{{ $to }}" class="mt-1 border-stone-300 text-sm">
+                </div>
+                <button type="submit" class="px-4 py-2 bg-gray-900 text-white text-sm font-semibold">{{ __('Apply') }}</button>
+                <p class="text-xs text-gray-500">{{ __('Delivered and completed orders only.') }}</p>
+                @error('to') <p class="w-full text-xs text-red-600">{{ $message }}</p> @enderror
+            </form>
+
             <!-- Party Totals Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-l-4 border-gray-400">

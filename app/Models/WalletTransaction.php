@@ -3,15 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class WalletTransaction extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'wallet_id',
         'type',
@@ -43,16 +40,25 @@ class WalletTransaction extends Model
         'metadata' => 'array',
     ];
 
+    /**
+     * @return BelongsTo<Wallet, $this>
+     */
     public function wallet(): BelongsTo
     {
         return $this->belongsTo(Wallet::class);
     }
 
+    /**
+     * @return MorphTo<Model, $this>
+     */
     public function reference(): MorphTo
     {
         return $this->morphTo();
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function transferredBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'transferred_by');
@@ -60,6 +66,9 @@ class WalletTransaction extends Model
 
     /**
      * Scope for pending transactions that have passed the holding window.
+     *
+     * @param  Builder<WalletTransaction>  $query
+     * @return Builder<WalletTransaction>
      */
     public function scopeEligibleForPayout(Builder $query): Builder
     {

@@ -12,6 +12,9 @@ class UpdateArtistPricingRequest extends FormRequest
         return $this->user() !== null;
     }
 
+    /**
+     * @return array<string, list<string>>
+     */
     public function rules(): array
     {
         $settings = PricingSetting::current();

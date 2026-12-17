@@ -6,6 +6,7 @@ use App\Models\PrintletRemittance;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
 use App\Services\WalletService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -67,16 +68,13 @@ class WalletManager extends Component
 
         $wallet = Wallet::with('user')->findOrFail($walletId);
         $this->selectedWalletId = $wallet->id;
-        $this->selectedArtistName = $wallet->user?->name ?? 'Artist #'.$wallet->user_id;
+        $this->selectedArtistName = $wallet->user->name ?? 'Artist #'.$wallet->user_id;
 
-        // Calculate eligible amount
-        $eligible = (float) WalletTransaction::where('wallet_id', $wallet->id)
-            ->where('status', 'pending')
-            ->whereNotNull('hold_until')
-            ->where('hold_until', '<=', now())
+        // A payout settles whole matured holds, so the matured total is the only amount that can be recorded.
+        $this->transferAmount = (float) WalletTransaction::eligibleForPayout()
+            ->where('wallet_id', $wallet->id)
+            ->where('category', 'order_escrow_hold')
             ->sum('amount');
-
-        $this->transferAmount = $eligible > 0 ? $eligible : (float) $wallet->pending_balance;
         $this->payoutMethod = $wallet->payout_method ?? 'instapay';
 
         $details = $wallet->payout_details ?? [];
@@ -152,7 +150,7 @@ class WalletManager extends Component
         session()->flash('success', 'Printlet COD remittance successfully recorded.');
     }
 
-    public function render()
+    public function render(): View
     {
         $this->authorizeAbility('wallets.index');
 
@@ -172,7 +170,7 @@ class WalletManager extends Component
         $artistWallets = Wallet::with('user')
             ->where('type', 'artist')
             ->where(function ($q) {
-                $q->where('pending_balance', '>', 0)
+                $q->where('pending_balance', '<>', 0)
                     ->orWhere('total_paid_out', '>', 0);
             })
             ->latest('updated_at')

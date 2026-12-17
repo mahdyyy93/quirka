@@ -15,7 +15,10 @@ Hi {{ $order->customer?->name ?? 'there' }},
 **Order Date:** {{ $order->created_at ? $order->created_at->format('F j, Y, g:i a') : 'Recently' }}  
 **Payment Method:** {{ ucfirst(str_replace('_', ' ', $order->payment_method)) }} ({{ ucfirst($order->payment_status) }})
 @if ($trackingNumber)
-<br>**Courier Tracking Number:** `{{ $trackingNumber }}`
+<br>**Courier Tracking Number:** `{{ $trackingNumber }}`@if ($order->carrier) ({{ $order->carrier }})@endif
+@endif
+@if ($order->tracking_url)
+<br>**Track your parcel:** {{ $order->tracking_url }}
 @endif
 </x-mail::panel>
 
