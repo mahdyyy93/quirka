@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Database\Factories\OrderItemFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OrderItem extends Model
 {
+    /** @use HasFactory<OrderItemFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -37,26 +39,41 @@ class OrderItem extends Model
         'platform_fixed_fee' => 'decimal:2',
     ];
 
+    /**
+     * @return BelongsTo<Order, $this>
+     */
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }
 
+    /**
+     * @return BelongsTo<Listing, $this>
+     */
     public function listing(): BelongsTo
     {
         return $this->belongsTo(Listing::class);
     }
 
+    /**
+     * @return BelongsTo<ListingVariant, $this>
+     */
     public function listingVariant(): BelongsTo
     {
         return $this->belongsTo(ListingVariant::class);
     }
 
+    /**
+     * @return BelongsTo<Design, $this>
+     */
     public function design(): BelongsTo
     {
         return $this->belongsTo(Design::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function artist(): BelongsTo
     {
         return $this->belongsTo(User::class, 'artist_id');

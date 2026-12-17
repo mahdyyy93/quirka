@@ -2,16 +2,21 @@
 
 namespace App\Models;
 
+use App\Enums\OrderStatus;
+use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasFactory, HasRoles, Notifiable;
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, HasRoles, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -22,6 +27,9 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
+        'two_factor_confirmed_at',
     ];
 
     protected function casts(): array
@@ -51,21 +59,33 @@ class User extends Authenticatable
         return $this->hasRole('admin');
     }
 
+    /**
+     * @return HasOne<Customer, $this>
+     */
     public function customer(): HasOne
     {
         return $this->hasOne(Customer::class);
     }
 
+    /**
+     * @return HasOne<ArtistPricingProfile, $this>
+     */
     public function artistPricingProfile(): HasOne
     {
         return $this->hasOne(ArtistPricingProfile::class);
     }
 
+    /**
+     * @return HasOne<Wallet, $this>
+     */
     public function wallet(): HasOne
     {
         return $this->hasOne(Wallet::class);
     }
 
+    /**
+     * @return HasOne<Cart, $this>
+     */
     public function cart(): HasOne
     {
         return $this->hasOne(Cart::class);
@@ -87,9 +107,35 @@ class User extends Authenticatable
         return $this->hasOne(ArtistApplication::class)->latestOfMany('id');
     }
 
+    /**
+     * @return HasMany<Design, $this>
+     */
     public function designs(): HasMany
     {
         return $this->hasMany(Design::class);
+    }
+
+    /**
+     * Why this account cannot be deleted yet, or null when it can: open orders still have to be fulfilled,
+     * and money left in the wallet (earnings or clawback debt) has to be settled first.
+     */
+    public function accountDeletionBlocker(): ?string
+    {
+        $hasOpenOrders = $this->customer?->orders()
+            ->whereNotIn('status', [OrderStatus::DELIVERED, OrderStatus::COMPLETED, OrderStatus::CANCELLED])
+            ->exists();
+
+        if ($hasOpenOrders) {
+            return 'You still have an open order. You can delete your account once it is delivered or cancelled.';
+        }
+
+        $wallet = $this->wallet;
+
+        if ($wallet && (round((float) $wallet->balance * 100) !== 0.0 || round((float) $wallet->pending_balance * 100) !== 0.0)) {
+            return 'Your wallet still has a balance. Please contact support to settle it before deleting your account.';
+        }
+
+        return null;
     }
 
     public function isArtist(): bool

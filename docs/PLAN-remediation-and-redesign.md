@@ -34,24 +34,24 @@
 - [x] **0.2 C4** Make Spatie roles the single source of truth; remove `users.role` from `Gate::before`, `EnsureUserIsAdmin`, `isArtist/isCustomer`; migrate existing data; test that "No role" revokes access
 - [x] **0.3 H1** Webhook fails closed in every environment (require secret + signature + signed timestamp); stop logging headers
 - [x] **0.4 H4** Add `permission:` middleware to `/wallets`; authorize inside every `WalletManager` action; tests for artist/manager denial
-- [ ] **0.5 H5** Authorize `RoleManager` actions; protect core roles (`admin`, `artist`, `customer`) from rename/delete; block demoting last admin; `#[Locked]` ID props
+- [x] **0.5 H5** Authorize `RoleManager` actions; protect core roles (`admin`, `artist`, `customer`) from rename/delete; block demoting last admin; `#[Locked]` ID props
 - [x] **0.6 H7 (part)** Remove Printlet mock fallbacks from non-test code
-- [ ] **0.7 C2** Whitelist payment methods to `cod` and `instapay` (interim fix; checkout is rewritten in Phase 2)
-- [ ] **0.8 M2** Single canonical permission list shared by seeder and routes; fix failing `RolePermissionTest`
-- [ ] **0.9** Repair remaining failing tests (`CheckoutTest` enum assertion, unregistered route names, 2FA/security pages) so the suite is green
+- [x] **0.7 C2** Whitelist payment methods to `cod` and `instapay` (interim fix; checkout is rewritten in Phase 2)
+- [x] **0.8 M2** Single canonical permission list shared by seeder and routes; fix failing `RolePermissionTest`
+- [x] **0.9** Repair remaining failing tests so the suite is green (the unrouted Fortify starter-kit pages, their tests and the 2FA/passkey features were removed; Breeze controllers are the auth stack)
 
 ## Phase 1 — Order and money foundation
 
-- [ ] **1.1 H6/M6** Order state machine (allowed transitions, guards); route all status changes (admin, webhook, poller) through it; scope admin updates by ownership/permission
+- [x] **1.1 H6/M6** Order state machine (allowed transitions, guards); route all status changes (admin, webhook, poller) through it; scope admin updates by ownership/permission
 - [x] **1.2 H2** `printlet_events` table with unique `event_id`; queued idempotent processor; forward-only transitions; one shared mapping for webhook and poller
 - [x] **1.3 H2** Schedule the poller; store its cursor in the DB (not the cache)
 - [x] **1.4 H6** Printlet cancel endpoint support; admin cancel calls Printlet
-- [ ] **1.5 H3** Payouts only from matured holds, tied to specific ledger rows; unique constraint on `(wallet_id, reference_type, reference_id, category)`; re-check status under lock in cancel
-- [ ] **1.6 H3** Clawback path for cancellation/return after payout; platform fee booked only for paid orders
-- [ ] **1.7 M5** Singleton platform wallet constraint; unique `orders.printlet_order_id`; CHECK constraints on balances
-- [ ] **1.8 H8** Soft deletes for orders/products/users; `restrictOnDelete` on financial FKs; block account deletion with money or open orders
+- [x] **1.5 H3** Payouts only from matured holds, tied to specific ledger rows; unique constraint on `(wallet_id, reference_type, reference_id, category)`; re-check status under lock in cancel
+- [x] **1.6 H3** Clawback path for cancellation/return after payout; platform fee booked only for paid orders
+- [x] **1.7 M5** Singleton platform wallet constraint; unique `orders.printlet_order_id` (done). CHECK constraints on balances are not added: SQLite cannot add them to existing tables, and `pending_balance` may legitimately go negative after a clawback
+- [x] **1.8 H8** Soft deletes for orders/products/users; `restrictOnDelete` on financial FKs; block account deletion with money or open orders
 - [ ] **1.9 M4** Money as integer minor units across wallet, orders, pricing
-- [ ] **1.10 M1** Revenue report filtered to paid/delivered orders with date range
+- [x] **1.10 M1** Revenue report filtered to paid/delivered orders with date range
 - [ ] **1.11 M9** Production infrastructure: MySQL/Postgres, Redis queue/cache, `after_commit => true`, scheduler, production env template; convert closure routes so `route:cache` works
 
 ## Phase 2 — Redesign (replaces C3, C5, M3, H7 checkout, catalog sync)
@@ -77,14 +77,14 @@
 - [x] **2.12** Create local order first (`pending`) with deterministic idempotency key; double-submit safe
 - [x] **2.13** Queued job: Printlet quote → compare quote cost against snapshot (block negative margin) → create Printlet order with retries/backoff and timeouts
 - [x] **2.14** COD and Instapay stay on hold until payment verified; `payment_status` never set from a fulfillment webhook
-- [ ] **2.15** Throttle checkout; require verified email
+- [x] **2.15** Throttle checkout; require verified email
 - [x] **2.16** Real customer phone collection (no fake default)
 
 ## Phase 3 — Hardening
 
-- [ ] **3.1 M7** API Resources / `$hidden` so review notes and 2FA fields are never serialized
-- [ ] **3.2 M8** Choose one auth stack (Breeze or Fortify); wire 2FA trait or remove the feature; `MustVerifyEmail`; throttles on register/cart; HSTS + CSP headers
-- [ ] **3.3** Low items: customer email sync, remove legacy `POST /admin/orders`, cart clearing on single checkout, approval role-downgrade edge case
+- [x] **3.1 M7** API Resources / `$hidden` so review notes and 2FA fields are never serialized
+- [x] **3.2 M8** ~~Choose one auth stack~~ (Breeze kept; 2FA/passkeys removed) and `MustVerifyEmail` (done); throttles on register/cart/checkout and HSTS + CSP are done; still open: re-adding 2FA for back-office users later
+- [ ] **3.3** Low items (legacy `POST /admin/orders` is already removed): customer email sync, remove legacy `POST /admin/orders`, cart clearing on single checkout, approval role-downgrade edge case
 - [ ] **3.4** Test coverage: webhook, idempotency, concurrency (on a real DB), Livewire authorization
 - [ ] **3.5** Full Blade/XSS review (not covered by the audit)
 - [ ] **3.6** Re-run the audit PoCs against the new code; update `PRODUCTION_READINESS_AUDIT.md` with final status

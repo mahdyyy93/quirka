@@ -6,6 +6,7 @@ use App\Livewire\Admin\WalletManager;
 use App\Models\Permission;
 use App\Models\User;
 use App\Models\Wallet;
+use App\Models\WalletTransaction;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
@@ -29,6 +30,18 @@ class WalletManagerAuthorizationTest extends TestCase
             'pending_balance' => 500,
             'payout_method' => 'bank_transfer',
             'payout_details' => ['iban' => 'EG-SECRET-IBAN', 'bank_name' => 'Bank'],
+        ]);
+
+        // The 500 pending is one matured escrow hold, the only thing a payout may settle.
+        WalletTransaction::create([
+            'wallet_id' => $this->targetWallet->id,
+            'type' => 'credit',
+            'category' => 'order_escrow_hold',
+            'amount' => 500,
+            'pending_balance_after' => 500,
+            'status' => 'pending',
+            'hold_until' => now()->subDay(),
+            'description' => 'Matured hold',
         ]);
     }
 
@@ -73,12 +86,12 @@ class WalletManagerAuthorizationTest extends TestCase
 
         $component = Livewire::actingAs($payoutOnly)->test(WalletManager::class)
             ->call('openTransferModal', $this->targetWallet->id)
-            ->set('transferAmount', 100)
+            ->set('transferAmount', 500)
             ->set('transferReference', 'REF-1')
             ->call('submitManualTransfer')
             ->assertHasNoErrors();
 
-        $this->assertEquals(100, (float) $this->targetWallet->fresh()->total_paid_out);
+        $this->assertEquals(500, (float) $this->targetWallet->fresh()->total_paid_out);
 
         $component->set('remittanceAmount', 50)
             ->set('remittanceReference', 'R-1')

@@ -41,6 +41,6 @@ class ListingPreview extends Model
      */
     public function mockupUrls(): array
     {
-        return array_map(fn (string $path) => Storage::disk(self::DISK)->url($path), $this->mockup_paths ?? []);
+        return array_values(array_map(fn (string $path) => Storage::disk(self::DISK)->url($path), $this->mockup_paths ?? []));
     }
 }

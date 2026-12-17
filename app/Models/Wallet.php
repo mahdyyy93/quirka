@@ -2,18 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Wallet extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'user_id',
         'type',
+        'platform_key',
         'balance',
         'pending_balance',
         'total_paid_out',
@@ -29,11 +27,17 @@ class Wallet extends Model
         'payout_details' => 'array',
     ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<WalletTransaction, $this>
+     */
     public function transactions(): HasMany
     {
         return $this->hasMany(WalletTransaction::class);
@@ -45,8 +49,9 @@ class Wallet extends Model
     public static function platform(): self
     {
         return static::firstOrCreate(
-            ['type' => 'platform', 'user_id' => null],
+            ['platform_key' => 'platform'],
             [
+                'type' => 'platform',
                 'balance' => 0.00,
                 'pending_balance' => 0.00,
                 'total_paid_out' => 0.00,

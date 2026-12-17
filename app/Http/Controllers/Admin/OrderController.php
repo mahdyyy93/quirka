@@ -51,7 +51,41 @@ class OrderController extends Controller
             'status' => ['required', Rule::enum(OrderStatus::class)],
         ]);
 
-        $order->update(['status' => $request->status]);
+        $target = OrderStatus::from($request->string('status')->toString());
+
+        if ($target === $order->status) {
+            return response()->json($order->load(['customer.user', 'items']));
+        }
+
+        if ($target === OrderStatus::CANCELLED && $order->printlet_order_id) {
+            return response()->json(['message' => 'This order is already with Printlet. Use the Cancel action, which also cancels it there.'], 422);
+        }
+
+        if (! $order->status->canMoveTo($target)) {
+            return response()->json(['message' => "An order cannot move from {$order->status->label()} to {$target->label()}."], 422);
+        }
+
+        $order->update(['status' => $target]);
+
+        return response()->json($order->fresh(['customer.user', 'items']));
+    }
+
+    /**
+     * Printlet does not report tracking yet, so the courier details are entered by hand.
+     */
+    public function updateTracking(Request $request, Order $order): JsonResponse
+    {
+        $validated = $request->validate([
+            'tracking_number' => ['nullable', 'string', 'max:100'],
+            'carrier' => ['nullable', 'string', 'max:100'],
+            'tracking_url' => ['nullable', 'url:http,https', 'max:500'],
+        ]);
+
+        $order->update([
+            'tracking_number' => $validated['tracking_number'] ?? null,
+            'carrier' => $validated['carrier'] ?? null,
+            'tracking_url' => $validated['tracking_url'] ?? null,
+        ]);
 
         return response()->json($order->fresh(['customer.user', 'items']));
     }

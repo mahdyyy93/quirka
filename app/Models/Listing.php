@@ -115,9 +115,9 @@ class Listing extends Model
     public function scopeLive($query)
     {
         return $query->where('is_active', true)
-            ->whereHas('design', fn ($q) => $q->approved())
-            ->whereHas('catalogProduct', fn ($q) => $q->sellable())
-            ->whereHas('variants', fn ($q) => $q->purchasable());
+            ->whereIn('design_id', Design::query()->approved()->select('id'))
+            ->whereIn('catalog_product_id', CatalogProduct::query()->sellable()->select('id'))
+            ->whereIn('id', ListingVariant::query()->purchasable()->select('listing_id'));
     }
 
     /**

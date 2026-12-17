@@ -25,7 +25,8 @@ class RoleManagerAuthorizationTest extends TestCase
 
     private function staff(array $permissions): User
     {
-        $user = User::factory()->create(['role' => 'manager']);
+        // No Spatie role: the manager role already carries roles.view, which these tests must grant explicitly.
+        $user = User::factory()->create();
         foreach ($permissions as $name) {
             $user->givePermissionTo(Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']));
         }

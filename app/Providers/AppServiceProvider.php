@@ -18,10 +18,13 @@ use App\Services\Printlet\HttpPrintletClient;
 use App\Services\Printlet\PrintletConfig;
 use App\Services\Printlet\UnavailablePrintletClient;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\DevCommands;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -59,6 +62,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->configureRateLimiting();
+
         if (app()->isProduction()) {
             URL::forceScheme('https');
         }
@@ -96,5 +101,16 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Named limiters, so every rule has its own counter (plain `throttle:N,M` routes share one per IP).
+     */
+    private function configureRateLimiting(): void
+    {
+        RateLimiter::for('checkout', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->id ?: $request->ip()));
+        RateLimiter::for('register', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        // Generous on purpose: many mobile customers share one IP address.
+        RateLimiter::for('cart', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
     }
 }

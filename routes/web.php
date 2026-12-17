@@ -64,15 +64,17 @@ Route::middleware('auth')->group(function () {
 
 // Guest-accessible cart routes (session-based, no auth required)
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-Route::post('/cart', [CartController::class, 'add'])->name('cart.add');
-Route::patch('/cart/{lineKey}', [CartController::class, 'update'])->name('cart.update');
-Route::delete('/cart/{lineKey}', [CartController::class, 'remove'])->name('cart.remove');
+Route::middleware('throttle:cart')->group(function () {
+    Route::post('/cart', [CartController::class, 'add'])->name('cart.add');
+    Route::patch('/cart/{lineKey}', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('/cart/{lineKey}', [CartController::class, 'remove'])->name('cart.remove');
+});
 
 // Authenticated customer routes
 Route::middleware('auth')->group(function () {
-    // Checkout — POST processes the order
-    Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    // Checkout — POST processes the order. Placing an order needs a verified email and is rate limited.
+    Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show')->middleware('verified');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store')->middleware(['verified', 'throttle:checkout']);
     Route::get('/order/{order}/confirmation', [CheckoutController::class, 'confirmation'])->name('order.confirmation');
     Route::post('/order/{order}/instapay-reference', [CheckoutController::class, 'updatePaymentReference'])->name('order.instapay-reference');
 
@@ -101,6 +103,7 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::get('/admin/orders', [AdminOrderController::class, 'index'])->name('orders.list')->middleware('permission:orders.view');
     Route::get('/admin/customers', [CustomerController::class, 'index'])->name('customers.list')->middleware('permission:customers.view');
     Route::patch('/admin/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status')->middleware('permission:orders.update-status');
+    Route::patch('/admin/orders/{order}/tracking', [AdminOrderController::class, 'updateTracking'])->name('orders.update-tracking')->middleware('permission:orders.update-status');
     Route::post('/admin/orders/{order}/verify-cod', [PrintletAdminOrderController::class, 'verifyCod'])->name('orders.verify-cod')->middleware('permission:orders.verify-cod');
     Route::post('/admin/orders/{order}/pay-fulfillment', [PrintletAdminOrderController::class, 'payFulfillment'])->name('orders.pay-fulfillment')->middleware('permission:orders.pay-fulfillment');
     Route::post('/admin/orders/{order}/cancel', [PrintletAdminOrderController::class, 'cancel'])->name('orders.cancel')->middleware('permission:orders.cancel');

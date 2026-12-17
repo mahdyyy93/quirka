@@ -48,6 +48,10 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        if ($blocker = $user->accountDeletionBlocker()) {
+            return Redirect::back()->withErrors(['password' => $blocker], 'userDeletion');
+        }
+
         Auth::logout();
 
         $user->delete();

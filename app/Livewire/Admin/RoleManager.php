@@ -51,6 +51,7 @@ class RoleManager extends Component
     #[Locked]
     public ?int $selectedRoleId = null;
 
+    /** @var array<int, string> */
     #[Locked]
     public array $selectedPermissions = [];
 
@@ -61,6 +62,9 @@ class RoleManager extends Component
 
     public string $userRoleFilter = '';
 
+    /**
+     * @return array<string, list<string>>
+     */
     protected function rules(): array
     {
         return [
@@ -382,7 +386,7 @@ class RoleManager extends Component
 
         $user->syncRoles($role ? [$role] : []);
 
-        $roleName = $role?->name ?? 'No role';
+        $roleName = $role->name ?? 'No role';
         $this->notify("User '{$user->name}' role updated to '{$roleName}'.");
     }
 

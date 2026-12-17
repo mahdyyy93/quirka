@@ -68,8 +68,8 @@ class CheckoutController extends Controller
         }
 
         $request->merge([
-            'name' => $request->input('name', $user?->name),
-            'email' => $request->input('email', $user?->email),
+            'name' => $request->input('name', $user->name),
+            'email' => $request->input('email', $user->email),
         ]);
 
         $validated = $request->validate([

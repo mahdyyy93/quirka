@@ -48,6 +48,16 @@ class Design extends Model
         'artwork_warnings',
     ];
 
+    /**
+     * Never serialised: the private original's storage path and the moderation reason.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'original_path',
+        'rejection_reason',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -192,7 +202,7 @@ class Design extends Model
      */
     public function scopeOnSale($query)
     {
-        return $query->approved()->whereHas('listings', fn ($q) => $q->live());
+        return $query->approved()->whereIn('id', Listing::query()->live()->select('design_id'));
     }
 
     /**

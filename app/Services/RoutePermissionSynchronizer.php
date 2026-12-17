@@ -15,6 +15,7 @@ class RoutePermissionSynchronizer
     /**
      * Patterns of route names or URIs to ignore when generating permissions.
      */
+    /** @var list<string> */
     protected array $ignorePatterns = [
         'debugbar.*',
         'ignition.*',
@@ -79,6 +80,9 @@ class RoutePermissionSynchronizer
     /**
      * Inspect route middleware to check if route is guarded by permission: or can:
      * and extract the permission name from it.
+     */
+    /**
+     * @return array{name: string, group_name: string}|null
      */
     protected function extractGuardedPermissionData(Route $route): ?array
     {

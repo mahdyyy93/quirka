@@ -12,6 +12,9 @@ class PriceBreakdown
         public readonly float $unitPrice,
     ) {}
 
+    /**
+     * @return array<string, float>
+     */
     public function toArray(): array
     {
         return [

@@ -4,6 +4,7 @@ namespace App\Livewire\Artist;
 
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -76,7 +77,7 @@ class WalletDashboard extends Component
         session()->flash('payout_message', 'Payout settings saved successfully! Quirka admin will use these details for manual transfers.');
     }
 
-    public function render()
+    public function render(): View
     {
         $user = Auth::user();
         $wallet = $user ? Wallet::forUser($user) : null;
