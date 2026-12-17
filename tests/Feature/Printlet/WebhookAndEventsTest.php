@@ -61,14 +61,17 @@ class WebhookAndEventsTest extends TestCase
         $server = ['CONTENT_TYPE' => 'application/json'];
 
         if ($withTimestamp) {
-            $server['HTTP_X_PRINTLET_TIMESTAMP'] = (string) $timestamp;
+            $server['HTTP_PRINTLET_TIMESTAMP'] = (string) $timestamp;
         }
 
-        if ($signature !== false) {
-            $server['HTTP_X_PRINTLET_SIGNATURE'] = $signature ?? hash_hmac('sha256', $timestamp.'.'.$body, self::SECRET);
-        }
+        $server['HTTP_PRINTLET_SIGNATURE'] = $signature ?? $this->sign($body, $timestamp);
 
         return $this->call('POST', '/webhooks/printlet', [], [], [], $server, $body);
+    }
+
+    private function sign(string $body, int $timestamp, string $secret = self::SECRET): string
+    {
+        return 'v1='.hash_hmac('sha256', $timestamp.'.'.$body, $secret);
     }
 
     public function test_valid_delivery_is_persisted_then_processed_by_refetching_the_order(): void
@@ -92,7 +95,30 @@ class WebhookAndEventsTest extends TestCase
         $this->assertDatabaseHas('printlet_events', ['event_id' => 'evt_ws']);
 
         $reformatted = json_encode(json_decode($raw));
-        $this->send($reformatted, hash_hmac('sha256', time().'.'.$raw, self::SECRET))->assertUnauthorized();
+        $this->send($reformatted, $this->sign($raw, time()))->assertUnauthorized();
+    }
+
+    public function test_any_matching_v1_entry_is_accepted_during_secret_rotation(): void
+    {
+        $now = time();
+        $first = json_encode($this->event('evt_r1'));
+        $second = json_encode($this->event('evt_r2'));
+
+        $this->send($first, $this->sign($first, $now, 'whsec_new').','.$this->sign($first, $now), $now)->assertOk();
+        $this->send($second, $this->sign($second, $now).','.$this->sign($second, $now, 'whsec_other'), $now)->assertOk();
+
+        $this->assertSame(['evt_r1', 'evt_r2'], PrintletEvent::orderBy('id')->pluck('event_id')->all());
+    }
+
+    public function test_signatures_without_the_v1_prefix_or_signed_with_another_secret_are_rejected(): void
+    {
+        $now = time();
+        $body = json_encode($this->event());
+
+        $this->send($body, hash_hmac('sha256', $now.'.'.$body, self::SECRET), $now)->assertUnauthorized();
+        $this->send($body, $this->sign($body, $now, 'whsec_other').','.$this->sign($body, $now, 'whsec_older'), $now)->assertUnauthorized();
+
+        $this->assertSame(0, PrintletEvent::count());
     }
 
     public function test_unsigned_badly_signed_untimestamped_and_stale_deliveries_are_rejected_and_not_stored(): void
@@ -105,7 +131,7 @@ class WebhookAndEventsTest extends TestCase
         $this->send($body.' ')->assertOk();
 
         $stale = time() - 400;
-        $this->send($body, hash_hmac('sha256', $stale.'.'.$body, self::SECRET), $stale)->assertUnauthorized();
+        $this->send($body, $this->sign($body, $stale), $stale)->assertUnauthorized();
 
         $this->assertSame(1, PrintletEvent::count());
         $this->assertSame(OrderStatus::SHIPPED, $this->order->fresh()->status);
@@ -182,6 +208,16 @@ class WebhookAndEventsTest extends TestCase
         $design->refresh();
         $this->assertSame('failed', $design->artwork_status);
         $this->assertSame(['Too small'], $design->artwork_warnings);
+    }
+
+    public function test_events_are_routed_by_the_documented_resource_type(): void
+    {
+        $this->send(json_encode($this->event('evt_t', 'order.updated', ['type' => 'order', 'id' => 'po_1', 'version' => 5, 'data' => ['status' => 'shipped']])))->assertOk();
+        $this->send(json_encode($this->event('evt_p', 'test.ping', ['type' => 'installation', 'id' => 'inst_1', 'version' => 1, 'data' => ['message' => 'hi']])))->assertOk();
+
+        $this->assertSame(OrderStatus::SHIPPED, $this->order->fresh()->status);
+        $this->assertStringContainsString('installation event', PrintletEvent::where('event_id', 'evt_p')->value('error'));
+        $this->assertSame(['getOrder'], array_column($this->printlet->calls, 0));
     }
 
     public function test_unknown_event_types_and_unknown_orders_are_acknowledged_and_ignored(): void

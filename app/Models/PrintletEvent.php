@@ -38,11 +38,15 @@ class PrintletEvent extends Model
     }
 
     /**
-     * The resource family, from the part of the event type before the first dot (e.g. "order").
+     * The resource family: the spec's resource.type (artwork, preview, order, catalog_entity, installation),
+     * with catalog_entity reported as "catalog". Falls back to the part of the event type before the first dot.
      */
     public function kind(): string
     {
-        return strtolower(explode('.', $this->type)[0]);
+        $type = $this->resource['type'] ?? null;
+        $kind = is_string($type) && $type !== '' ? strtolower($type) : strtolower(explode('.', $this->type)[0]);
+
+        return $kind === 'catalog_entity' ? 'catalog' : $kind;
     }
 
     public function resourceId(): ?string

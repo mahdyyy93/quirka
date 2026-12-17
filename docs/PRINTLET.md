@@ -18,7 +18,7 @@ Unspecified behaviour is tracked in [PRINTLET-OPEN-ITEMS.md](PRINTLET-OPEN-ITEMS
 | `PRINTLET_ALLOW_LIVE` | Must be `true` before a `prnt_live_` key is used. |
 | `PRINTLET_COUNTRY_CODE` | Market to sell into (default `EG`). |
 | `PRINTLET_REQUIRE_READY_ARTWORK` | When `true`, a design is sellable only after Printlet validated its artwork. |
-| `PRINTLET_WEBHOOK_SIGNATURE_HEADER` / `_TIMESTAMP_HEADER` / `_TOLERANCE` | Webhook signing details. |
+| `PRINTLET_WEBHOOK_SIGNATURE_HEADER` / `_TIMESTAMP_HEADER` / `_TOLERANCE` | Override the documented `Printlet-Signature`, `Printlet-Timestamp` and 300 s tolerance (normally unset). |
 
 The key selects the environment (test or live). Every response carrying `environment` must match the key's
 environment or the call fails, and tests never reach the network (`Http::preventStrayRequests()`).
@@ -66,11 +66,15 @@ composer test                                       # pint + phpstan + full suit
 
 1. Run the whole flow against a `prnt_test_` installation, using the sandbox simulations
    (`order.in_production` … `order.delivered`) and `printlet:sync-events`; confirm orders reach `delivered`.
-2. Resolve the items in `PRINTLET-OPEN-ITEMS.md` that affect production (webhook signing, rate limits).
+2. Check `PRINTLET-OPEN-ITEMS.md` for anything still open that affects production.
 3. Create a live installation and key in the dashboard; put it in the server environment only.
-4. Set `PRINTLET_ALLOW_LIVE=true`, replace `PRINTLET_API_KEY` and `PRINTLET_WEBHOOK_SECRET`, clear the config cache.
-5. Run `printlet:sync-catalog` against live, re-check enabled products, costs and the webhook endpoint.
-6. Place one real low-value COD order and follow it end to end before opening the store.
-7. Optionally set `PRINTLET_REQUIRE_READY_ARTWORK=true` so designs are only sold once Printlet validated them.
+4. In the dashboard (Settings → Integrations → API): set the webhook endpoint to `https://<host>/webhooks/printlet`,
+   copy the secret (it is shown once) and send a test event. Leave **Wallet auto-fulfillment** off: Quirka decides
+   when to pay through its own **Fulfillment** settings, after the margin guard and COD verification. Turning both on
+   would make Printlet commit orders Quirka has not yet approved.
+5. Set `PRINTLET_ALLOW_LIVE=true`, replace `PRINTLET_API_KEY` and `PRINTLET_WEBHOOK_SECRET`, clear the config cache.
+6. Run `printlet:sync-catalog` against live, re-check enabled products, costs and the webhook endpoint.
+7. Place one real low-value COD order and follow it end to end before opening the store.
+8. Optionally set `PRINTLET_REQUIRE_READY_ARTWORK=true` so designs are only sold once Printlet validated them.
 
 Test and live data are isolated by key; a test key can never create live fulfillment.

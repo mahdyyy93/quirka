@@ -11,9 +11,11 @@ use App\Services\Printlet\Data\PrintletOrder;
 use App\Services\Printlet\Data\Quote;
 use App\Services\Printlet\Exceptions\PrintletAuthenticationException;
 use App\Services\Printlet\Exceptions\PrintletException;
+use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -223,28 +225,60 @@ class HttpPrintletClient implements PrintletClient
 
     /**
      * Build a redacted exception from the documented ErrorResponse (error.code, message, request_id, retryable).
+     *
+     * Printlet: retry only when error.retryable is true. A 429 is always retried once its window resets
+     * (error.details.reset_at, or Retry-After). A 5xx without an ErrorResponse body (e.g. from a proxy)
+     * carries no retryable flag and is treated as transient.
      */
     protected function exceptionFrom(Response $response): PrintletException
     {
         $error = $response->json('error');
         $error = is_array($error) ? $error : [];
+        $details = is_array($error['details'] ?? null) ? $error['details'] : [];
 
         $status = $response->status();
-        $retryAfter = $response->header('Retry-After');
+
+        $retryable = match (true) {
+            $status === 429 => true,
+            array_key_exists('retryable', $error) => (bool) $error['retryable'],
+            default => $status >= 500,
+        };
 
         $arguments = [
             (string) ($error['message'] ?? 'Printlet request failed.'),
             $status,
             isset($error['code']) ? (string) $error['code'] : null,
             $error['request_id'] ?? $response->header('Request-Id') ?: null,
-            (bool) ($error['retryable'] ?? false) || $status === 429 || $status >= 500,
-            is_array($error['details'] ?? null) ? $error['details'] : [],
-            is_numeric($retryAfter) ? (int) $retryAfter : null,
+            $retryable,
+            $details,
+            $this->retryDelaySeconds($response, $details),
         ];
 
         return $status === 401
             ? new PrintletAuthenticationException(...array_replace($arguments, [4 => false]))
             : new PrintletException(...$arguments);
+    }
+
+    /**
+     * Seconds to wait before retrying: until error.details.reset_at (ISO-8601) when given, else Retry-After.
+     *
+     * @param  array<string, mixed>  $details
+     */
+    protected function retryDelaySeconds(Response $response, array $details): ?int
+    {
+        $retryAfter = $response->header('Retry-After');
+        $delay = is_numeric($retryAfter) ? max(1, (int) $retryAfter) : null;
+
+        if (is_string($details['reset_at'] ?? null)) {
+            try {
+                $untilReset = (int) ceil(now()->diffInSeconds(Carbon::parse($details['reset_at']), false));
+                $delay = max($delay ?? 1, $untilReset, 1);
+            } catch (InvalidFormatException) {
+                // Fall back to Retry-After.
+            }
+        }
+
+        return $delay;
     }
 
     /**

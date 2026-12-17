@@ -49,10 +49,10 @@ return [
         // Require a Printlet-validated (ready) artwork before a design can be sold.
         'require_ready_artwork' => (bool) env('PRINTLET_REQUIRE_READY_ARTWORK', false),
 
-        // Webhook signing is not specified by Printlet yet; see docs/PRINTLET-OPEN-ITEMS.md.
+        // Webhook signing per the spec's webhooks.event section (see WebhookVerifier).
         'webhook' => [
-            'signature_header' => env('PRINTLET_WEBHOOK_SIGNATURE_HEADER', 'X-Printlet-Signature'),
-            'timestamp_header' => env('PRINTLET_WEBHOOK_TIMESTAMP_HEADER', 'X-Printlet-Timestamp'),
+            'signature_header' => env('PRINTLET_WEBHOOK_SIGNATURE_HEADER', 'Printlet-Signature'),
+            'timestamp_header' => env('PRINTLET_WEBHOOK_TIMESTAMP_HEADER', 'Printlet-Timestamp'),
             'tolerance_seconds' => (int) env('PRINTLET_WEBHOOK_TOLERANCE', 300),
         ],
     ],

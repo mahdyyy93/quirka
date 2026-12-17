@@ -6,6 +6,7 @@ use App\Contracts\PrintletClient;
 use App\Models\CatalogCountry;
 use App\Models\CatalogProduct;
 use App\Models\CatalogShippingMethod;
+use App\Models\CatalogVariant;
 use App\Models\PrintletSyncCursor;
 use App\Services\Printlet\Exceptions\PrintletException;
 use App\Services\Printlet\PrintletConfig;
@@ -160,13 +161,15 @@ class CatalogSync
             $seenVariants = [];
             foreach ($detail['variants'] ?? [] as $row) {
                 $variant = $product->variants()->firstOrNew(['printlet_id' => (string) $row['id']]);
+                $previousDefault = CatalogVariant::defaultLabel($variant->options, $variant->sku, $variant->printlet_id);
                 $variant->fill([
                     'revision' => (int) $row['revision'],
                     'sku' => $row['sku'] ?? null,
+                    'options' => $this->variantOptions($row['options'] ?? []),
                     'available' => (bool) $row['available'],
                 ]);
-                if (! $variant->exists) {
-                    $variant->label = $row['sku'] ?? (string) $row['id'];
+                if (! $variant->exists || in_array($variant->label, [$previousDefault, $variant->sku, $variant->printlet_id], true)) {
+                    $variant->label = CatalogVariant::defaultLabel($variant->options, $variant->sku, $variant->printlet_id);
                 }
                 $variant->is_active = true;
                 $variant->save();
@@ -198,6 +201,31 @@ class CatalogSync
 
             return $product;
         });
+    }
+
+    /**
+     * Keep the human-readable part of a variant's options[] (e.g. Size / XL, with a swatch colour).
+     *
+     * @param  array<int, mixed>  $options
+     * @return list<array{name: string, value: string, color_hex: string|null}>|null
+     */
+    protected function variantOptions(array $options): ?array
+    {
+        $kept = [];
+
+        foreach ($options as $option) {
+            if (! is_array($option) || ! isset($option['name'], $option['value'])) {
+                continue;
+            }
+
+            $kept[] = [
+                'name' => (string) $option['name'],
+                'value' => (string) $option['value'],
+                'color_hex' => isset($option['color_hex']) ? (string) $option['color_hex'] : null,
+            ];
+        }
+
+        return $kept === [] ? null : $kept;
     }
 
     protected function resyncAndFind(): ?CatalogCountry
