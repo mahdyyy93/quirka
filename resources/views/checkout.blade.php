@@ -3,7 +3,7 @@
 
     <div class="py-8">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-            <form method="POST" action="{{ route('checkout.store') }}" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form method="POST" action="{{ $formAction ?? route('checkout.store') }}" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 @csrf
                 <input type="hidden" name="submit_token" value="{{ $submitToken }}">
 
@@ -14,20 +14,41 @@
                     <div x-data="{ city: '{{ old('city_id', 'city_cairo') }}' }" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                         <h3 class="font-semibold text-gray-800 text-lg mb-4">Delivery Details</h3>
 
-                        <input type="hidden" name="name" value="{{ auth()->user()->name }}">
-                        <input type="hidden" name="email" value="{{ auth()->user()->email }}">
+                        @auth
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Full name</label>
+                                <input type="text" value="{{ auth()->user()->name }}" disabled
+                                    class="w-full border border-gray-200 bg-gray-50 rounded-lg px-4 py-2.5 text-gray-500 text-sm">
+                            </div>
 
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Full name</label>
-                            <input type="text" value="{{ auth()->user()->name }}" disabled
-                                class="w-full border border-gray-200 bg-gray-50 rounded-lg px-4 py-2.5 text-gray-500 text-sm">
-                        </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                <input type="email" value="{{ auth()->user()->email }}" disabled
+                                    class="w-full border border-gray-200 bg-gray-50 rounded-lg px-4 py-2.5 text-gray-500 text-sm">
+                            </div>
+                        @else
+                            <p class="mb-4 text-sm text-gray-500">
+                                We'll create your Quirka account with these details so you can track your order.
+                                Already have one? <a href="{{ route('login') }}" class="font-medium text-gray-900 underline">Sign in</a>.
+                            </p>
 
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                            <input type="email" value="{{ auth()->user()->email }}" disabled
-                                class="w-full border border-gray-200 bg-gray-50 rounded-lg px-4 py-2.5 text-gray-500 text-sm">
-                        </div>
+                            <div class="mb-4">
+                                <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Full name <span class="text-red-500">*</span></label>
+                                <input type="text" id="name" name="name" required value="{{ old('name') }}" autocomplete="name"
+                                    class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 @error('name') border-red-400 @enderror">
+                                @error('name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email <span class="text-red-500">*</span></label>
+                                <input type="email" id="email" name="email" required value="{{ old('email') }}" autocomplete="email"
+                                    class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 @error('email') border-red-400 @enderror">
+                                @error('email')
+                                    <p class="text-red-500 text-xs mt-1">{{ $message }} <a href="{{ route('login') }}" class="underline">Sign in</a></p>
+                                @enderror
+                                <p class="text-xs text-gray-400 mt-1">Order updates are sent here.</p>
+                            </div>
+                        @endauth
 
                         <div class="mb-4">
                             <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number <span class="text-red-500">*</span></label>
@@ -98,6 +119,7 @@
                                 </div>
                             </label>
 
+                            @if(isset($paymentMethods['instapay']))
                             {{-- Instapay Direct Transfer --}}
                             <label class="flex items-start gap-4 border rounded-xl p-4 cursor-pointer transition-all duration-150"
                                 :class="paymentMethod === 'instapay' ? 'border-indigo-600 bg-indigo-50/30 shadow-sm' : 'border-gray-200 hover:border-gray-300'">
@@ -115,6 +137,7 @@
                                     <p class="text-xs text-gray-500 mt-1">Instant electronic transfer via Instapay app using payment link or QR code.</p>
                                 </div>
                             </label>
+                            @endif
                         </div>
 
                         {{-- Instapay Reassurance Notice --}}

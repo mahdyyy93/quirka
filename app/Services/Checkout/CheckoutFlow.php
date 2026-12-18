@@ -168,10 +168,17 @@ class CheckoutFlow
 
         $line = $pending['line'] ?? null;
 
-        if (! is_array($line)) {
-            return new Collection;
-        }
+        return is_array($line) ? $this->orderNowItems($line) : new Collection;
+    }
 
+    /**
+     * Hydrate a stored "Order now" line; empty when it is no longer purchasable.
+     *
+     * @param  array<string, mixed>  $line
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function orderNowItems(array $line): Collection
+    {
         $variantId = (int) $line['listing_variant_id'];
         $phoneModel = isset($line['phone_model']) ? (string) $line['phone_model'] : null;
         $key = CartHydrator::lineKey($variantId, $phoneModel);

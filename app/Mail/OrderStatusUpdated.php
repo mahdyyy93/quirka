@@ -26,7 +26,8 @@ class OrderStatusUpdated extends Mailable implements ShouldQueue
         public readonly Order $order,
         public readonly string $statusKey,
         public readonly ?string $trackingNumber = null,
-        public readonly ?string $customMessage = null
+        public readonly ?string $customMessage = null,
+        public readonly ?string $loginUrl = null,
     ) {}
 
     public function envelope(): Envelope
@@ -51,6 +52,7 @@ class OrderStatusUpdated extends Mailable implements ShouldQueue
                 'statusKey' => $this->statusKey,
                 'trackingNumber' => $this->trackingNumber,
                 'customMessage' => $this->customMessage,
+                'loginUrl' => $this->loginUrl,
                 'headline' => $this->getHeadline(),
                 'statusBadge' => $this->getStatusBadge(),
                 'subtext' => $this->getSubtext(),

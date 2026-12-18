@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Enums\OrderStatus;
 use App\Mail\OrderStatusUpdated;
 use App\Models\Order;
+use App\Services\Auth\EmailLogin;
 use App\Services\WalletService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -84,7 +85,13 @@ class OrderObserver
                 return;
             }
 
-            Mail::to($email)->queue(new OrderStatusUpdated($order, $statusKey, $order->tracking_number));
+            // Accounts created at checkout have never signed in: give them a one-time sign-in link.
+            $user = $order->customer?->user;
+            $loginUrl = $statusKey === 'confirmed' && $user && ! $user->hasVerifiedEmail()
+                ? app(EmailLogin::class)->linkFor($user)
+                : null;
+
+            Mail::to($email)->queue(new OrderStatusUpdated($order, $statusKey, $order->tracking_number, loginUrl: $loginUrl));
 
             Log::info("OrderObserver: Queued '{$statusKey}' email for Order #{$order->id} to {$email}");
         } catch (\Throwable $e) {
