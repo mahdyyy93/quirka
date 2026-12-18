@@ -68,7 +68,7 @@ class ProfileTest extends TestCase
         $response = $this
             ->actingAs($user)
             ->delete('/profile', [
-                'password' => 'password',
+                'confirm_email' => strtoupper($user->email),
             ]);
 
         $response
@@ -79,7 +79,7 @@ class ProfileTest extends TestCase
         $this->assertSoftDeleted($user);
     }
 
-    public function test_correct_password_must_be_provided_to_delete_account(): void
+    public function test_the_account_email_must_be_typed_to_delete_account(): void
     {
         $user = User::factory()->create();
 
@@ -87,11 +87,11 @@ class ProfileTest extends TestCase
             ->actingAs($user)
             ->from('/profile')
             ->delete('/profile', [
-                'password' => 'wrong-password',
+                'confirm_email' => 'someone-else@example.com',
             ]);
 
         $response
-            ->assertSessionHasErrorsIn('userDeletion', 'password')
+            ->assertSessionHasErrorsIn('userDeletion', 'confirm_email')
             ->assertRedirect('/profile');
 
         $this->assertNotNull($user->fresh());

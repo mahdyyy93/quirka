@@ -4,49 +4,60 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
-use App\Models\Role;
 use App\Models\User;
-use Illuminate\Auth\Events\Registered;
+use App\Services\Auth\CodeThrottledException;
+use App\Services\Auth\EmailLogin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
 {
+    /**
+     * Display the registration view.
+     */
     public function create(): View
     {
         return view('auth.register');
     }
 
-    public function store(Request $request): RedirectResponse
+    /**
+     * Create a customer account, then sign in with the emailed code (which also verifies the address).
+     */
+    public function store(Request $request, EmailLogin $emailLogin): RedirectResponse
     {
-        $request->validate([
+        $request->merge(['email' => EmailLogin::normalizeEmail((string) $request->input('email'))]);
+
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
             'account_type' => ['nullable', 'string', 'in:customer'],
         ]);
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
-        $user->assignSingleRole('customer');
+        DB::transaction(function () use ($validated) {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+            ]);
 
-        Customer::create([
-            'user_id' => $user->id,
-            'name' => $user->name,
-            'email' => $user->email,
-        ]);
+            $user->assignSingleRole('customer');
 
-        event(new Registered($user));
+            Customer::create([
+                'user_id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+            ]);
+        });
 
-        Auth::login($user);
+        try {
+            $emailLogin->sendCode($validated['email'], $request->ip());
+        } catch (CodeThrottledException) {
+            // The account exists; the code screen lets them ask again once the limit clears.
+        }
 
-        return redirect()->route('shop.index');
+        $request->session()->put(AuthenticatedSessionController::SESSION_EMAIL, $validated['email']);
+
+        return redirect()->route('login.code')->with('status', __('We emailed you a code to finish creating your account.'));
     }
 }

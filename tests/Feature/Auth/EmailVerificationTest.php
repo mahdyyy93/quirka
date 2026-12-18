@@ -2,11 +2,10 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Mail\LoginCode;
 use App\Models\User;
-use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class EmailVerificationTest extends TestCase
@@ -17,42 +16,25 @@ class EmailVerificationTest extends TestCase
     {
         $user = User::factory()->unverified()->create();
 
-        $response = $this->actingAs($user)->get('/verify-email');
-
-        $response->assertStatus(200);
+        $this->actingAs($user)->get('/verify-email')->assertOk();
     }
 
-    public function test_email_can_be_verified(): void
+    public function test_an_emailed_code_verifies_the_address(): void
     {
+        Mail::fake();
         $user = User::factory()->unverified()->create();
 
-        Event::fake();
+        $this->actingAs($user)->post('/verify-email')->assertRedirect(route('login.code'));
 
-        $verificationUrl = URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(60),
-            ['id' => $user->id, 'hash' => sha1($user->email)]
-        );
+        $code = null;
+        Mail::assertSent(LoginCode::class, function (LoginCode $mail) use (&$code, $user) {
+            $code = $mail->code;
 
-        $response = $this->actingAs($user)->get($verificationUrl);
+            return $mail->hasTo($user->email);
+        });
 
-        Event::assertDispatched(Verified::class);
+        $this->post('/login/code', ['code' => $code]);
+
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
-        $response->assertRedirect(route('designs.index', absolute: false).'?verified=1');
-    }
-
-    public function test_email_is_not_verified_with_invalid_hash(): void
-    {
-        $user = User::factory()->unverified()->create();
-
-        $verificationUrl = URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(60),
-            ['id' => $user->id, 'hash' => sha1('wrong-email')]
-        );
-
-        $this->actingAs($user)->get($verificationUrl);
-
-        $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }
 }

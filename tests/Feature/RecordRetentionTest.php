@@ -29,7 +29,7 @@ class RecordRetentionTest extends TestCase
 
     private function deleteAccount(User $user)
     {
-        return $this->actingAs($user)->from('/profile')->delete('/profile', ['password' => 'password']);
+        return $this->actingAs($user)->from('/profile')->delete('/profile', ['confirm_email' => $user->email]);
     }
 
     public function test_deleting_an_account_keeps_its_orders_and_wallet_history(): void
@@ -51,7 +51,7 @@ class RecordRetentionTest extends TestCase
         $this->orderFor($user, OrderStatus::IN_PRODUCTION);
 
         $this->deleteAccount($user)
-            ->assertSessionHasErrorsIn('userDeletion', 'password')
+            ->assertSessionHasErrorsIn('userDeletion', 'confirm_email')
             ->assertRedirect('/profile');
 
         $this->assertNotSoftDeleted($user);
@@ -63,7 +63,7 @@ class RecordRetentionTest extends TestCase
             $user = User::factory()->artist()->create();
             Wallet::forUser($user)->update([$column === 'owes' ? 'pending_balance' : $column => $amount]);
 
-            $this->deleteAccount($user)->assertSessionHasErrorsIn('userDeletion', 'password');
+            $this->deleteAccount($user)->assertSessionHasErrorsIn('userDeletion', 'confirm_email');
 
             $this->assertNotSoftDeleted($user);
         }

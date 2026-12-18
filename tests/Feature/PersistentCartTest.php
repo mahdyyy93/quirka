@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\LoginCode;
 use App\Models\Cart as CartModel;
 use App\Models\Customer;
 use App\Models\PricingSetting;
@@ -9,7 +10,9 @@ use App\Models\User;
 use App\Services\Cart;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Tests\Support\CreatesListings;
 use Tests\TestCase;
 
@@ -29,6 +32,26 @@ class PersistentCartTest extends TestCase
         ]);
 
         return $user;
+    }
+
+    private function signInWithCode(string $email): TestResponse
+    {
+        Mail::fake();
+        $this->post('/login', ['email' => $email])->assertRedirect(route('login.code'));
+
+        return $this->post('/login/code', ['code' => $this->lastLoginCode()]);
+    }
+
+    private function lastLoginCode(): string
+    {
+        $code = null;
+        Mail::assertSent(LoginCode::class, function (LoginCode $mail) use (&$code) {
+            $code = $mail->code;
+
+            return true;
+        });
+
+        return (string) $code;
     }
 
     public function test_authenticated_user_cart_persists_in_database_across_logout_and_relogin(): void
@@ -59,7 +82,7 @@ class PersistentCartTest extends TestCase
         $this->assertNotEmpty(session('cart'));
         $this->assertDatabaseCount('carts', 0);
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+        $this->signInWithCode($user->email)
             ->assertRedirect()
             ->assertSessionMissing('cart_merged');
 
@@ -89,7 +112,7 @@ class PersistentCartTest extends TestCase
         $this->postJson(route('cart.add'), ['quantity' => 2, 'listing_variant_id' => $a4->id])->assertOk();
         $this->postJson(route('cart.add'), ['quantity' => 1, 'listing_variant_id' => $a3->id])->assertOk();
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+        $this->signInWithCode($user->email)
             ->assertRedirect()
             ->assertSessionHas('cart_merged');
 
@@ -104,13 +127,13 @@ class PersistentCartTest extends TestCase
 
         $this->postJson(route('cart.add'), ['quantity' => 2, 'listing_variant_id' => $a4->id])->assertOk();
 
+        Mail::fake();
         $this->post('/register', [
             'name' => 'New Shopper',
             'email' => 'new-shopper@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
             'account_type' => 'customer',
-        ])->assertRedirect(route('shop.index'))->assertSessionMissing('cart_merged');
+        ])->assertRedirect(route('login.code'));
+        $this->post('/login/code', ['code' => $this->lastLoginCode()])->assertRedirect()->assertSessionMissing('cart_merged');
 
         $this->assertEmpty(session('cart'));
 
@@ -154,7 +177,7 @@ class PersistentCartTest extends TestCase
         $this->postJson(route('cart.add'), ['quantity' => 1, 'listing_variant_id' => $hidden->id])->assertOk();
         $hiddenListing->design->update(['status' => 'rejected']);
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertRedirect();
+        $this->signInWithCode($user->email)->assertRedirect();
 
         $items = Cart::items();
         $this->assertCount(1, $items);

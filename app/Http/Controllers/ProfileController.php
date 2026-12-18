@@ -42,14 +42,18 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
-
         $user = $request->user();
 
+        $request->validateWithBag('userDeletion', [
+            'confirm_email' => ['required', 'string', function (string $attribute, mixed $value, \Closure $fail) use ($user) {
+                if (mb_strtolower(trim((string) $value)) !== mb_strtolower($user->email)) {
+                    $fail(__('Type your account email to confirm.'));
+                }
+            }],
+        ]);
+
         if ($blocker = $user->accountDeletionBlocker()) {
-            return Redirect::back()->withErrors(['password' => $blocker], 'userDeletion');
+            return Redirect::back()->withErrors(['confirm_email' => $blocker], 'userDeletion');
         }
 
         Auth::logout();
