@@ -4,11 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Contracts\PrintletClient;
 use App\Enums\OrderStatus;
-use App\Jobs\Printlet\CommitFulfillmentPaymentJob;
 use App\Jobs\Printlet\SubmitOrderToPrintletJob;
-use App\Models\FulfillmentSetting;
 use App\Models\Order;
 use App\Services\Printlet\Exceptions\PrintletException;
+use App\Services\Printlet\Orders\CodVerifier;
 use App\Services\Printlet\Orders\FulfillmentPayment;
 use App\Services\Printlet\Orders\PrintletOrderStatusMapper;
 use App\Services\Printlet\PrintletConfig;
@@ -33,7 +32,7 @@ class AdminOrderController extends Controller
     /**
      * Verify a COD order with Printlet (setCodVerification).
      */
-    public function verifyCod(Request $request, Order $order): RedirectResponse|JsonResponse
+    public function verifyCod(Request $request, Order $order, CodVerifier $verifier): RedirectResponse|JsonResponse
     {
         if ($order->payment_method !== 'cod') {
             return $this->fail($request, 'Cannot verify non-COD order (Payment method: '.$order->payment_method.').', 422);
@@ -47,28 +46,11 @@ class AdminOrderController extends Controller
         $reference = $validated['reference'] ?? ('ADMIN-VERIFY-'.$request->user()->id.'-'.$order->id);
 
         try {
-            $remote = $this->operations->run(
-                $order,
-                'setCodVerification',
-                ['order' => $order->printlet_order_id, 'status' => 'verified', 'reference' => $reference],
-                fn (string $key) => $this->printlet->setCodVerification($key, $order->printlet_order_id, 'verified', $reference),
-                fn ($remote) => $remote->id,
-            );
+            $verifier->verify($order, $reference);
         } catch (PrintletException $e) {
             Log::warning('COD verification failed', ['order_id' => $order->id, 'code' => $e->errorCode, 'request_id' => $e->requestId]);
 
             return $this->fail($request, 'Printlet COD verification failed: '.$e->getMessage(), 502);
-        }
-
-        $order->update(['cod_reference' => $reference, 'payment_status' => 'verified']);
-        $this->mapper->apply($order, $remote);
-
-        if ($order->status === OrderStatus::PENDING_VERIFICATION) {
-            $order->update(['status' => OrderStatus::PROCESSING]);
-        }
-
-        if (FulfillmentSetting::current()->auto_commit_cod) {
-            CommitFulfillmentPaymentJob::dispatch($order->id);
         }
 
         return $this->ok($request, 'COD order verified successfully.', $order);

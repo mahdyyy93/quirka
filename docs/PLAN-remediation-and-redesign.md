@@ -78,12 +78,12 @@
 - [x] **2.13** Queued job: Printlet quote → compare quote cost against snapshot (block negative margin) → create Printlet order with retries/backoff and timeouts
 - [x] **2.14** COD and Instapay stay on hold until payment verified; `payment_status` never set from a fulfillment webhook
 - [x] **2.15** Throttle checkout; require verified email
-- [x] **2.16** Real customer phone collection (no fake default)
+- [x] **2.16** Real customer phone collection (no fake default); phones are stored in E.164 on `customers` and first-time COD phones are verified by WhatsApp code before the order is placed, after which COD is confirmed with Printlet automatically (`VerifyCodOrderJob`)
 
 ## Phase 3 — Hardening
 
 - [x] **3.1 M7** API Resources / `$hidden` so review notes and 2FA fields are never serialized
-- [x] **3.2 M8** ~~Choose one auth stack~~ (Breeze kept; 2FA/passkeys removed) and `MustVerifyEmail` (done); throttles on register/cart/checkout and HSTS + CSP are done; still open: re-adding 2FA for back-office users later
+- [x] **3.2 M8** ~~Choose one auth stack~~ (Breeze kept; 2FA/passkeys removed; passwords replaced by emailed sign-in codes) and `MustVerifyEmail` (done); throttles on register/cart/checkout and HSTS + CSP are done; still open: re-adding 2FA for back-office users later
 - [ ] **3.3** Low items (legacy `POST /admin/orders` is already removed): customer email sync, remove legacy `POST /admin/orders`, cart clearing on single checkout, approval role-downgrade edge case
 - [ ] **3.4** Test coverage: webhook, idempotency, concurrency (on a real DB), Livewire authorization
 - [ ] **3.5** Full Blade/XSS review (not covered by the audit)

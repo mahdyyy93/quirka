@@ -49,9 +49,19 @@ Hi {{ $order->customer?->name ?? 'there' }},
 {{ $order->notes }}
 @endif
 
+@if ($loginUrl)
+We created a Quirka account for you with this email so you can follow your order.
+
+<x-mail::button :url="$loginUrl">
+Sign in to track your order
+</x-mail::button>
+
+This sign-in link works once and expires in {{ \App\Services\Auth\EmailLogin::LINK_TTL_HOURS }} hours. After that, sign in any time with your email — we'll send you a code.
+@else
 <x-mail::button :url="url('/my-orders')">
 View Order in Account
 </x-mail::button>
+@endif
 
 If you have any questions or need to make an inquiry, simply reply directly to this email or reach out to our customer support.
 

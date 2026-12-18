@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\PrintletClient;
+use App\Contracts\WhatsAppClient;
 use App\Models\ArtistPricingProfile;
 use App\Models\Listing;
 use App\Models\PricingSetting;
@@ -17,6 +18,9 @@ use App\Services\Printlet\Events\WebhookVerifier;
 use App\Services\Printlet\HttpPrintletClient;
 use App\Services\Printlet\PrintletConfig;
 use App\Services\Printlet\UnavailablePrintletClient;
+use App\Services\WhatsApp\MetaWhatsAppClient;
+use App\Services\WhatsApp\UnavailableWhatsAppClient;
+use App\Services\WhatsApp\WhatsAppConfig;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\DevCommands;
@@ -27,7 +31,6 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -44,6 +47,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PrintletClient::class, fn ($app) => $app->make(PrintletConfig::class)->isConfigured()
             ? new HttpPrintletClient($app->make(PrintletConfig::class))
             : new UnavailablePrintletClient);
+
+        $this->app->singleton(WhatsAppConfig::class, fn () => WhatsAppConfig::fromConfig());
+
+        $this->app->bind(WhatsAppClient::class, fn ($app) => $app->make(WhatsAppConfig::class)->isConfigured()
+            ? new MetaWhatsAppClient($app->make(WhatsAppConfig::class))
+            : new UnavailableWhatsAppClient);
 
         $this->app->singleton(PaymentService::class, function () {
             $service = new PaymentService;
@@ -91,16 +100,6 @@ class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
         );
-
-        Password::defaults(fn (): ?Password => app()->isProduction()
-            ? Password::min(12)
-                ->mixedCase()
-                ->letters()
-                ->numbers()
-                ->symbols()
-                ->uncompromised()
-            : null,
-        );
     }
 
     /**
@@ -109,6 +108,8 @@ class AppServiceProvider extends ServiceProvider
     private function configureRateLimiting(): void
     {
         RateLimiter::for('checkout', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->id ?: $request->ip()));
+        // Sign-in requests and code guesses (each code also locks after a few wrong guesses).
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         // Generous on purpose: many mobile customers share one IP address.
         RateLimiter::for('cart', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));

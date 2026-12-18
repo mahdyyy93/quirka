@@ -57,6 +57,17 @@ return [
         ],
     ],
 
+    'whatsapp' => [
+        // WhatsApp Cloud API (Meta). Used only for COD phone verification codes.
+        'access_token' => env('WHATSAPP_ACCESS_TOKEN'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        // Approved "authentication" template with a copy-code button.
+        'verification_template' => env('WHATSAPP_VERIFICATION_TEMPLATE'),
+        'template_language' => env('WHATSAPP_TEMPLATE_LANGUAGE', 'ar'),
+        'api_version' => env('WHATSAPP_API_VERSION', 'v21.0'),
+        'base_url' => env('WHATSAPP_API_BASE_URL', 'https://graph.facebook.com'),
+    ],
+
     'instapay' => [
         'handle' => env('INSTAPAY_HANDLE', 'quirka@instapay'),
         'phone' => env('INSTAPAY_PHONE', '+20 100 000 0000'),

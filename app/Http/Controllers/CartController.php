@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ListingVariant;
 use App\Services\Cart;
+use App\Services\Cart\PurchaseLine;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,31 +26,18 @@ class CartController extends Controller
             'phone_model' => 'nullable|string|max:100',
         ]);
 
-        $variant = ListingVariant::with(['catalogVariant', 'listing.design', 'listing.catalogProduct'])
-            ->findOrFail((int) $validated['listing_variant_id']);
+        $purchase = PurchaseLine::resolve((int) $validated['listing_variant_id'], $validated['phone_model'] ?? null);
 
-        $listing = $variant->listing;
-        $unavailable = ! $variant->isPurchasable() || ! $listing->isLive();
-
-        $phoneModel = $validated['phone_model'] ?? null;
-        $product = $listing->catalogProduct;
-        $phoneError = null;
-
-        if (! $unavailable && $product->requires_phone_model) {
-            if (empty($phoneModel) || ! in_array($phoneModel, $product->phone_models ?? [], true)) {
-                $phoneError = 'Please choose a supported phone model.';
-            }
-        } else {
-            $phoneModel = null;
-        }
-
-        if ($unavailable || $phoneError) {
-            $message = $unavailable ? 'This item is no longer available.' : $phoneError;
-
+        if (! $purchase->isValid()) {
             return $request->wantsJson()
-                ? response()->json(['success' => false, 'message' => $message], 422)
-                : back()->with('error', $message);
+                ? response()->json(['success' => false, 'message' => $purchase->error], 422)
+                : back()->with('error', $purchase->error);
         }
+
+        $variant = $purchase->variant;
+        $phoneModel = $purchase->phoneModel;
+        $listing = $variant->listing;
+        $product = $listing->catalogProduct;
 
         $line = Cart::add($variant, (int) $validated['quantity'], $phoneModel);
         $title = $listing->design->title.' — '.$product->name;

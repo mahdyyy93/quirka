@@ -24,6 +24,7 @@ class Order extends Model
         'merchant_order_id',
         'submit_token',
         'recipient',
+        'phone_verified_at',
         'printlet_submitted_at',
         'printlet_resource_version',
         'printlet_payment_status',
@@ -53,6 +54,7 @@ class Order extends Model
         'delivered_at' => 'datetime',
         'printlet_submitted_at' => 'datetime',
         'recipient' => 'array',
+        'phone_verified_at' => 'datetime',
     ];
 
     /**

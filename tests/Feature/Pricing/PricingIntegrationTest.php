@@ -26,7 +26,7 @@ class PricingIntegrationTest extends TestCase
 
     protected function checkout(User $customerUser, int $variantId, int $quantity): void
     {
-        Customer::factory()->create([
+        Customer::factory()->withVerifiedPhone()->create([
             'user_id' => $customerUser->id,
             'name' => $customerUser->name,
             'email' => $customerUser->email,

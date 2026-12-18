@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Mail\LoginCode;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -15,6 +17,7 @@ class RegistrationTest extends TestCase
     {
         parent::setUp();
         $this->seed(RolesAndPermissionsSeeder::class);
+        Mail::fake();
     }
 
     public function test_registration_screen_can_be_rendered(): void
@@ -24,50 +27,50 @@ class RegistrationTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Create your collector account');
         $response->assertDontSee('name="account_type"', false);
+        $response->assertDontSee('type="password"', false);
     }
 
-    public function test_new_users_register_as_customer_by_default(): void
+    public function test_new_users_register_as_customer_and_sign_in_with_the_emailed_code(): void
     {
         $response = $this->post('/register', [
             'name' => 'Customer User',
-            'email' => 'customer@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'email' => 'Customer@Example.com',
         ]);
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('shop.index'));
+        $response->assertRedirect(route('login.code'));
+        $this->assertGuest();
 
         $user = User::where('email', 'customer@example.com')->first();
         $this->assertNotNull($user);
-        $this->assertTrue($user->hasRole('customer'));
+        $this->assertNull($user->password);
         $this->assertTrue($user->hasRole('customer'));
         $this->assertFalse($user->hasRole('artist'));
         $this->assertNotNull($user->customer);
+
+        $code = null;
+        Mail::assertSent(LoginCode::class, function (LoginCode $mail) use (&$code) {
+            $code = $mail->code;
+
+            return true;
+        });
+
+        $this->post('/login/code', ['code' => $code]);
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
     }
 
     public function test_registration_rejects_direct_artist_or_admin_account_types(): void
     {
-        $artistAttempt = $this->post('/register', [
-            'name' => 'Direct Artist Attempt',
-            'email' => 'artist-attempt@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
-            'account_type' => 'artist',
-        ]);
+        foreach (['artist', 'admin'] as $type) {
+            $this->post('/register', [
+                'name' => 'Escalation Attempt',
+                'email' => "{$type}-attempt@example.com",
+                'account_type' => $type,
+            ])->assertSessionHasErrors('account_type');
+        }
 
-        $artistAttempt->assertSessionHasErrors('account_type');
-        $this->assertGuest();
-
-        $adminAttempt = $this->post('/register', [
-            'name' => 'Hacker User',
-            'email' => 'hacker@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
-            'account_type' => 'admin',
-        ]);
-
-        $adminAttempt->assertSessionHasErrors('account_type');
+        $this->assertSame(0, User::count());
         $this->assertGuest();
     }
 }

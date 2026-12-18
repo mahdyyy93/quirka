@@ -24,7 +24,7 @@ class CheckoutPaymentMethodTest extends TestCase
         parent::setUp();
 
         $this->user = User::factory()->customer()->create();
-        Customer::create(['user_id' => $this->user->id, 'name' => $this->user->name, 'email' => $this->user->email]);
+        Customer::create(['user_id' => $this->user->id, 'name' => $this->user->name, 'email' => $this->user->email, 'phone' => '+201012345678', 'phone_verified_at' => now()]);
 
         [, [$variant]] = $this->makeLiveListing([['A3', 150, 300]]);
 

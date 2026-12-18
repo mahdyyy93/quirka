@@ -18,7 +18,7 @@ flowchart TD
     %% Storefront & Auth
     Customer -->|"GET / , /products/{slug}"| ShopCtrl["ShopController"]
     Customer -->|"POST/PATCH/DELETE /cart/*"| CartCtrl["CartController (Session Cart)"]
-    Customer -->|"GET/POST /checkout"| CheckoutCtrl["CheckoutController (auth)"]
+    Customer -->|"GET/POST /checkout, /order-now"| CheckoutCtrl["CheckoutController / OrderNowController -> CheckoutFlow -> PlaceOrder"]
 
     %% Artist & Admin Interfaces
     Artist -->|"/artist/pricing , /artist/wallet"| ArtistLW["Livewire: PricingSettings & WalletDashboard"]
@@ -60,20 +60,26 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    Start(["Customer browses Shop & adds Variant to Session Cart"]) --> AuthCheck{"Authenticated?"}
-    AuthCheck -- No --> Login["Redirect to Login / Register (routes/auth.php)"]
+    Start(["Customer browses Shop"]) --> Entry{"Add to bag or Order now?"}
+    Entry -- "Add to bag" --> AuthCheck{"Signed in?"}
+    AuthCheck -- No --> Login["Email -> 6-digit emailed code (routes/auth.php, EmailLogin)"]
+    Login --> Checkout
     AuthCheck -- Yes --> Checkout["POST /checkout (CheckoutController@store)"]
+    Entry -- "Order now" --> OrderNow["POST /order-now (OrderNowController)\nguests also enter name + email; guests pay COD only"]
 
-    Checkout --> Quote["PrintletApiService::createQuote (POST /quotes)"]
-    Quote -->|"Quote ID + Shipping Cost"| PlaceExt["PrintletApiService::createOrder (POST /orders)"]
-    PlaceExt --> SaveDB["DB Transaction: Create Order + OrderItems + Clear Cart"]
+    Checkout --> Flow{"CheckoutFlow::begin\nCOD from a phone the customer\nhas not verified?"}
+    OrderNow --> Flow
+    Flow -- Yes --> WaCode["WhatsApp code (PhoneVerification -> Meta Cloud API)\nGET/POST /checkout/verify-phone"]
+    WaCode -->|"code ok; guest: create User + Customer, sign in"| SaveDB
+    Flow -- No --> SaveDB["PlaceOrder: Order + OrderItems (frozen snapshot)\ncart cleared (cart checkout only)"]
 
-    SaveDB --> CreatedEvt["OrderObserver::created -> Queue 'confirmed' email"]
+    SaveDB --> CreatedEvt["OrderObserver::created -> queue 'confirmed' email\n(+ one-time sign-in link for never-signed-in accounts)"]
     SaveDB --> MethodBranch{"Payment Method?"}
 
     %% Payment branches
-    MethodBranch -- "cod" --> CodPending["status: pending_verification\npayment_status: unpaid"]
-    CodPending -->|"Admin: POST /admin/orders/{order}/verify-cod"| VerifyCod["PrintletApiService::verifyCodOrder\nstatus: processing, payment_status: verified"]
+    MethodBranch -- "cod" --> CodPending["status: pending_verification\npayment_status: unpaid\nSubmitOrderToPrintletJob (quote -> order)"]
+    CodPending -->|"phone verified by WhatsApp: VerifyCodOrderJob"| VerifyCod["CodVerifier: setCodVerification\nstatus: processing, payment_status: verified"]
+    CodPending -->|"legacy / unverified phone: Admin POST /admin/orders/{order}/verify-cod"| VerifyCod
 
     MethodBranch -- "instapay" --> InstaPending["status: pending_payment\npayment_status: unpaid"]
     InstaPending -->|"Customer submits reference\nPOST /order/{order}/instapay-reference"| InstaRef["Saved payment_reference"]

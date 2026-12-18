@@ -2,32 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use App\Jobs\Printlet\SubmitOrderToPrintletJob;
+use App\Http\Requests\CheckoutDetailsRequest;
 use App\Models\Order;
-use App\Models\OrderItem;
-use App\Models\PricingSetting;
 use App\Services\Cart;
-use App\Services\PaymentService;
-use App\Services\Pricing\PricingCalculator;
-use App\Services\Printlet\PrintletConfig;
+use App\Services\Checkout\CheckoutFlow;
+use App\Support\EgyptianPhone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
- * Storefront checkout. Creates the local order only; handing it to Printlet for fulfillment is a
- * separate step (see Order::isPendingSubmission()) so a checkout never depends on an external call.
+ * Storefront cart checkout. Orders are created by PlaceOrder (local only; Printlet submission is queued),
+ * through CheckoutFlow, which asks first-time cash-on-delivery phones for a WhatsApp code.
  */
 class CheckoutController extends Controller
 {
-    public function __construct(
-        protected PaymentService $paymentService
-    ) {}
-
     /**
      * Display the checkout view with cart contents and payment methods.
      */
@@ -51,184 +42,59 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Create the local order from the cart. Safe to submit twice: the same submit token returns
-     * the order it already created.
+     * Place the cart as an order. A cash-on-delivery order from a phone the customer has not verified
+     * yet first goes through a WhatsApp code (see CheckoutFlow).
      */
-    public function store(Request $request): RedirectResponse
+    public function store(CheckoutDetailsRequest $request, CheckoutFlow $flow): RedirectResponse
     {
-        $user = Auth::user();
-        $customer = $user?->customer;
+        $customer = Auth::user()?->customer;
 
         if (! $customer) {
             return redirect()->route('login')->with('error', 'Please log in to place an order.');
         }
 
-        if ($request->input('payment_method') === 'cash_on_delivery') {
-            $request->merge(['payment_method' => 'cod']);
-        }
-
-        $request->merge([
-            'name' => $request->input('name', $user->name),
-            'email' => $request->input('email', $user->email),
-        ]);
-
-        $validated = $request->validate([
-            'payment_method' => 'required|string|in:cod,instapay',
-            'payment_reference' => 'nullable|string|max:255',
-            'submit_token' => 'required|uuid',
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'phone' => ['required', 'string', 'max:50', 'regex:/^\+?[0-9][0-9\s\-]{7,}$/'],
-            'address_line_1' => 'required|string|max:500',
-            'city_id' => 'required|string|in:'.implode(',', array_keys(config('shop.cities', []))),
-            'notes' => 'nullable|string|max:1000',
-        ]);
-
-        $existing = Order::where('submit_token', $validated['submit_token'])->where('customer_id', $customer->id)->first();
+        // A repeated submit returns the order the first one created.
+        $existing = $customer->orders()->where('submit_token', $request->input('submit_token'))->first();
         if ($existing) {
             return redirect()->route('order.confirmation', $existing);
         }
 
-        $items = Cart::items();
-        if ($items->isEmpty()) {
+        if (Cart::items()->isEmpty()) {
             return redirect()->route('cart.index')->with('error', 'Your cart is empty or contains items that are no longer available.');
         }
 
-        $cityName = config('shop.cities')[$validated['city_id']];
-        $customer->update(['phone' => $validated['phone'], 'address' => $cityName.', '.$validated['address_line_1']]);
-
-        $shipping = (float) config('shop.flat_shipping', 0);
-        $itemTotal = (float) $items->sum('line_total');
-        $paymentMethod = $validated['payment_method'];
-
-        $order = DB::transaction(function () use ($customer, $items, $validated, $shipping, $itemTotal, $paymentMethod, $cityName) {
-            $order = Order::create([
-                'customer_id' => $customer->id,
-                'merchant_order_id' => (string) Str::uuid(),
-                'submit_token' => $validated['submit_token'],
-                'status' => $paymentMethod === 'cod' ? 'pending_verification' : 'pending_payment',
-                'total_price' => $itemTotal + $shipping,
-                'shipping_amount' => $shipping,
-                'payment_method' => $paymentMethod,
-                // Payment is only ever confirmed by an explicit admin verification, never at checkout.
-                'payment_status' => 'unpaid',
-                'payment_reference' => $validated['payment_reference'] ?? null,
-                'notes' => $validated['notes'] ?? null,
-                'recipient' => [
-                    'name' => $validated['name'],
-                    'email' => $validated['email'],
-                    'phone' => $validated['phone'],
-                    'address_line_1' => $validated['address_line_1'],
-                    'city' => $validated['city_id'],
-                    'city_name' => $cityName,
-                    'country' => 'EG',
-                ],
-            ]);
-
-            $this->createItems($order, $items);
-
-            return $order;
-        });
-
-        Cart::clear();
-
-        // COD orders go to Printlet straight away (verified afterwards); Instapay waits for payment verification.
-        if ($order->payment_method === 'cod' && app(PrintletConfig::class)->isConfigured()) {
-            SubmitOrderToPrintletJob::dispatch($order->id)->afterCommit();
-        }
-
-        $successMessage = match ($order->payment_method) {
-            'instapay' => 'Order #'.$order->id.' placed successfully! Please complete your Instapay transfer below.',
-            default => 'Order #'.$order->id.' placed successfully! Our team will contact you to verify your order before delivery.',
-        };
-
-        return redirect()->route('order.confirmation', $order)->with('success', $successMessage);
+        return $flow->begin($request, [
+            'source' => CheckoutFlow::SOURCE_CART,
+            'details' => $request->details(),
+        ]);
     }
 
     /**
-     * Snapshot each cart line with its frozen price breakdown and fulfillment configuration.
-     *
-     * @param  Collection<int, array<string, mixed>>  $items
+     * The WhatsApp code step of a pending checkout.
      */
-    protected function createItems(Order $order, Collection $items): void
+    public function showPhoneVerification(Request $request, CheckoutFlow $flow): View|RedirectResponse
     {
-        $settings = PricingSetting::current();
-        $calculator = app(PricingCalculator::class);
-        $runId = (string) Str::uuid();
+        $pending = $flow->pending($request);
 
-        foreach ($items->values() as $index => $item) {
-            $variant = $item['variant'];
-            $listing = $item['listing'];
-            $design = $item['design'];
-
-            [$artistMinProfit, $artistMaxProfit] = $listing->effectiveArtistProfitRange();
-
-            // Interpolate across every costed sibling variant, matching RepriceListing.
-            $costs = $listing->variants()
-                ->whereNotNull('print_cost')
-                ->pluck('print_cost', 'id')
-                ->map(fn ($cost) => (float) $cost)
-                ->all();
-
-            $breakdown = $calculator->calculate(
-                costsByVariantId: $costs,
-                artistMinProfit: $artistMinProfit,
-                artistMaxProfit: $artistMaxProfit,
-                platformPercent: (float) $settings->platform_percent,
-                platformFixedFeePerItem: (float) $settings->platform_fixed_fee_per_item,
-                roundingStep: (float) $settings->rounding_step
-            )[$variant->id] ?? null;
-
-            OrderItem::create([
-                'order_id' => $order->id,
-                'listing_id' => $listing->id,
-                'listing_variant_id' => $variant->id,
-                'design_id' => $design->id,
-                'merchant_line_id' => 'line-'.$runId.'-'.$index,
-                'artist_id' => $design->user_id,
-                'quantity' => $item['quantity'],
-                // The customer was charged the listing price; snapshot exactly that.
-                'unit_price' => (float) $variant->price,
-                'print_cost' => $breakdown ? $breakdown->printCost : (float) $variant->print_cost,
-                'artist_profit' => $breakdown ? $breakdown->artistProfit : 0.00,
-                'platform_cut' => $breakdown ? $breakdown->platformCut : 0.00,
-                'platform_fixed_fee' => $breakdown ? $breakdown->platformFixedFee : (float) $settings->platform_fixed_fee_per_item,
-                'customizations' => [
-                    'title' => $item['title'],
-                    'variant_label' => $item['variant_label'],
-                    'sku' => $variant->catalogVariant->sku,
-                    'phone_model' => $item['phone_model'],
-                ],
-                'printlet_configuration' => $this->configurationSnapshot($item),
-            ]);
+        if ($pending === null) {
+            return redirect()->route('cart.index');
         }
+
+        return view('checkout-verify-phone', ['phone' => EgyptianPhone::display($pending['details']['phone']), 'pending' => $pending]);
     }
 
-    /**
-     * The exact catalog references a fulfillment submission will use, frozen at purchase time.
-     *
-     * @param  array<string, mixed>  $item
-     * @return array<string, mixed>
-     */
-    protected function configurationSnapshot(array $item): array
+    public function verifyPhone(Request $request, CheckoutFlow $flow): RedirectResponse
     {
-        $variant = $item['variant'];
-        $listing = $item['listing'];
-        $listing->loadMissing('printAreas.printArea', 'printAreas.technique');
+        $validated = $request->validate(['code' => ['required', 'string', 'max:12']]);
 
-        return [
-            'variant' => [
-                'id' => $variant->catalogVariant->printlet_id,
-                'revision' => $variant->catalogVariant->revision,
-            ],
-            'phone_model' => $item['phone_model'],
-            'print_areas' => $listing->printAreas->map(fn ($area) => [
-                'print_area' => ['id' => $area->printArea->printlet_id, 'revision' => $area->printArea->revision],
-                'technique' => ['id' => $area->technique->printlet_id, 'revision' => $area->technique->revision],
-                'placement_preset' => $area->placement_preset,
-            ])->all(),
-            'design_id' => $item['design']->id,
-        ];
+        return $flow->verify($request, preg_replace('/\D/', '', $validated['code']) ?? '');
+    }
+
+    public function resendPhoneCode(Request $request, CheckoutFlow $flow): RedirectResponse
+    {
+        $flow->resend($request);
+
+        return redirect()->route('checkout.verify-phone')->with('status', 'We sent you a new code on WhatsApp.');
     }
 
     /**

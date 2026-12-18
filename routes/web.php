@@ -9,6 +9,7 @@ use App\Http\Controllers\ArtistApplicationController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OrderNowController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WebhookController;
@@ -68,6 +69,20 @@ Route::middleware('throttle:cart')->group(function () {
     Route::post('/cart', [CartController::class, 'add'])->name('cart.add');
     Route::patch('/cart/{lineKey}', [CartController::class, 'update'])->name('cart.update');
     Route::delete('/cart/{lineKey}', [CartController::class, 'remove'])->name('cart.remove');
+});
+
+// "Order now": buy one line from its listing page; guests get an account once their phone is verified.
+Route::get('/order-now', [OrderNowController::class, 'show'])->name('order-now.show');
+Route::middleware('throttle:checkout')->group(function () {
+    Route::post('/order-now/start', [OrderNowController::class, 'start'])->name('order-now.start');
+    Route::post('/order-now', [OrderNowController::class, 'store'])->name('order-now.store');
+});
+
+// WhatsApp code step of a pending cash-on-delivery checkout (also used by guests ordering now).
+Route::middleware('throttle:checkout')->group(function () {
+    Route::get('/checkout/verify-phone', [CheckoutController::class, 'showPhoneVerification'])->name('checkout.verify-phone')->withoutMiddleware('throttle:checkout');
+    Route::post('/checkout/verify-phone', [CheckoutController::class, 'verifyPhone']);
+    Route::post('/checkout/verify-phone/resend', [CheckoutController::class, 'resendPhoneCode'])->name('checkout.verify-phone.resend');
 });
 
 // Authenticated customer routes

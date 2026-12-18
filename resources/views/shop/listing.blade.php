@@ -60,7 +60,13 @@
                         <span class="text-2xl font-semibold text-gallery-charcoal">EGP <span x-text="parseFloat(prices[variant]).toFixed(2)"></span></span>
                     </div>
 
-                    <button type="submit" class="btn-solid w-full">Add to bag</button>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button type="submit" class="btn-solid w-full">Add to bag</button>
+                        <button type="submit" formaction="{{ route('order-now.start') }}" class="w-full border border-gallery-charcoal text-gallery-charcoal rounded-md px-4 py-2.5 text-sm font-semibold uppercase tracking-wider hover:bg-gallery-charcoal hover:text-white transition-colors">Order now</button>
+                    </div>
+                    @guest
+                        <p class="text-xs text-gallery-muted text-center">No account needed — pay cash on delivery.</p>
+                    @endguest
                 </form>
 
                 @if($siblings->isNotEmpty())
