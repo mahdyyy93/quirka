@@ -29,6 +29,8 @@ class PersistentCartTest extends TestCase
             'name' => $user->name,
             'email' => $user->email,
             'address' => 'Cairo',
+            'phone' => '+201012345678',
+            'phone_verified_at' => now(),
         ]);
 
         return $user;

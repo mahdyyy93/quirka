@@ -32,10 +32,11 @@
                         <div class="mb-4">
                             <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number <span class="text-red-500">*</span></label>
                             <input type="text" id="phone" name="phone" required
-                                value="{{ old('phone', $customer?->phone) }}"
+                                value="{{ old('phone', $customer?->phone ? \App\Support\EgyptianPhone::display($customer->phone) : '') }}"
                                 class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 @error('phone') border-red-400 @enderror"
-                                placeholder="+20 100 000 0000">
+                                placeholder="010 1234 5678" inputmode="tel" autocomplete="tel">
                             @error('phone') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                            <p class="text-xs text-gray-400 mt-1">First cash-on-delivery order to this number? We'll send a code on WhatsApp to confirm it.</p>
                         </div>
 
                         <div class="mb-4">

@@ -6,6 +6,7 @@ use App\Contracts\PrintletClient;
 use App\Enums\OrderStatus;
 use App\Jobs\Printlet\CommitFulfillmentPaymentJob;
 use App\Jobs\Printlet\SubmitOrderToPrintletJob;
+use App\Jobs\Printlet\VerifyCodOrderJob;
 use App\Models\CatalogCountry;
 use App\Models\CatalogShippingMethod;
 use App\Models\Customer;
@@ -60,9 +61,10 @@ class OrderSubmissionTest extends TestCase
     }
 
     /**
-     * Place a real checkout (cost 100 × 2 = 200 items) and return the order.
+     * Place a real checkout (cost 100 × 2 = 200 items) and return the order. Unless $phoneVerified, the order
+     * looks like one placed before WhatsApp verification existed, so COD still needs an admin.
      */
-    private function placeOrder(string $method = 'cod'): Order
+    private function placeOrder(string $method = 'cod', bool $phoneVerified = false): Order
     {
         // Checkout must not auto-submit here: each test runs the job itself.
         $configured = app(PrintletConfig::class);
@@ -72,7 +74,7 @@ class OrderSubmissionTest extends TestCase
         $listing->design->update(['printlet_artwork_id' => 'art_9', 'artwork_revision' => 3, 'artwork_status' => 'ready']);
 
         $user = User::factory()->create(['role' => 'customer']);
-        Customer::create(['user_id' => $user->id, 'name' => $user->name, 'email' => $user->email]);
+        Customer::create(['user_id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'phone' => '+201012345678', 'phone_verified_at' => now()]);
 
         $this->actingAs($user)->postJson(route('cart.add'), ['quantity' => 2, 'listing_variant_id' => $variant->id])->assertOk();
         $this->post(route('checkout.store'), [
@@ -85,7 +87,13 @@ class OrderSubmissionTest extends TestCase
 
         $this->app->instance(PrintletConfig::class, $configured);
 
-        return Order::firstOrFail();
+        $order = Order::firstOrFail();
+
+        if (! $phoneVerified) {
+            $order->update(['phone_verified_at' => null]);
+        }
+
+        return $order;
     }
 
     public function test_cod_order_is_quoted_then_ordered_with_the_configured_items_and_artwork(): void
@@ -214,6 +222,40 @@ class OrderSubmissionTest extends TestCase
         $this->assertSame(OrderStatus::PROCESSING, $order->status);
         $this->assertSame(2, $order->printlet_resource_version);
         Queue::assertPushed(CommitFulfillmentPaymentJob::class);
+    }
+
+    public function test_cod_orders_from_a_whatsapp_verified_phone_are_verified_with_printlet_after_submission(): void
+    {
+        Queue::fake([CommitFulfillmentPaymentJob::class]);
+        FulfillmentSetting::current()->update(['auto_commit_cod' => true]);
+        $order = $this->placeOrder('cod', phoneVerified: true);
+        $this->printlet->on('setCodVerification', fn ($key, $id, $status, $reference) => new PrintletOrder($id, $order->merchant_order_id, 'accepted', 'not_committed', 'test', 2));
+
+        SubmitOrderToPrintletJob::dispatchSync($order->id);
+        VerifyCodOrderJob::dispatchSync($order->id);
+
+        $calls = $this->printlet->callsTo('setCodVerification');
+        $this->assertCount(1, $calls);
+        [, $id, $status, $reference] = $calls[0];
+        $this->assertSame(['po_1', 'verified', 'whatsapp-'.$order->merchant_order_id], [$id, $status, $reference]);
+
+        $order->refresh();
+        $this->assertSame('verified', $order->payment_status);
+        $this->assertSame(OrderStatus::PROCESSING, $order->status);
+        Queue::assertPushed(CommitFulfillmentPaymentJob::class);
+    }
+
+    public function test_a_failed_automatic_cod_verification_is_left_for_an_admin(): void
+    {
+        $order = $this->placeOrder('cod', phoneVerified: true);
+        $this->printlet->on('setCodVerification', fn () => throw new PrintletException('Order not verifiable.', 422, 'invalid_state'));
+
+        SubmitOrderToPrintletJob::dispatchSync($order->id);
+
+        $order->refresh();
+        $this->assertSame('unpaid', $order->payment_status);
+        $this->assertSame(OrderStatus::PENDING_VERIFICATION, $order->status);
+        $this->assertStringContainsString('Automatic COD verification failed', (string) $order->submission_error);
     }
 
     public function test_prepaid_order_is_committed_from_the_wallet_with_the_current_resource_version_when_enabled(): void

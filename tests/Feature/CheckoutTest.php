@@ -31,6 +31,8 @@ class CheckoutTest extends TestCase
             'name' => $user->name,
             'email' => $user->email,
             'address' => '123 Nile Corniche, Cairo, Egypt',
+            'phone' => '+201012345678',
+            'phone_verified_at' => now(),
         ]);
 
         return [$user, $customer];
@@ -79,7 +81,7 @@ class CheckoutTest extends TestCase
         $this->assertTrue($order->isPendingSubmission());
         $this->assertNotNull($order->merchant_order_id);
         $this->assertSame('city_cairo', $order->recipient['city']);
-        $this->assertSame('01012345678', $order->recipient['phone']);
+        $this->assertSame('+201012345678', $order->recipient['phone']);
         $this->assertEquals(310.00, (float) $order->total_price);
 
         $item = $order->items->first();

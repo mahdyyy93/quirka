@@ -70,6 +70,13 @@ Route::middleware('throttle:cart')->group(function () {
     Route::delete('/cart/{lineKey}', [CartController::class, 'remove'])->name('cart.remove');
 });
 
+// WhatsApp code step of a pending cash-on-delivery checkout (also used by guests ordering now).
+Route::middleware('throttle:checkout')->group(function () {
+    Route::get('/checkout/verify-phone', [CheckoutController::class, 'showPhoneVerification'])->name('checkout.verify-phone')->withoutMiddleware('throttle:checkout');
+    Route::post('/checkout/verify-phone', [CheckoutController::class, 'verifyPhone']);
+    Route::post('/checkout/verify-phone/resend', [CheckoutController::class, 'resendPhoneCode'])->name('checkout.verify-phone.resend');
+});
+
 // Authenticated customer routes
 Route::middleware('auth')->group(function () {
     // Checkout — POST processes the order. Placing an order needs a verified email and is rate limited.

@@ -22,7 +22,8 @@ use Illuminate\Queue\SerializesModels;
 /**
  * Hands a local order to Printlet: createQuote (recipient + configured items), a margin guard against
  * the price snapshot, then createOrder from the validated quote. Instapay orders are only sent once
- * payment has been verified; COD orders are sent immediately and verified afterwards.
+ * payment has been verified; COD orders are sent immediately and verified afterwards (automatically when
+ * the customer proved the phone by WhatsApp code, see VerifyCodOrderJob).
  */
 class SubmitOrderToPrintletJob implements ShouldQueue
 {
@@ -76,6 +77,10 @@ class SubmitOrderToPrintletJob implements ShouldQueue
 
             if (FulfillmentSetting::current()->auto_commit_prepaid && $order->payment_method !== 'cod') {
                 CommitFulfillmentPaymentJob::dispatch($order->id);
+            }
+
+            if ($order->payment_method === 'cod' && $order->phone_verified_at !== null) {
+                VerifyCodOrderJob::dispatch($order->id);
             }
         } catch (PrintletException $e) {
             $this->handlePrintletFailure($e, fn (PrintletException $e) => $this->hold($order, 'Printlet submission failed ['.($e->errorCode ?? 'error').']: '.$e->getMessage().($e->requestId ? " (request {$e->requestId})" : '')));
