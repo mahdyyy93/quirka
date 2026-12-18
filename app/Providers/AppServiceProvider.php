@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\PrintletClient;
+use App\Contracts\WhatsAppClient;
 use App\Models\ArtistPricingProfile;
 use App\Models\Listing;
 use App\Models\PricingSetting;
@@ -17,6 +18,9 @@ use App\Services\Printlet\Events\WebhookVerifier;
 use App\Services\Printlet\HttpPrintletClient;
 use App\Services\Printlet\PrintletConfig;
 use App\Services\Printlet\UnavailablePrintletClient;
+use App\Services\WhatsApp\MetaWhatsAppClient;
+use App\Services\WhatsApp\UnavailableWhatsAppClient;
+use App\Services\WhatsApp\WhatsAppConfig;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\DevCommands;
@@ -44,6 +48,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PrintletClient::class, fn ($app) => $app->make(PrintletConfig::class)->isConfigured()
             ? new HttpPrintletClient($app->make(PrintletConfig::class))
             : new UnavailablePrintletClient);
+
+        $this->app->singleton(WhatsAppConfig::class, fn () => WhatsAppConfig::fromConfig());
+
+        $this->app->bind(WhatsAppClient::class, fn ($app) => $app->make(WhatsAppConfig::class)->isConfigured()
+            ? new MetaWhatsAppClient($app->make(WhatsAppConfig::class))
+            : new UnavailableWhatsAppClient);
 
         $this->app->singleton(PaymentService::class, function () {
             $service = new PaymentService;
