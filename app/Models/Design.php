@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -20,11 +21,7 @@ use Illuminate\Support\Str;
 class Design extends Model
 {
     /** @use HasFactory<DesignFactory> */
-    use HasFactory;
-
-    public const DISK = 'local';
-
-    public const PREVIEW_DISK = 'public';
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'user_id',
@@ -42,6 +39,7 @@ class Design extends Model
         'rejection_reason',
         'is_featured',
         'featured_order',
+        'deactivated_at',
         'printlet_artwork_id',
         'artwork_revision',
         'artwork_status',
@@ -65,12 +63,25 @@ class Design extends Model
             'rights_attested_at' => 'immutable_datetime',
             'is_featured' => 'boolean',
             'featured_order' => 'integer',
+            'deactivated_at' => 'immutable_datetime',
             'artwork_revision' => 'integer',
             'artwork_warnings' => 'array',
             'width' => 'integer',
             'height' => 'integer',
             'bytes' => 'integer',
         ];
+    }
+
+    /** Private disk holding the untouched originals. */
+    public static function disk(): string
+    {
+        return config('filesystems.design_originals');
+    }
+
+    /** Public disk holding the web previews. */
+    public static function previewDisk(): string
+    {
+        return config('filesystems.public_media');
     }
 
     protected static function booted(): void
@@ -88,7 +99,7 @@ class Design extends Model
         $slug = $base;
         $counter = 1;
 
-        while (static::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+        while (static::withTrashed()->where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
             $slug = "{$base}-{$counter}";
             $counter++;
         }
@@ -162,22 +173,35 @@ class Design extends Model
         return $this->status === DesignStatus::APPROVED;
     }
 
+    public function isDeactivated(): bool
+    {
+        return $this->deactivated_at !== null;
+    }
+
+    /**
+     * Whether shoppers may see the design at all; its listings still need a priced variant.
+     */
+    public function isOnSale(): bool
+    {
+        return $this->isApproved() && ! $this->isDeactivated() && ! $this->trashed();
+    }
+
     /**
      * Web-sized preview for the storefront; the untouched original stays on the private disk.
      */
     public function imageUrl(): string
     {
         return $this->preview_path
-            ? Storage::disk(self::PREVIEW_DISK)->url($this->preview_path)
+            ? Storage::disk(self::previewDisk())->url($this->preview_path)
             : asset('favicon.svg');
     }
 
     public function deleteFiles(): void
     {
-        Storage::disk(self::DISK)->delete($this->original_path);
+        Storage::disk(self::disk())->delete($this->original_path);
 
         if ($this->preview_path) {
-            Storage::disk(self::PREVIEW_DISK)->delete($this->preview_path);
+            Storage::disk(self::previewDisk())->delete($this->preview_path);
         }
     }
 

@@ -30,7 +30,8 @@ class PollArtworkJob implements ShouldQueue
 
     public function handle(PrintletClient $client): void
     {
-        $design = Design::find($this->designId);
+        // A deleted design may still have orders waiting for its artwork.
+        $design = Design::withTrashed()->find($this->designId);
 
         if (! $design || ! $design->printlet_artwork_id) {
             return;

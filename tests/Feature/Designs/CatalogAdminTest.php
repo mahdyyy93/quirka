@@ -3,6 +3,7 @@
 namespace Tests\Feature\Designs;
 
 use App\Livewire\Admin\CatalogManager;
+use App\Livewire\Admin\DesignModeration;
 use App\Livewire\Admin\ListingCosts;
 use App\Models\CatalogProduct;
 use App\Models\ListingVariant;
@@ -76,5 +77,20 @@ class CatalogAdminTest extends TestCase
         $this->assertGreaterThan(150.00, (float) $variant->price);
         $this->assertSame(ListingVariant::COST_SOURCE_MANUAL, $variant->cost_source);
         $this->assertTrue($listing->fresh()->isLive());
+    }
+
+    public function test_moderation_warns_about_approved_designs_until_a_variant_is_priced(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        [$listing, $variants] = $this->makeLiveListing();
+        $variants[0]->update(['print_cost' => null, 'price' => null]);
+
+        Livewire::actingAs($admin)->test(DesignModeration::class)
+            ->assertSee('Needs print cost')
+            ->assertSee($listing->design->title);
+
+        $variants[0]->update(['print_cost' => 100, 'price' => 155]);
+
+        Livewire::actingAs($admin)->test(DesignModeration::class)->assertDontSee('Needs print cost');
     }
 }

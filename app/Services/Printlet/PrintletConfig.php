@@ -36,6 +36,8 @@ final class PrintletConfig
             allowLive: (bool) ($config['allow_live'] ?? false),
             countryCode: strtoupper((string) ($config['country_code'] ?? 'EG')),
             requireReadyArtwork: (bool) ($config['require_ready_artwork'] ?? false),
+            connectTimeout: (int) ($config['connect_timeout'] ?? 15),
+            timeout: (int) ($config['timeout'] ?? 60),
         );
     }
 

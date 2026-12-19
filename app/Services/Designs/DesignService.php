@@ -40,8 +40,8 @@ class DesignService
         $originalPath = 'designs/'.Str::uuid().'.'.$extension;
         $previewPath = 'design-previews/'.Str::uuid().'.jpg';
 
-        Storage::disk(Design::DISK)->putFileAs(dirname($originalPath), $file, basename($originalPath));
-        Storage::disk(Design::PREVIEW_DISK)->put($previewPath, $this->renderPreview($file->getRealPath()));
+        Storage::disk(Design::disk())->putFileAs(dirname($originalPath), $file, basename($originalPath));
+        Storage::disk(Design::previewDisk())->put($previewPath, $this->renderPreview($file->getRealPath()));
 
         return DB::transaction(function () use ($artist, $data, $originalPath, $previewPath, $mime, $width, $height, $file) {
             $design = Design::create([
@@ -62,6 +62,39 @@ class DesignService
 
             return $design;
         });
+    }
+
+    /**
+     * The slug is left alone so links to the design keep working.
+     *
+     * @param  array{title: string, description: ?string}  $data
+     */
+    public function updateDetails(Design $design, array $data): Design
+    {
+        $design->update(['title' => $data['title'], 'description' => $data['description']]);
+
+        return $design;
+    }
+
+    /**
+     * Take a design off sale without losing its approval or products.
+     */
+    public function deactivate(Design $design): void
+    {
+        $design->update(['deactivated_at' => now()]);
+    }
+
+    public function reactivate(Design $design): void
+    {
+        $design->update(['deactivated_at' => null]);
+    }
+
+    /**
+     * Soft delete: files and listings are kept because past and pending orders refer to them.
+     */
+    public function delete(Design $design): void
+    {
+        $design->delete();
     }
 
     public function submit(Design $design, User $actor): Design

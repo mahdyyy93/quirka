@@ -68,7 +68,7 @@ class OrderItem extends Model
      */
     public function design(): BelongsTo
     {
-        return $this->belongsTo(Design::class);
+        return $this->belongsTo(Design::class)->withTrashed();
     }
 
     /**

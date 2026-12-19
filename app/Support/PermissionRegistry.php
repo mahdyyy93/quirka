@@ -123,6 +123,7 @@ class PermissionRegistry
                 'designs.view',
                 'designs.create',
                 'designs.edit',
+                'designs.delete',
                 'orders.view',
                 'artist.wallet',
                 'artist.pricing',

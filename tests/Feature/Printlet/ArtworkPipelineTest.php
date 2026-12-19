@@ -39,7 +39,7 @@ class ArtworkPipelineTest extends TestCase
     {
         parent::setUp();
 
-        Storage::fake(Design::DISK);
+        Storage::fake(Design::disk());
         Http::fake(['upload.test/*' => Http::response('', 200)]);
 
         $test = $this;
@@ -78,7 +78,7 @@ class ArtworkPipelineTest extends TestCase
     private function design(): Design
     {
         $design = Design::factory()->submitted()->create(['original_path' => 'designs/a.png']);
-        Storage::disk(Design::DISK)->put('designs/a.png', 'PNGBYTES');
+        Storage::disk(Design::disk())->put('designs/a.png', 'PNGBYTES');
 
         return $design;
     }
@@ -136,7 +136,7 @@ class ArtworkPipelineTest extends TestCase
     public function test_oversized_original_fails_permanently_without_calling_put(): void
     {
         $design = $this->design();
-        Storage::disk(Design::DISK)->put('designs/a.png', str_repeat('x', 1_000_001));
+        Storage::disk(Design::disk())->put('designs/a.png', str_repeat('x', 1_000_001));
 
         UploadDesignArtworkJob::dispatchSync($design->id);
 

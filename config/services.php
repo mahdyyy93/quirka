@@ -40,6 +40,10 @@ return [
         'api_key' => env('PRINTLET_API_KEY'),
         'webhook_secret' => env('PRINTLET_WEBHOOK_SECRET', ''),
 
+        // Seconds. Printlet's catalog endpoints can take 5-20 s, so the defaults are generous.
+        'connect_timeout' => (int) env('PRINTLET_CONNECT_TIMEOUT', 15),
+        'timeout' => (int) env('PRINTLET_TIMEOUT', 60),
+
         // A prnt_live_ key is refused unless this is true (see docs/PRINTLET.md).
         'allow_live' => (bool) env('PRINTLET_ALLOW_LIVE', false),
 

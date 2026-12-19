@@ -17,6 +17,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Upload Disks
+    |--------------------------------------------------------------------------
+    |
+    | Which disk holds artists' private originals, and which holds the public
+    | images (design previews and listing mockups). Local storage by default;
+    | point these at cloud disks in production.
+    |
+    */
+
+    'design_originals' => env('DESIGN_ORIGINALS_DISK', 'local'),
+
+    'public_media' => env('PUBLIC_MEDIA_DISK', 'public'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |
@@ -41,7 +56,8 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Relative, so images load on whatever host the site is opened with (the CSP blocks other http origins).
+            'url' => env('PUBLIC_STORAGE_URL', '/storage'),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

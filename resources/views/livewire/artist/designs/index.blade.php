@@ -17,6 +17,9 @@
                 <div class="p-4">
                     <div class="font-medium text-gray-900">{{ $design->title }}</div>
                     <span class="inline-block mt-2 px-2 py-0.5 text-xs border rounded-full {{ $design->status->badgeClasses() }}">{{ $design->status->label() }}</span>
+                    @if ($design->isDeactivated())
+                        <span class="inline-block mt-2 text-xs text-gray-500">{{ $design->user_id === auth()->id() ? 'Deactivated' : '(deactivated by artist)' }}</span>
+                    @endif
                     <div class="mt-2 text-xs text-gray-500">{{ $design->listings->count() }} {{ Str::plural('product', $design->listings->count()) }}</div>
                 </div>
             </a>

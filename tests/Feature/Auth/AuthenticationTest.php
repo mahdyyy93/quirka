@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Mail\LoginCode;
 use App\Models\User;
 use App\Services\Auth\EmailLogin;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -31,6 +32,18 @@ class AuthenticationTest extends TestCase
         });
 
         return (string) $code;
+    }
+
+    public function test_local_environment_signs_in_without_a_code(): void
+    {
+        $this->app['env'] = 'local';
+        $this->withoutMiddleware(PreventRequestForgery::class);
+        $user = User::factory()->create();
+
+        $this->post('/login', ['email' => $user->email])->assertRedirect();
+
+        $this->assertAuthenticatedAs($user);
+        Mail::assertNothingSent();
     }
 
     public function test_login_screen_has_no_password_field(): void

@@ -29,8 +29,8 @@ class DesignWorkflowTest extends TestCase
         parent::setUp();
 
         $this->seed(RolesAndPermissionsSeeder::class);
-        Storage::fake(Design::DISK);
-        Storage::fake(Design::PREVIEW_DISK);
+        Storage::fake(Design::disk());
+        Storage::fake(Design::previewDisk());
     }
 
     public function test_artist_uploads_a_design_and_the_original_is_kept_untouched(): void
@@ -51,9 +51,9 @@ class DesignWorkflowTest extends TestCase
         $this->assertSame($artist->id, $design->user_id);
         $this->assertSame([800, 600], [$design->width, $design->height]);
         $this->assertSame('image/png', $design->mime);
-        Storage::disk(Design::DISK)->assertExists($design->original_path);
-        Storage::disk(Design::PREVIEW_DISK)->assertExists($design->preview_path);
-        $this->assertSame($file->getSize(), Storage::disk(Design::DISK)->size($design->original_path));
+        Storage::disk(Design::disk())->assertExists($design->original_path);
+        Storage::disk(Design::previewDisk())->assertExists($design->preview_path);
+        $this->assertSame($file->getSize(), Storage::disk(Design::disk())->size($design->original_path));
         $this->assertDatabaseHas('design_status_histories', ['design_id' => $design->id, 'to_status' => 'draft']);
     }
 
@@ -153,5 +153,14 @@ class DesignWorkflowTest extends TestCase
 
         CatalogProduct::whereKey($listing->catalog_product_id)->update(['is_enabled' => false]);
         $this->assertFalse($listing->fresh()->isLive());
+    }
+
+    public function test_local_preview_urls_are_relative_so_they_load_on_any_host(): void
+    {
+        config(['app.url' => 'http://localhost:8000']);
+
+        $design = new Design(['preview_path' => 'design-previews/a.jpg']);
+
+        $this->assertSame('/storage/design-previews/a.jpg', $design->imageUrl());
     }
 }

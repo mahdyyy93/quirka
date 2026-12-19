@@ -55,7 +55,7 @@ class CartHydrator
             }
 
             $listing = $variant->listing;
-            if (! $listing->is_active || ! $listing->design->isApproved() || ! $listing->design->isFulfillable() || ! $listing->catalogProduct->isSellable()) {
+            if (! $listing->is_active || ! $listing->design->isOnSale() || ! $listing->design->isFulfillable() || ! $listing->catalogProduct->isSellable()) {
                 continue;
             }
 

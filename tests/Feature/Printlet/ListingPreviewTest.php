@@ -27,7 +27,7 @@ class ListingPreviewTest extends TestCase
     {
         parent::setUp();
 
-        Storage::fake(ListingPreview::DISK);
+        Storage::fake(ListingPreview::disk());
         $this->printlet = new RecordingPrintletClient;
         $this->app->instance(PrintletClient::class, $this->printlet);
         $this->app->instance(PrintletConfig::class, new PrintletConfig('https://x.test', 'prnt_test_k'));
@@ -65,7 +65,7 @@ class ListingPreviewTest extends TestCase
         $preview = ListingPreview::firstOrFail()->fresh();
         $this->assertSame('ready', $preview->status);
         $this->assertTrue($preview->isReady());
-        Storage::disk(ListingPreview::DISK)->assertExists($preview->mockup_paths[0]);
+        Storage::disk(ListingPreview::disk())->assertExists($preview->mockup_paths[0]);
 
         $this->get(route('shop.listing', $listing))->assertOk()->assertSee(str_replace('/', '\\/', $preview->mockupUrls()[0]), false);
     }

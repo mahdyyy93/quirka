@@ -52,6 +52,8 @@ class ListingCosts extends Component
     protected function variants()
     {
         return ListingVariant::with(['listing.design', 'listing.catalogProduct', 'catalogVariant'])
+            ->where('is_active', true)
+            ->whereHas('listing.design', fn ($query) => $query->whereNull('deleted_at'))
             ->orderByRaw('print_cost IS NOT NULL')
             ->orderBy('id')
             ->get();

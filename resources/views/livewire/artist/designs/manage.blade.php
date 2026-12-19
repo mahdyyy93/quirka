@@ -8,34 +8,113 @@
         <div class="flex-1">
             <h2 class="text-xl font-bold text-gray-900">{{ $design->title }}</h2>
             <span class="inline-block mt-2 px-2 py-0.5 text-xs border rounded-full {{ $design->status->badgeClasses() }}">{{ $design->status->label() }}</span>
+            @if ($design->isDeactivated())
+                <span class="inline-block mt-2 text-xs text-gray-500">{{ $isOwner ? 'Deactivated: not on sale' : '(deactivated by artist)' }}</span>
+            @endif
             @if ($design->rejection_reason)
                 <p class="mt-2 text-sm text-rose-700">Reason: {{ $design->rejection_reason }}</p>
             @endif
             <p class="mt-2 text-xs text-gray-500">{{ $design->width }} × {{ $design->height }} px</p>
 
-            @if ($editable)
+            @if ($submittable)
                 <button wire:click="submitForReview" class="mt-4 px-4 py-2 bg-gray-900 text-white text-sm rounded-md">Submit for review</button>
                 @error('submit') <div class="text-xs text-red-600 mt-1">{{ $message }}</div> @enderror
                 @error('status') <div class="text-xs text-red-600 mt-1">{{ $message }}</div> @enderror
             @endif
+
+            <div class="mt-4 flex gap-4 text-sm">
+                @if ($isOwner && auth()->user()->can('designs.edit'))
+                    @if ($design->isDeactivated())
+                        <button wire:click="reactivate" class="text-emerald-700">Reactivate</button>
+                    @else
+                        <button wire:click="deactivate" class="text-gray-700">Deactivate</button>
+                    @endif
+                @endif
+                @can('designs.delete')
+                    <button wire:click="deleteDesign" wire:confirm="Delete this design? It will be removed from your designs and from the gallery. You cannot undo this yourself." class="text-red-600">Delete design</button>
+                @endcan
+            </div>
         </div>
     </div>
 
+    @can('designs.edit')
+        <form wire:submit="saveDetails" class="bg-white shadow rounded-lg p-6 space-y-3">
+            <h3 class="font-semibold text-gray-900">Details</h3>
+            <div>
+                <label class="block text-xs text-gray-600">Title</label>
+                <input type="text" wire:model="title" class="mt-1 block w-full rounded-md border-gray-300 sm:text-sm">
+                @error('title') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+            </div>
+            <div>
+                <label class="block text-xs text-gray-600">Description</label>
+                <textarea wire:model="description" rows="3" class="mt-1 block w-full rounded-md border-gray-300 sm:text-sm"></textarea>
+                @error('description') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+            </div>
+            <button type="submit" class="px-4 py-2 bg-gray-900 text-white text-sm rounded-md">Save details</button>
+        </form>
+    @endcan
+
     <div class="bg-white shadow rounded-lg p-6">
         <h3 class="font-semibold text-gray-900 mb-4">Products</h3>
+        @unless ($editable)
+            <p class="mb-3 text-xs text-gray-500">Products are locked while the design is awaiting review.</p>
+        @endunless
         <div class="divide-y">
             @forelse ($design->listings as $listing)
-                <div class="py-3 flex items-start justify-between gap-4">
-                    <div>
-                        <div class="text-sm font-medium text-gray-900">{{ $listing->catalogProduct->name }}</div>
-                        <div class="text-xs text-gray-500">
-                            @foreach ($listing->variants as $variant)
-                                {{ $variant->catalogVariant->label }}: {{ $variant->price ? number_format($variant->price, 2).' EGP' : 'awaiting cost' }}@if (! $loop->last) · @endif
-                            @endforeach
+                <div class="py-3" wire:key="listing-{{ $listing->id }}">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <div class="text-sm font-medium text-gray-900">{{ $listing->catalogProduct->name }}</div>
+                            <div class="text-xs text-gray-500">
+                                @foreach ($listing->variants->where('is_active', true) as $variant)
+                                    {{ $variant->catalogVariant->label }}: {{ $variant->price ? number_format($variant->price, 2).' EGP (you earn '.number_format($variant->artist_profit, 2).')' : 'awaiting cost' }}@if (! $loop->last) · @endif
+                                @endforeach
+                            </div>
                         </div>
+                        @if ($editable)
+                            <div class="flex gap-3">
+                                <button wire:click="editListing({{ $listing->id }})" class="text-xs text-gray-700">Edit</button>
+                                <button wire:click="removeListing({{ $listing->id }})" wire:confirm="Remove this product?" class="text-xs text-red-600">Remove</button>
+                            </div>
+                        @endif
                     </div>
-                    @if ($editable)
-                        <button wire:click="removeListing({{ $listing->id }})" wire:confirm="Remove this product?" class="text-xs text-red-600">Remove</button>
+
+                    @if ($editable && $editingListing?->id === $listing->id)
+                        <div class="mt-3 space-y-4 rounded-md bg-gray-50 p-4">
+                            <p class="text-xs text-gray-500">Changing a print area or technique clears prices until the print cost is confirmed again.</p>
+                            @include('livewire.artist.designs.partials.print-areas', ['product' => $editingListing->catalogProduct, 'model' => 'editAreas', 'state' => $editAreas])
+                            @error('areas') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+
+                            <fieldset>
+                                <legend class="text-xs text-gray-600">Sizes and colours on sale</legend>
+                                <div class="mt-1 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                    @foreach ($editingListing->catalogProduct->variants->where('is_active', true) as $catalogVariant)
+                                        <label class="flex items-center gap-2 text-sm text-gray-700" wire:key="variant-{{ $catalogVariant->id }}">
+                                            <input type="checkbox" value="{{ $catalogVariant->id }}" wire:model="editVariants" class="rounded border-gray-300">
+                                            {{ $catalogVariant->label }}
+                                        </label>
+                                    @endforeach
+                                </div>
+                                @error('variants') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+                            </fieldset>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-600">Min profit (EGP, empty for your default)</label>
+                                    <input type="number" step="0.5" wire:model="editMinProfit" class="mt-1 block w-full rounded-md border-gray-300 sm:text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-600">Max profit (EGP, empty for your default)</label>
+                                    <input type="number" step="0.5" wire:model="editMaxProfit" class="mt-1 block w-full rounded-md border-gray-300 sm:text-sm">
+                                </div>
+                            </div>
+                            @error('profit') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+
+                            <div class="flex gap-3">
+                                <button wire:click="saveListing" class="px-4 py-2 bg-gray-900 text-white text-sm rounded-md">Save product</button>
+                                <button wire:click="cancelEdit" class="text-sm text-gray-600">Cancel</button>
+                            </div>
+                        </div>
                     @endif
                 </div>
             @empty
@@ -57,27 +136,7 @@
             @error('catalogProductId') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
 
             @if ($selectedProduct)
-                @foreach ($selectedProduct->printAreas as $area)
-                    <div class="border rounded-md p-3">
-                        <label class="flex items-center gap-2 text-sm font-medium text-gray-700">
-                            <input type="checkbox" wire:model="areas.{{ $area->id }}.enabled" class="rounded border-gray-300">
-                            {{ $area->name }}
-                        </label>
-                        <div class="mt-2 grid grid-cols-2 gap-3">
-                            <select wire:model.live="areas.{{ $area->id }}.technique_id" class="rounded-md border-gray-300 sm:text-sm">
-                                @foreach ($area->techniques->where('is_active', true) as $technique)
-                                    <option value="{{ $technique->id }}">{{ $technique->name ?? 'Technique' }}</option>
-                                @endforeach
-                            </select>
-                            <select wire:model="areas.{{ $area->id }}.placement_preset" class="rounded-md border-gray-300 sm:text-sm">
-                                @php($selectedTechnique = $area->techniques->firstWhere('id', (int) ($areas[$area->id]['technique_id'] ?? 0)))
-                                @foreach ($selectedTechnique?->placement_presets ?? [] as $preset)
-                                    <option value="{{ $preset }}">{{ str_replace('_', ' ', $preset) }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-                @endforeach
+                @include('livewire.artist.designs.partials.print-areas', ['product' => $selectedProduct, 'model' => 'areas', 'state' => $areas])
                 @error('areas') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
 
                 <div class="grid grid-cols-2 gap-3">

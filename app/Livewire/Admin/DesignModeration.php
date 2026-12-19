@@ -56,6 +56,13 @@ class DesignModeration extends Component
                 ->where('status', DesignStatus::SUBMITTED->value)
                 ->oldest()
                 ->get(),
+            // Approved, yet hidden from the gallery because no variant has been costed.
+            'awaitingCost' => Design::approved()
+                ->whereNull('deactivated_at')
+                ->whereHas('listings.variants', fn ($query) => $query->where('is_active', true)->whereNull('print_cost'))
+                ->whereDoesntHave('listings.variants', fn ($query) => $query->whereNotNull('price'))
+                ->oldest()
+                ->get(),
         ]);
     }
 }

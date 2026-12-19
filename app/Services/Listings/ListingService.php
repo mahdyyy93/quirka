@@ -2,13 +2,17 @@
 
 namespace App\Services\Listings;
 
+use App\Jobs\Printlet\GenerateListingPreviewJob;
 use App\Models\CatalogPrintArea;
 use App\Models\CatalogProduct;
 use App\Models\CatalogTechnique;
 use App\Models\Design;
 use App\Models\Listing;
+use App\Models\ListingPreview;
 use App\Models\PricingSetting;
+use App\Services\Printlet\PrintletConfig;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class ListingService
@@ -57,6 +61,117 @@ class ListingService
             }
 
             return $listing;
+        });
+    }
+
+    /**
+     * Change where and how the design is printed on a product.
+     *
+     * Another print area or technique changes what printing costs, so costs and prices are cleared
+     * until an admin enters them again. Any change makes the mockups stale.
+     *
+     * @param  array<int, array{print_area_id: int, technique_id: int, placement_preset: string}>  $areas
+     */
+    public function updateProduct(Listing $listing, array $areas): void
+    {
+        $this->validateAreas($listing->catalogProduct, $areas);
+
+        $current = $listing->printAreas()->get()->map(fn ($area) => [
+            'print_area_id' => $area->catalog_print_area_id,
+            'technique_id' => $area->catalog_technique_id,
+            'placement_preset' => $area->placement_preset,
+        ]);
+        $chosen = collect($areas);
+
+        $printing = fn ($set) => $set->map(fn ($a) => $a['print_area_id'].':'.$a['technique_id'])->sort()->values()->all();
+        $layout = fn ($set) => $set->map(fn ($a) => $a['print_area_id'].':'.$a['technique_id'].':'.$a['placement_preset'])->sort()->values()->all();
+
+        if ($layout($current) === $layout($chosen)) {
+            return;
+        }
+
+        $costChanged = $printing($current) !== $printing($chosen);
+
+        DB::transaction(function () use ($listing, $areas, $costChanged) {
+            $listing->printAreas()->delete();
+
+            foreach ($areas as $area) {
+                $listing->printAreas()->create([
+                    'catalog_print_area_id' => $area['print_area_id'],
+                    'catalog_technique_id' => $area['technique_id'],
+                    'placement_preset' => $area['placement_preset'],
+                ]);
+            }
+
+            if ($costChanged) {
+                $listing->variants()->update([
+                    'print_cost' => null,
+                    'price' => null,
+                    'artist_profit' => null,
+                    'platform_cut' => null,
+                    'platform_fixed_fee' => null,
+                    'cost_quoted_at' => null,
+                ]);
+            }
+
+            $this->discardPreviews($listing);
+        });
+    }
+
+    /**
+     * Choose which of the product's sizes and colours are sold.
+     *
+     * @param  array<int, int>  $catalogVariantIds
+     */
+    public function setVariants(Listing $listing, array $catalogVariantIds): void
+    {
+        $offered = $listing->catalogProduct->variants()->where('is_active', true)->pluck('id');
+        $chosen = $offered->intersect($catalogVariantIds);
+
+        if ($chosen->isEmpty()) {
+            throw ValidationException::withMessages(['variants' => 'Keep at least one size or colour on sale.']);
+        }
+
+        DB::transaction(function () use ($listing, $offered, $chosen) {
+            foreach ($offered as $catalogVariantId) {
+                $on = $chosen->contains($catalogVariantId);
+                $variant = $listing->variants()->where('catalog_variant_id', $catalogVariantId)->first();
+
+                if ($variant) {
+                    $variant->update(['is_active' => $on]);
+                } elseif ($on) {
+                    $listing->variants()->create(['catalog_variant_id' => $catalogVariantId]);
+                }
+            }
+        });
+    }
+
+    /**
+     * Set this product's earnings range, or clear it to follow the artist's default.
+     * ListingPricingObserver reprices the listing.
+     */
+    public function setProfit(Listing $listing, ?float $minProfit, ?float $maxProfit): void
+    {
+        $this->validateProfitRange($minProfit, $maxProfit);
+
+        $listing->update(['artist_min_profit' => $minProfit, 'artist_max_profit' => $maxProfit]);
+    }
+
+    protected function discardPreviews(Listing $listing): void
+    {
+        $previews = ListingPreview::whereIn('listing_variant_id', $listing->variants()->select('id'))->get();
+        $paths = $previews->flatMap(fn (ListingPreview $preview) => $preview->mockup_paths ?? [])->all();
+
+        $previews->each->delete();
+
+        DB::afterCommit(function () use ($listing, $paths) {
+            Storage::disk(ListingPreview::disk())->delete($paths);
+
+            $variant = $listing->variants()->where('is_active', true)->first();
+
+            if ($variant && $listing->design->isApproved() && app(PrintletConfig::class)->isConfigured()) {
+                GenerateListingPreviewJob::dispatch($variant->id);
+            }
         });
     }
 

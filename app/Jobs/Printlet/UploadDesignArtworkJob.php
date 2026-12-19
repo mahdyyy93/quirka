@@ -29,7 +29,8 @@ class UploadDesignArtworkJob implements ShouldQueue
 
     public function handle(PrintletClient $client, PrintletOperations $operations): void
     {
-        $design = Design::find($this->designId);
+        // A deleted design may still have orders waiting for its artwork.
+        $design = Design::withTrashed()->find($this->designId);
 
         if (! $design || in_array($design->artwork_status, ['processing', 'ready'], true)) {
             return;
@@ -72,7 +73,7 @@ class UploadDesignArtworkJob implements ShouldQueue
      */
     protected function put(Design $design, string $url, array $headers, int $maximumBytes): void
     {
-        $bytes = Storage::disk(Design::DISK)->get($design->original_path);
+        $bytes = Storage::disk(Design::disk())->get($design->original_path);
 
         if ($bytes === null || strlen($bytes) > $maximumBytes) {
             throw new PrintletException('The original artwork is missing or exceeds the upload limit.', errorCode: 'artwork_unusable');

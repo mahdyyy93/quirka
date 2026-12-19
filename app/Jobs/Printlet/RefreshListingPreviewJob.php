@@ -87,7 +87,7 @@ class RefreshListingPreviewJob implements ShouldQueue
             };
 
             $path = "listing-previews/{$preview->id}-{$index}.{$extension}";
-            Storage::disk(ListingPreview::DISK)->put($path, $response->body());
+            Storage::disk(ListingPreview::disk())->put($path, $response->body());
             $paths[] = $path;
         }
 

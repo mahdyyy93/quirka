@@ -52,7 +52,7 @@ class ShopController extends Controller
 
     public function design(Design $design): View
     {
-        abort_unless($design->isApproved(), 404);
+        abort_unless($design->isOnSale(), 404);
 
         $design->load([
             'user',

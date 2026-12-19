@@ -64,11 +64,13 @@ class Listing extends Model
     }
 
     /**
+     * Deleted designs stay reachable; visibility is decided by Design::isOnSale().
+     *
      * @return BelongsTo<Design, $this>
      */
     public function design(): BelongsTo
     {
-        return $this->belongsTo(Design::class);
+        return $this->belongsTo(Design::class)->withTrashed();
     }
 
     /**
@@ -102,7 +104,7 @@ class Listing extends Model
     public function isLive(): bool
     {
         return $this->is_active
-            && $this->design->isApproved()
+            && $this->design->isOnSale()
             && $this->design->isFulfillable()
             && $this->catalogProduct->isSellable()
             && $this->variants->contains(fn (ListingVariant $variant) => $variant->isPurchasable());
@@ -115,7 +117,7 @@ class Listing extends Model
     public function scopeLive($query)
     {
         return $query->where('is_active', true)
-            ->whereIn('design_id', Design::query()->approved()->select('id'))
+            ->whereIn('design_id', Design::query()->approved()->whereNull('deactivated_at')->select('id'))
             ->whereIn('catalog_product_id', CatalogProduct::query()->sellable()->select('id'))
             ->whereIn('id', ListingVariant::query()->purchasable()->select('listing_id'));
     }

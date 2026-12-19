@@ -14,8 +14,6 @@ use Illuminate\Support\Facades\Storage;
  */
 class ListingPreview extends Model
 {
-    public const DISK = 'public';
-
     protected $fillable = ['listing_variant_id', 'printlet_preview_id', 'status', 'mockup_paths', 'error'];
 
     protected function casts(): array
@@ -31,6 +29,12 @@ class ListingPreview extends Model
         return $this->belongsTo(ListingVariant::class);
     }
 
+    /** Public disk holding the copied mockups. */
+    public static function disk(): string
+    {
+        return config('filesystems.public_media');
+    }
+
     public function isReady(): bool
     {
         return $this->status === 'ready' && ! empty($this->mockup_paths);
@@ -41,6 +45,6 @@ class ListingPreview extends Model
      */
     public function mockupUrls(): array
     {
-        return array_values(array_map(fn (string $path) => Storage::disk(self::DISK)->url($path), $this->mockup_paths ?? []));
+        return array_values(array_map(fn (string $path) => Storage::disk(self::disk())->url($path), $this->mockup_paths ?? []));
     }
 }

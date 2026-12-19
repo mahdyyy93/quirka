@@ -6,11 +6,32 @@
     @endif
     @error('status') <div class="p-3 text-sm text-red-700 bg-red-100 rounded-lg">{{ $message }}</div> @enderror
 
+    @if ($awaitingCost->isNotEmpty())
+        <div class="p-4 text-sm text-amber-800 bg-amber-100 rounded-lg">
+            <div class="font-medium">Needs print cost: approved but not in the gallery</div>
+            <ul class="mt-1 list-disc ps-5">
+                @foreach ($awaitingCost as $design)
+                    <li>{{ $design->title }}</li>
+                @endforeach
+            </ul>
+            @can('catalog.manage')
+                <a href="{{ route('listing-costs.index') }}" class="mt-2 inline-block underline">Enter print costs</a>
+            @else
+                <p class="mt-2">Ask an admin to enter the print costs.</p>
+            @endcan
+        </div>
+    @endif
+
     @forelse ($designs as $design)
         <div class="bg-white shadow rounded-lg p-4 flex gap-4">
             <img src="{{ $design->imageUrl() }}" alt="{{ $design->title }}" class="w-32 h-32 object-cover rounded bg-gray-100">
             <div class="flex-1">
-                <div class="font-medium text-gray-900">{{ $design->title }}</div>
+                <div class="font-medium text-gray-900">
+                    {{ $design->title }}
+                    @if ($design->isDeactivated())
+                        <span class="text-xs font-normal text-gray-500">(deactivated by artist)</span>
+                    @endif
+                </div>
                 <div class="text-xs text-gray-500">by {{ $design->user->name }} · {{ $design->width }} × {{ $design->height }} px</div>
                 <div class="text-xs text-gray-500 mt-1">Products: {{ $design->listings->map(fn ($l) => $l->catalogProduct->name)->join(', ') ?: '—' }}</div>
 
