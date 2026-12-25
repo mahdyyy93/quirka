@@ -2,7 +2,6 @@
 
 namespace App\Services\Listings;
 
-use App\Jobs\Printlet\GenerateListingPreviewJob;
 use App\Models\CatalogPrintArea;
 use App\Models\CatalogProduct;
 use App\Models\CatalogTechnique;
@@ -10,7 +9,7 @@ use App\Models\Design;
 use App\Models\Listing;
 use App\Models\ListingPreview;
 use App\Models\PricingSetting;
-use App\Services\Printlet\PrintletConfig;
+use App\Services\Pricing\CatalogCosts;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -18,6 +17,11 @@ use Illuminate\Validation\ValidationException;
 class ListingService
 {
     public const MAX_PRINT_AREAS = 10;
+
+    public function __construct(
+        private readonly ListingPreviews $previews,
+        private readonly CatalogCosts $costs,
+    ) {}
 
     /**
      * Offer a design on a catalog product.
@@ -29,7 +33,7 @@ class ListingService
      */
     public function create(Design $design, CatalogProduct $product, array $areas, ?float $minProfit = null, ?float $maxProfit = null): Listing
     {
-        if (! $product->isSellable()) {
+        if (! $product->isOfferable()) {
             throw ValidationException::withMessages(['catalog_product_id' => 'This product is not available for new listings.']);
         }
 
@@ -59,6 +63,9 @@ class ListingService
             foreach ($product->variants()->where('is_active', true)->get() as $variant) {
                 $listing->variants()->create(['catalog_variant_id' => $variant->id]);
             }
+
+            $this->costs->applyToListing($listing);
+            $this->previews->request($listing);
 
             return $listing;
         });
@@ -114,6 +121,7 @@ class ListingService
                 ]);
             }
 
+            $this->costs->applyToListing($listing);
             $this->discardPreviews($listing);
         });
     }
@@ -143,6 +151,9 @@ class ListingService
                     $listing->variants()->create(['catalog_variant_id' => $catalogVariantId]);
                 }
             }
+
+            $this->costs->applyToListing($listing);
+            $this->previews->request($listing);
         });
     }
 
@@ -164,15 +175,9 @@ class ListingService
 
         $previews->each->delete();
 
-        DB::afterCommit(function () use ($listing, $paths) {
-            Storage::disk(ListingPreview::disk())->delete($paths);
+        DB::afterCommit(fn () => Storage::disk(ListingPreview::disk())->delete($paths));
 
-            $variant = $listing->variants()->where('is_active', true)->first();
-
-            if ($variant && $listing->design->isApproved() && app(PrintletConfig::class)->isConfigured()) {
-                GenerateListingPreviewJob::dispatch($variant->id);
-            }
-        });
+        $this->previews->request($listing);
     }
 
     /**

@@ -16,6 +16,8 @@ class ListingVariant extends Model
 
     public const COST_SOURCE_MANUAL = 'manual';
 
+    public const COST_SOURCE_CATALOG = 'catalog';
+
     public const COST_SOURCE_QUOTE_PROBE = 'quote_probe';
 
     protected $fillable = [

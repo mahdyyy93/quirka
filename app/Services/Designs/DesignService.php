@@ -3,11 +3,12 @@
 namespace App\Services\Designs;
 
 use App\Enums\DesignStatus;
-use App\Jobs\Printlet\GenerateListingPreviewJob;
 use App\Jobs\Printlet\UploadDesignArtworkJob;
 use App\Models\Design;
 use App\Models\DesignStatusHistory;
+use App\Models\Listing;
 use App\Models\User;
+use App\Services\Listings\ListingPreviews;
 use App\Services\Printlet\PrintletConfig;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -114,15 +115,7 @@ class DesignService
 
         $design = $this->transition($design, DesignStatus::APPROVED, $actor);
 
-        if (app(PrintletConfig::class)->isConfigured()) {
-            $design->listings()->with('variants')->get()->each(function ($listing) {
-                $default = $listing->variants->first();
-
-                if ($default) {
-                    GenerateListingPreviewJob::dispatch($default->id)->afterCommit();
-                }
-            });
-        }
+        $design->listings()->get()->each(fn (Listing $listing) => app(ListingPreviews::class)->request($listing));
 
         return $design;
     }

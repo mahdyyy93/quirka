@@ -49,8 +49,6 @@ December 2026, what the code does meanwhile, and where to change it. Delete an i
 - **Printlet:** still a free string. `CatalogSync::changes()` refetches products and does a full resync for anything else.
 
 ## Our side, not yet built
-- Lazy preview generation for non-default variants (only the first variant of each listing is generated when a
-  design is approved or its artwork becomes ready).
 - Orders admin page buttons for "Pay Printlet from wallet" and "Cancel" (the endpoints exist:
   `orders.pay-fulfillment`, `orders.cancel`).
 - Re-uploading artwork after Printlet rejects it (the artist currently has to upload a new design).

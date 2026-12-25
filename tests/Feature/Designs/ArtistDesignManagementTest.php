@@ -206,4 +206,18 @@ class ArtistDesignManagementTest extends TestCase
     {
         $this->manage(User::factory()->artist()->create())->assertForbidden();
     }
+
+    public function test_artist_is_told_the_minimum_artwork_size_of_a_print_area(): void
+    {
+        $this->listing->printAreas->first()->technique->update(['design_box' => ['width_cm' => 50, 'height_cm' => 70]]);
+        $this->design->update(['width' => 1365, 'height' => 2048]);
+
+        $this->manage()->call('editListing', $this->listing->id)
+            ->assertSee('at least 2953 × 4134 px')
+            ->assertSee('too small to print here');
+
+        $this->design->update(['width' => 2953, 'height' => 4134]);
+
+        $this->manage()->call('editListing', $this->listing->id)->assertDontSee('too small to print here');
+    }
 }

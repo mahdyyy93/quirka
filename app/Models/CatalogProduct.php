@@ -62,7 +62,24 @@ class CatalogProduct extends Model
     }
 
     /**
-     * Whether artists can currently create listings on this product.
+     * Whether artists can add a design to this product. It sells only once it is also sellable.
+     */
+    public function isOfferable(): bool
+    {
+        return $this->status === 'active';
+    }
+
+    /**
+     * @param  Builder<CatalogProduct>  $query
+     * @return Builder<CatalogProduct>
+     */
+    public function scopeOfferable($query)
+    {
+        return $query->where('status', 'active');
+    }
+
+    /**
+     * Whether shoppers can buy listings on this product: an admin has approved it.
      */
     public function isSellable(): bool
     {

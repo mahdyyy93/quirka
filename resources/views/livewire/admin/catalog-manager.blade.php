@@ -1,17 +1,45 @@
-<div class="max-w-6xl mx-auto py-8 px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <div class="bg-white shadow rounded-lg p-4 space-y-4">
+<div class="w-full p-4 grid grid-cols-1 lg:grid-cols-5 gap-4 lg:h-screen lg:overflow-hidden lg:box-border">
+    {{-- Full-screen on desktop: the page itself never scrolls (scrollbar hidden), each pane scrolls on its own. --}}
+    <style>
+        @media (min-width: 1024px) {
+            html, body { overflow: hidden; scrollbar-width: none; }
+            html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+        }
+    </style>
+    <div class="bg-white shadow rounded-lg p-4 lg:col-span-2 flex flex-col gap-4 lg:h-full lg:min-h-0">
         <h2 class="font-bold text-gray-900">Catalog products</h2>
-        <p class="text-xs text-gray-500">Printlet sync is not connected yet; add products with their Printlet ids by hand.</p>
+        <p class="text-xs text-gray-500">Synced from Printlet. Enabling a product puts the designs waiting on it on sale.</p>
+        <input type="search" wire:model.live.debounce.300ms="search" placeholder="Search products" class="w-full rounded-md border-gray-300 text-sm">
+        <div role="radiogroup" aria-label="Filter by status" class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-gray-100 text-xs font-medium">
+            @foreach (['all' => 'Both', 'enabled' => 'Enabled', 'disabled' => 'Disabled'] as $value => $label)
+                <label class="cursor-pointer">
+                    <input type="radio" wire:model.live="status" value="{{ $value }}" class="peer sr-only">
+                    <span class="block text-center rounded-md px-3 py-1.5 text-gray-600 transition peer-checked:bg-white peer-checked:text-gray-900 peer-checked:shadow peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500 hover:text-gray-900">{{ $label }}</span>
+                </label>
+            @endforeach
+        </div>
 
-        <div class="divide-y">
+        {{-- The list scrolls inside its own box, so the page and the details panel stay put. --}}
+        <div class="divide-y overflow-y-auto overflow-x-hidden max-h-96 lg:max-h-none lg:flex-1 lg:min-h-0">
             @foreach ($products as $product)
-                <div class="py-2 flex items-center justify-between">
-                    <button wire:click="selectProduct({{ $product->id }})" class="text-left text-sm {{ $productId === $product->id ? 'font-semibold' : '' }}">
+                <div
+                    class="py-2 px-2 flex items-center justify-between gap-3 border-s-4 cursor-pointer {{ $productId === $product->id ? 'bg-indigo-50 border-indigo-600' : 'border-transparent hover:bg-gray-50' }}"
+                    wire:key="product-{{ $product->id }}"
+                    wire:click="selectProduct({{ $product->id }})"
+                    wire:keydown.enter="selectProduct({{ $product->id }})"
+                    role="button"
+                    tabindex="0"
+                    @if ($productId === $product->id) aria-current="true" @endif
+                >
+                    <div class="min-w-0 text-left text-sm {{ $productId === $product->id ? 'font-semibold text-indigo-900' : '' }}">
                         {{ $product->name }}
                         <span class="block text-xs text-gray-500">{{ $product->variants_count }} variants · {{ $product->status }}</span>
-                    </button>
+                        @if ($product->waiting_count)
+                            <span class="block text-xs text-amber-700">{{ $product->waiting_count }} {{ Str::plural('design', $product->waiting_count) }} waiting</span>
+                        @endif
+                    </div>
                     @if ($canManage)
-                        <button wire:click="toggleEnabled({{ $product->id }})" class="text-xs px-2 py-0.5 rounded-full border {{ $product->is_enabled ? 'bg-emerald-50 text-emerald-800' : 'text-gray-600' }}">
+                        <button wire:click.stop="toggleEnabled({{ $product->id }})" class="shrink-0 text-xs px-2 py-0.5 rounded-full border {{ $product->is_enabled ? 'bg-emerald-50 text-emerald-800' : 'text-gray-600' }}">
                             {{ $product->is_enabled ? 'Enabled' : 'Disabled' }}
                         </button>
                     @endif
@@ -20,7 +48,7 @@
         </div>
 
         @if ($canManage)
-            <form wire:submit.prevent="createProduct" class="space-y-2 border-t pt-4">
+            <form wire:submit.prevent="createProduct" class="space-y-2 border-t pt-4 shrink-0">
                 <input type="text" wire:model="printletId" placeholder="Printlet product id" class="w-full rounded-md border-gray-300 text-sm">
                 @error('printletId') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
                 <input type="text" wire:model="name" placeholder="Name" class="w-full rounded-md border-gray-300 text-sm">
@@ -34,14 +62,26 @@
         @endif
     </div>
 
-    <div class="lg:col-span-2 space-y-6">
+    {{-- Stays in view beside the list; on small screens it scrolls into view when a product is picked. --}}
+    <div
+        class="lg:col-span-3 space-y-6 lg:h-full lg:min-h-0 lg:overflow-y-auto"
+        x-data
+        x-on:product-selected.window="if (window.innerWidth < 1024) $nextTick(() => $el.scrollIntoView({ behavior: 'smooth', block: 'start' }))"
+    >
         @if ($selected)
             <div class="bg-white shadow rounded-lg p-4 space-y-3">
                 <h3 class="font-semibold text-gray-900">{{ $selected->name }} — variants</h3>
+                @if (session()->has('message'))
+                    <p class="text-sm text-green-700">{{ session('message') }}</p>
+                @endif
+                <p class="text-xs text-gray-500">A size's print cost (EGP) prices every design with one print area. Designs with more areas are costed on Listing costs.</p>
                 @foreach ($selected->variants as $variant)
-                    <div class="flex items-center justify-between text-sm">
-                        <span>{{ $variant->label }} <span class="text-xs text-gray-500">({{ $variant->printlet_id }})</span></span>
+                    <div class="flex items-center justify-between gap-3 text-sm" wire:key="variant-{{ $variant->id }}">
+                        <span class="flex-1">{{ $variant->label }} <span class="text-xs text-gray-500">({{ $variant->printlet_id }})</span></span>
                         @if ($canManage)
+                            <input type="number" step="0.01" wire:model="costs.{{ $variant->id }}" aria-label="Print cost for {{ $variant->label }}" class="w-28 rounded-md border-gray-300 text-sm">
+                            <button wire:click="saveCost({{ $variant->id }})" class="text-xs px-2 py-1 bg-gray-900 text-white rounded-md">Save cost</button>
+                            @error("costs.{$variant->id}") <span class="text-xs text-red-600">{{ $message }}</span> @enderror
                             <button wire:click="toggleVariant({{ $variant->id }})" class="text-xs {{ $variant->is_active ? 'text-emerald-700' : 'text-gray-500' }}">{{ $variant->is_active ? 'Active' : 'Inactive' }}</button>
                         @endif
                     </div>

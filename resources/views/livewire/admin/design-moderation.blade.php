@@ -22,6 +22,22 @@
         </div>
     @endif
 
+    @if ($awaitingProduct->isNotEmpty())
+        <div class="p-4 text-sm text-amber-800 bg-amber-100 rounded-lg">
+            <div class="font-medium">Needs product approval: approved but not in the gallery</div>
+            <ul class="mt-1 list-disc ps-5">
+                @foreach ($awaitingProduct as $design)
+                    <li>{{ $design->title }}</li>
+                @endforeach
+            </ul>
+            @can('catalog.manage')
+                <a href="{{ route('catalog.index') }}" class="mt-2 inline-block underline">Enable products in the catalog</a>
+            @else
+                <p class="mt-2">Ask an admin to enable the products.</p>
+            @endcan
+        </div>
+    @endif
+
     @forelse ($designs as $design)
         <div class="bg-white shadow rounded-lg p-4 flex gap-4">
             <img src="{{ $design->imageUrl() }}" alt="{{ $design->title }}" class="w-32 h-32 object-cover rounded bg-gray-100">

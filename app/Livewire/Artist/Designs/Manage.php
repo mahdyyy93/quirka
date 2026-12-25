@@ -7,6 +7,7 @@ use App\Models\CatalogProduct;
 use App\Models\Design;
 use App\Models\Listing;
 use App\Services\Designs\DesignService;
+use App\Services\Listings\ListingPreviews;
 use App\Services\Listings\ListingService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -58,7 +59,7 @@ class Manage extends Component
 
     public function updatedCatalogProductId(): void
     {
-        $product = $this->catalogProductId ? CatalogProduct::sellable()->with('printAreas.techniques')->find($this->catalogProductId) : null;
+        $product = $this->catalogProductId ? CatalogProduct::offerable()->with('printAreas.techniques')->find($this->catalogProductId) : null;
 
         $this->areas = $product ? $this->areaDefaults($product) : [];
     }
@@ -68,7 +69,7 @@ class Manage extends Component
         $design = $this->authorizeProductChange();
         $this->validate(['catalogProductId' => ['required', 'integer']]);
 
-        $product = CatalogProduct::sellable()->findOrFail($this->catalogProductId);
+        $product = CatalogProduct::offerable()->findOrFail($this->catalogProductId);
 
         $listings->create($design, $product, $this->chosenAreas($this->areas), $this->minProfit, $this->maxProfit);
 
@@ -125,6 +126,13 @@ class Manage extends Component
 
         $this->listingOf($design, $listingId)->delete();
         $this->cancelEdit();
+    }
+
+    public function refreshPreviews(int $listingId, ListingPreviews $previews): void
+    {
+        $design = $this->authorizeDesign('designs.edit');
+
+        $previews->request($this->listingOf($design, $listingId), retry: true);
     }
 
     public function saveDetails(DesignService $designs): void
@@ -259,13 +267,18 @@ class Manage extends Component
     {
         $design = $this->authorizeDesign('designs.view')->load(['listings.catalogProduct', 'listings.variants.catalogVariant', 'listings.printAreas', 'histories']);
 
-        $products = CatalogProduct::sellable()
+        $products = CatalogProduct::offerable()
             ->with('printAreas.techniques')
             ->whereNotIn('id', $design->listings->pluck('catalog_product_id'))
             ->orderBy('name')
             ->get();
 
+        $previews = app(ListingPreviews::class);
+        $mockups = $design->listings->mapWithKeys(fn (Listing $listing) => [$listing->id => $previews->summary($listing)])->all();
+
         return view('livewire.artist.designs.manage', [
+            'mockups' => $mockups,
+            'mockupsPending' => collect($mockups)->flatten(1)->contains('pending', true),
             'design' => $design,
             'products' => $products,
             'editable' => $design->status !== DesignStatus::SUBMITTED,

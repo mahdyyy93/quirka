@@ -93,4 +93,16 @@ class CatalogAdminTest extends TestCase
 
         Livewire::actingAs($admin)->test(DesignModeration::class)->assertDontSee('Needs print cost');
     }
+
+    public function test_product_list_can_be_filtered_by_enabled_state(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        CatalogProduct::factory()->create(['name' => 'Enabled mug', 'is_enabled' => true]);
+        CatalogProduct::factory()->create(['name' => 'Disabled poster', 'is_enabled' => false]);
+
+        Livewire::actingAs($admin)->test(CatalogManager::class)
+            ->assertSee('Enabled mug')->assertSee('Disabled poster')
+            ->set('status', 'enabled')->assertSee('Enabled mug')->assertDontSee('Disabled poster')
+            ->set('status', 'disabled')->assertSee('Disabled poster')->assertDontSee('Enabled mug');
+    }
 }

@@ -17,5 +17,14 @@
                 @endforeach
             </select>
         </div>
+        @if ($minimum = $selectedTechnique?->minimumPixels())
+            @php($tooSmall = $design->width < $minimum[0] || $design->height < $minimum[1])
+            <p class="mt-2 text-xs {{ $tooSmall ? 'text-rose-700' : 'text-gray-500' }}">
+                Needs artwork of at least {{ $minimum[0] }} × {{ $minimum[1] }} px.
+                @if ($tooSmall)
+                    Yours is {{ $design->width }} × {{ $design->height }} px, too small to print here.
+                @endif
+            </p>
+        @endif
     </div>
 @endforeach

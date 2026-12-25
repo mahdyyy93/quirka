@@ -5,13 +5,21 @@ namespace Tests\Feature\Printlet;
 use App\Contracts\PrintletClient;
 use App\Jobs\Printlet\GenerateListingPreviewJob;
 use App\Jobs\Printlet\RefreshListingPreviewJob;
+use App\Livewire\Artist\Designs\Manage;
 use App\Models\CatalogCountry;
+use App\Models\Listing;
 use App\Models\ListingPreview;
+use App\Services\Cart\CartHydrator;
+use App\Services\Listings\ListingPreviews;
 use App\Services\Printlet\Data\Preview;
+use App\Services\Printlet\Exceptions\PrintletException;
 use App\Services\Printlet\PrintletConfig;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use Tests\Support\CreatesListings;
 use Tests\Support\RecordingPrintletClient;
 use Tests\TestCase;
@@ -26,6 +34,8 @@ class ListingPreviewTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->seed(RolesAndPermissionsSeeder::class);
 
         Storage::fake(ListingPreview::disk());
         $this->printlet = new RecordingPrintletClient;
@@ -61,6 +71,7 @@ class ListingPreviewTest extends TestCase
         $this->assertSame('center', $area['placement_preset']);
         $this->assertSame(['id' => 'art_9', 'revision' => 3], $area['artwork']);
         $this->assertArrayNotHasKey('coordinates', $area);
+        $this->assertArrayNotHasKey('quantity', $configuration);
 
         $preview = ListingPreview::firstOrFail()->fresh();
         $this->assertSame('ready', $preview->status);
@@ -78,5 +89,60 @@ class ListingPreviewTest extends TestCase
 
         $this->assertSame([], $this->printlet->calls);
         $this->assertSame(0, ListingPreview::count());
+    }
+
+    public function test_one_mockup_is_requested_per_colour_and_shared_by_its_sizes(): void
+    {
+        Queue::fake();
+        [$listing, $variants] = $this->makeLiveListing([['Black / A4', 100.0, 155.0], ['Black / A3', 120.0, 180.0], ['White / A4', 100.0, 155.0]]);
+        foreach (['Black', 'Black', 'White'] as $i => $color) {
+            $variants[$i]->catalogVariant->update(['options' => [['name' => 'Color', 'value' => $color]]]);
+        }
+        $listing->design->update(['artwork_status' => 'ready']);
+        $previews = app(ListingPreviews::class);
+
+        $previews->request($listing);
+        $previews->request($listing);
+
+        Queue::assertPushed(GenerateListingPreviewJob::class, 2);
+
+        ListingPreview::where('listing_variant_id', $variants[0]->id)->update(['status' => 'ready', 'mockup_paths' => json_encode(['listing-previews/black.png'])]);
+        ListingPreview::where('listing_variant_id', $variants[2]->id)->update(['status' => 'failed']);
+
+        $urls = $previews->urlsByVariant($listing);
+        $this->assertSame($urls[$variants[0]->id], $urls[$variants[1]->id]);
+        $this->assertArrayNotHasKey($variants[2]->id, $urls);
+
+        Livewire::actingAs($listing->design->user)->test(Manage::class, ['design' => $listing->design])
+            ->assertSee($urls[$variants[0]->id])
+            ->assertSee('Mockup failed')
+            ->call('refreshPreviews', $listing->id);
+
+        Queue::assertPushed(GenerateListingPreviewJob::class, 3);
+    }
+
+    public function test_a_resolution_refusal_takes_the_product_off_sale_until_printlet_accepts_it(): void
+    {
+        [$listing, [$variant]] = $this->makeLiveListing();
+        $listing->design->update(['artwork_status' => 'ready', 'printlet_artwork_id' => 'art_1', 'artwork_revision' => 1]);
+        $message = 'Artwork effective DPI is 69; minimum is 150.';
+
+        $this->printlet->on('createPreview', fn () => throw new PrintletException($message, 422, 'artwork_dpi_too_low'));
+        GenerateListingPreviewJob::dispatchSync($variant->id);
+
+        $this->assertFalse(Listing::live()->whereKey($listing->id)->exists());
+        $this->get(route('shop.listing', $listing))->assertNotFound();
+        $this->get(route('shop.design', $listing->design))->assertNotFound();
+        $this->assertCount(0, app(CartHydrator::class)->hydrate([['key' => 'a', 'listing_variant_id' => $variant->id, 'quantity' => 1, 'phone_model' => null]]));
+        Livewire::actingAs($listing->design->user)->test(Manage::class, ['design' => $listing->design])
+            ->assertSee('Not on sale: '.$message);
+
+        $this->printlet
+            ->on('createPreview', fn () => new Preview('prev_2', 'queued', 'test'))
+            ->on('getPreview', fn () => new Preview('prev_2', 'failed', 'test'));
+        GenerateListingPreviewJob::dispatchSync($variant->id);
+
+        $this->assertNull($listing->fresh()->print_check_error);
+        $this->get(route('shop.listing', $listing))->assertOk();
     }
 }

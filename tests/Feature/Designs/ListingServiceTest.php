@@ -100,7 +100,7 @@ class ListingServiceTest extends TestCase
         $this->assertSame(0, $design->listings()->count());
     }
 
-    public function test_a_design_cannot_be_listed_twice_on_the_same_product_or_on_a_disabled_product(): void
+    public function test_a_design_cannot_be_listed_twice_on_the_same_product_or_on_a_retired_product(): void
     {
         $design = Design::factory()->create();
         app(ListingService::class)->create($design, $this->product, $this->areas());
@@ -111,7 +111,7 @@ class ListingServiceTest extends TestCase
         } catch (ValidationException) {
         }
 
-        $this->product->update(['is_enabled' => false]);
+        $this->product->update(['status' => 'retired']);
         $this->expectException(ValidationException::class);
         app(ListingService::class)->create(Design::factory()->create(), $this->product, $this->areas());
     }

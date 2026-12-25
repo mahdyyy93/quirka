@@ -2,7 +2,7 @@
     @php
         $product = $listing->catalogProduct;
         $design = $listing->design;
-        $mockups = $purchasableVariants->mapWithKeys(fn ($v) => [$v->id => $v->preview?->isReady() ? ($v->preview->mockupUrls()[0] ?? null) : null])->filter();
+        $mockups = collect(app(\App\Services\Listings\ListingPreviews::class)->urlsByVariant($listing));
     @endphp
     <div class="py-8 lg:py-12">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-10">

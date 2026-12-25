@@ -22,6 +22,7 @@ class CatalogVariant extends Model
         'sku',
         'options',
         'label',
+        'print_cost',
         'available',
         'is_active',
     ];
@@ -33,6 +34,7 @@ class CatalogVariant extends Model
             'revision' => 'integer',
             'available' => 'boolean',
             'is_active' => 'boolean',
+            'print_cost' => 'decimal:2',
         ];
     }
 
@@ -54,6 +56,16 @@ class CatalogVariant extends Model
         $values = array_values(array_filter(array_column($options ?? [], 'value'), fn ($value) => $value !== ''));
 
         return $values !== [] ? implode(' / ', $values) : ($sku ?? $printletId);
+    }
+
+    /**
+     * The colour option's value, or an empty string for products without colours.
+     */
+    public function color(): string
+    {
+        $option = collect($this->options ?? [])->first(fn (array $option) => in_array(strtolower($option['name']), ['color', 'colour'], true));
+
+        return (string) ($option['value'] ?? '');
     }
 
     public function isOrderable(): bool

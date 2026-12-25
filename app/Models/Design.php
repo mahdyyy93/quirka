@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Enums\DesignStatus;
-use App\Jobs\Printlet\GenerateListingPreviewJob;
+use App\Services\Listings\ListingPreviews;
 use App\Services\Printlet\Data\Artwork;
 use Database\Factories\DesignFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -159,12 +159,8 @@ class Design extends Model
             'artwork_warnings' => $artwork->warnings === [] ? null : $artwork->warnings,
         ]);
 
-        if ($becameReady && $this->isApproved()) {
-            $this->listings()->with('variants')->get()->each(function (Listing $listing) {
-                if ($variant = $listing->variants->first()) {
-                    GenerateListingPreviewJob::dispatch($variant->id)->afterCommit();
-                }
-            });
+        if ($becameReady) {
+            $this->listings()->get()->each(fn (Listing $listing) => app(ListingPreviews::class)->request($listing));
         }
     }
 

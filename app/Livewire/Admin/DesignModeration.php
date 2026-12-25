@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Enums\DesignStatus;
 use App\Models\Design;
+use App\Models\Listing;
 use App\Services\Designs\DesignService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -54,6 +55,13 @@ class DesignModeration extends Component
         return view('livewire.admin.design-moderation', [
             'designs' => Design::with(['user', 'listings.catalogProduct'])
                 ->where('status', DesignStatus::SUBMITTED->value)
+                ->oldest()
+                ->get(),
+            // Approved, yet hidden because a product it is listed on still needs approval.
+            'awaitingProduct' => Design::approved()
+                ->whereNull('deactivated_at')
+                ->whereHas('listings.catalogProduct', fn ($query) => $query->where('is_enabled', false))
+                ->whereNotIn('id', Listing::query()->live()->select('design_id'))
                 ->oldest()
                 ->get(),
             // Approved, yet hidden from the gallery because no variant has been costed.

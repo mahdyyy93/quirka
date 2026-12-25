@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property array<int, string>|null $placement_presets
+ * @property array{width_cm?: int|float, height_cm?: int|float}|null $design_box
  */
 class CatalogTechnique extends Model
 {
@@ -58,5 +59,25 @@ class CatalogTechnique extends Model
     public function offersPlacementPreset(string $preset): bool
     {
         return in_array($preset, $this->placement_presets ?? [], true);
+    }
+
+    /** Printlet refuses artwork below this resolution at the printed size. */
+    public const MINIMUM_DPI = 150;
+
+    /**
+     * Smallest artwork that prints sharply in this technique's design box.
+     *
+     * @return array{0: int, 1: int}|null width and height in pixels, or null when the catalog gives no box
+     */
+    public function minimumPixels(): ?array
+    {
+        $width = (float) ($this->design_box['width_cm'] ?? 0);
+        $height = (float) ($this->design_box['height_cm'] ?? 0);
+
+        if ($width <= 0 || $height <= 0) {
+            return null;
+        }
+
+        return [(int) ceil($width / 2.54 * self::MINIMUM_DPI), (int) ceil($height / 2.54 * self::MINIMUM_DPI)];
     }
 }

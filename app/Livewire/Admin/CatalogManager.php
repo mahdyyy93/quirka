@@ -2,10 +2,12 @@
 
 namespace App\Livewire\Admin;
 
+use App\Enums\DesignStatus;
 use App\Models\CatalogPrintArea;
 use App\Models\CatalogProduct;
 use App\Models\CatalogTechnique;
 use App\Models\CatalogVariant;
+use App\Services\Pricing\CatalogCosts;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -14,8 +16,8 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * Admin view of the catalog mirror. Until the Printlet sync ships (Phase B) rows are entered by hand
- * using the opaque ids from Printlet's catalog.
+ * Admin view of the catalog mirror (filled by `printlet:sync-catalog`): which products sell and what
+ * each size costs to print. Rows can also be added by hand with Printlet's opaque ids.
  */
 #[Layout('layouts.back-office')]
 class CatalogManager extends Component
@@ -50,6 +52,14 @@ class CatalogManager extends Component
     /** @var array<int, string> */
     public array $presets = ['center'];
 
+    public string $search = '';
+
+    /** @var 'all'|'enabled'|'disabled' */
+    public string $status = 'all';
+
+    /** @var array<int, string|float|null> */
+    public array $costs = [];
+
     public function createProduct(): void
     {
         $this->authorizeManage();
@@ -71,12 +81,31 @@ class CatalogManager extends Component
 
         $this->reset(['printletId', 'name', 'requiresPhoneModel', 'phoneModels']);
         $this->productId = $product->id;
+        $this->costs = [];
+        $this->dispatch('product-selected');
     }
 
     public function selectProduct(int $id): void
     {
         $this->authorizeView();
-        $this->productId = CatalogProduct::findOrFail($id)->id;
+        $product = CatalogProduct::findOrFail($id);
+        $this->productId = $product->id;
+        $this->costs = $product->variants()->pluck('print_cost', 'id')->all();
+        $this->resetValidation();
+        $this->dispatch('product-selected');
+    }
+
+    public function saveCost(int $variantId, CatalogCosts $catalogCosts): void
+    {
+        $this->authorizeManage();
+
+        $variant = CatalogVariant::where('catalog_product_id', $this->productId)->findOrFail($variantId);
+        $this->validate(["costs.{$variantId}" => ['required', 'numeric', 'min:0.01', 'max:100000']]);
+
+        $variant->update(['print_cost' => $this->costs[$variantId]]);
+        $catalogCosts->applyToVariant($variant);
+
+        session()->flash('message', 'Print cost saved.');
     }
 
     public function toggleEnabled(int $id): void
@@ -162,7 +191,24 @@ class CatalogManager extends Component
         $this->authorizeView();
 
         return view('livewire.admin.catalog-manager', [
-            'products' => CatalogProduct::withCount('variants')->orderBy('name')->get(),
+            'products' => CatalogProduct::withCount([
+                'variants',
+                // Designs ready (or in review) that this product is keeping off sale.
+                'listings as waiting_count' => fn ($query) => $query
+                    ->whereHas('design', fn ($design) => $design
+                        ->whereIn('status', [DesignStatus::SUBMITTED->value, DesignStatus::APPROVED->value])
+                        ->whereNull('deactivated_at')
+                        ->whereNull('deleted_at'))
+                    ->where(fn ($held) => $held
+                        ->whereHas('catalogProduct', fn ($product) => $product->where('is_enabled', false))
+                        ->orWhereDoesntHave('variants', fn ($variant) => $variant->where('is_active', true)->whereNotNull('price'))),
+            ])
+                ->when($this->status === 'enabled', fn ($query) => $query->where('is_enabled', true))
+                ->when($this->status === 'disabled', fn ($query) => $query->where('is_enabled', false))
+                ->when(trim($this->search) !== '', fn ($query) => $query->where('name', 'like', '%'.trim($this->search).'%'))
+                ->orderByDesc('waiting_count')
+                ->orderBy('name')
+                ->get(),
             'selected' => $this->productId
                 ? CatalogProduct::with(['variants', 'printAreas.techniques'])->find($this->productId)
                 : null,

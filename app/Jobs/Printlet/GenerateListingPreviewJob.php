@@ -14,6 +14,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Str;
 
 /**
  * Requests Printlet's mockup for a listing variant (createPreview) using only catalog placement
@@ -22,6 +23,9 @@ use Illuminate\Queue\SerializesModels;
 class GenerateListingPreviewJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithPrintlet, InteractsWithQueue, Queueable, SerializesModels;
+
+    /** Error codes meaning Printlet would refuse to print this artwork on this product. */
+    public const UNPRINTABLE_CODES = ['artwork_dpi_too_low'];
 
     public int $tries = 6;
 
@@ -56,10 +60,18 @@ class GenerateListingPreviewJob implements ShouldQueue
             );
 
             $preview->update(['printlet_preview_id' => $remote->id, 'status' => $remote->status]);
+            // Accepted, so the artwork is now good enough for this product.
+            $variant->listing->update(['print_check_error' => null]);
 
             RefreshListingPreviewJob::dispatch($preview->id)->delay($remote->isTerminal() ? 0 : 5);
         } catch (PrintletException $e) {
-            $this->handlePrintletFailure($e, fn (PrintletException $e) => $preview->update(['status' => 'failed', 'error' => $e->getMessage()]));
+            $this->handlePrintletFailure($e, function (PrintletException $e) use ($preview, $variant) {
+                $preview->update(['status' => 'failed', 'error' => $e->getMessage()]);
+
+                if (in_array($e->errorCode, self::UNPRINTABLE_CODES, true)) {
+                    $variant->listing->update(['print_check_error' => Str::limit($e->getMessage(), 490)]);
+                }
+            });
         }
     }
 
@@ -75,7 +87,6 @@ class GenerateListingPreviewJob implements ShouldQueue
 
         return array_filter([
             'variant' => ['id' => $variant->catalogVariant->printlet_id, 'revision' => $variant->catalogVariant->revision],
-            'quantity' => 1,
             'phone_model' => $product->requires_phone_model ? ($product->phone_models[0] ?? null) : null,
             'print_areas' => $listing->printAreas->map(fn ($area) => [
                 'print_area' => ['id' => $area->printArea->printlet_id, 'revision' => $area->printArea->revision],

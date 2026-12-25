@@ -1,4 +1,4 @@
-<div class="max-w-5xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6">
+<div class="max-w-5xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6" @if ($mockupsPending) wire:poll.5s @endif>
     @if (session()->has('message'))
         <div class="p-4 text-sm text-green-700 bg-green-100 rounded-lg">{{ session('message') }}</div>
     @endif
@@ -79,6 +79,43 @@
                         @endif
                     </div>
 
+                    @if (! $listing->catalogProduct->isSellable())
+                        <p class="mt-2 text-xs text-amber-700">Not on sale: waiting for the shop to approve this product.</p>
+                    @elseif ($listing->variants->where('is_active', true)->every(fn ($variant) => $variant->price === null))
+                        <p class="mt-2 text-xs text-amber-700">Not on sale: waiting for a print cost.</p>
+                    @endif
+                    @if ($listing->print_check_error)
+                        <p class="mt-2 text-xs text-rose-700">
+                            Not on sale: {{ $listing->print_check_error }}
+                            Upload a higher-resolution version as a new design.
+                        </p>
+                    @elseif ($error = collect($mockups[$listing->id])->pluck('error')->filter()->first())
+                        <p class="mt-2 text-xs text-rose-700">Mockup failed: {{ $error }}</p>
+                    @endif
+                    <div class="mt-2 flex flex-wrap items-end gap-3">
+                        @foreach ($mockups[$listing->id] as $mockup)
+                            <figure class="text-xs text-gray-500">
+                                @if ($mockup['url'])
+                                    <a href="{{ $mockup['url'] }}" target="_blank" rel="noopener">
+                                        <img src="{{ $mockup['url'] }}" alt="{{ $design->title }} on {{ $listing->catalogProduct->name }} {{ $mockup['color'] }}" class="w-32 h-32 object-contain rounded bg-gray-100">
+                                    </a>
+                                @else
+                                    <div class="w-32 h-32 flex items-center justify-center text-center rounded bg-gray-100 p-2">
+                                        {{ $mockup['pending'] ? 'Creating mockup…' : ($mockup['failed'] ? 'Mockup failed' : 'No mockup yet') }}
+                                    </div>
+                                @endif
+                                <figcaption class="mt-1 text-center">{{ $mockup['color'] }}</figcaption>
+                            </figure>
+                        @endforeach
+                    </div>
+                    @if ($design->artwork_status !== 'ready')
+                        <p class="mt-1 text-xs text-gray-500">Mockups are created after you submit the design and the print partner has checked the artwork.</p>
+                    @elseif (collect($mockups[$listing->id])->contains('url', null))
+                        @can('designs.edit')
+                            <button wire:click="refreshPreviews({{ $listing->id }})" class="mt-1 text-xs text-gray-700 underline">Create missing mockups</button>
+                        @endcan
+                    @endif
+
                     @if ($editable && $editingListing?->id === $listing->id)
                         <div class="mt-3 space-y-4 rounded-md bg-gray-50 p-4">
                             <p class="text-xs text-gray-500">Changing a print area or technique clears prices until the print cost is confirmed again.</p>
@@ -129,11 +166,19 @@
 
             <select wire:model.live="catalogProductId" class="block w-full rounded-md border-gray-300 sm:text-sm">
                 <option value="">Choose a product…</option>
-                @foreach ($products as $product)
-                    <option value="{{ $product->id }}">{{ $product->name }}</option>
+                @foreach ($products->groupBy(fn ($product) => $product->is_enabled ? 'On sale now' : 'Needs approval')->sortKeysDesc() as $group => $groupProducts)
+                    <optgroup label="{{ $group }}">
+                        @foreach ($groupProducts as $product)
+                            <option value="{{ $product->id }}">{{ $product->name }}</option>
+                        @endforeach
+                    </optgroup>
                 @endforeach
             </select>
             @error('catalogProductId') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+
+            @if ($selectedProduct && ! $selectedProduct->is_enabled)
+                <p class="text-xs text-amber-700">You can add this product now. It goes on sale once the shop approves it.</p>
+            @endif
 
             @if ($selectedProduct)
                 @include('livewire.artist.designs.partials.print-areas', ['product' => $selectedProduct, 'model' => 'areas', 'state' => $areas])

@@ -20,6 +20,7 @@ class Listing extends Model
         'catalog_product_id',
         'slug',
         'is_active',
+        'print_check_error',
         'artist_min_profit',
         'artist_max_profit',
     ];
@@ -98,12 +99,13 @@ class Listing extends Model
     }
 
     /**
-     * A listing is sold only while its design is approved and printable, its catalog product is
+     * A listing is sold only while Printlet has not refused to print it, its design is approved and printable, its catalog product is
      * enabled and it has at least one purchasable variant.
      */
     public function isLive(): bool
     {
         return $this->is_active
+            && $this->print_check_error === null
             && $this->design->isOnSale()
             && $this->design->isFulfillable()
             && $this->catalogProduct->isSellable()
@@ -117,6 +119,7 @@ class Listing extends Model
     public function scopeLive($query)
     {
         return $query->where('is_active', true)
+            ->whereNull('print_check_error')
             ->whereIn('design_id', Design::query()->approved()->whereNull('deactivated_at')->select('id'))
             ->whereIn('catalog_product_id', CatalogProduct::query()->sellable()->select('id'))
             ->whereIn('id', ListingVariant::query()->purchasable()->select('listing_id'));
