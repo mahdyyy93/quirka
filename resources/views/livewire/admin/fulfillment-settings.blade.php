@@ -12,10 +12,12 @@
 
         <form wire:submit.prevent="save" class="space-y-4">
             <label class="flex items-start gap-3 text-sm text-gray-800">
+                <x-production-mark class="mt-1.5" />
                 <input type="checkbox" wire:model="autoCommitPrepaid" class="mt-1 rounded border-gray-300">
                 <span><strong>Prepaid orders (Instapay):</strong> pay Printlet from the wallet as soon as the order is submitted.</span>
             </label>
             <label class="flex items-start gap-3 text-sm text-gray-800">
+                <x-production-mark class="mt-1.5" />
                 <input type="checkbox" wire:model="autoCommitCod" class="mt-1 rounded border-gray-300">
                 <span><strong>Cash on delivery:</strong> pay Printlet from the wallet right after the order is verified. Unverified COD orders are never committed.</span>
             </label>

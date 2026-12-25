@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\User;
 use App\Support\BackOfficeMenu;
 use App\Support\PermissionRegistry;
+use App\Support\ProductionDecisions;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,20 @@ class BackOfficeMenuTest extends TestCase
                     $this->assertContains($item['badge']['permission'], PermissionRegistry::all(), "[{$item['label']}] badge uses an unregistered permission");
                 }
             }
+        }
+    }
+
+    public function test_every_production_decision_page_is_in_the_menu(): void
+    {
+        $routes = [];
+        foreach (BackOfficeMenu::definition() as $group) {
+            foreach ($group['items'] as $item) {
+                $routes[] = $item['route'];
+            }
+        }
+
+        foreach (ProductionDecisions::ROUTES as $route) {
+            $this->assertContains($route, $routes);
         }
     }
 
@@ -148,7 +163,7 @@ class BackOfficeMenuTest extends TestCase
     }
 
     /**
-     * @param  list<array{heading: string, items: list<array{label: string, url: string, active: bool, icon: string, badge: int}>}>  $menu
+     * @param  list<array{heading: string, items: list<array{label: string, url: string, active: bool, icon: string, badge: int, decision_pending: bool}>}>  $menu
      * @return array<string, list<string>>
      */
     private function labelsByGroup(array $menu): array
@@ -162,7 +177,7 @@ class BackOfficeMenuTest extends TestCase
     }
 
     /**
-     * @param  list<array{heading: string, items: list<array{label: string, url: string, active: bool, icon: string, badge: int}>}>  $menu
+     * @param  list<array{heading: string, items: list<array{label: string, url: string, active: bool, icon: string, badge: int, decision_pending: bool}>}>  $menu
      * @return array<string, int>
      */
     private function badgesByLabel(array $menu): array

@@ -85,6 +85,9 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="{{ \App\Support\BackOfficeMenu::ICONS[$item['icon']] }}" />
                                             </svg>
                                             <span class="flex-1 truncate">{{ __($item['label']) }}</span>
+                                            @if($item['decision_pending'])
+                                                <span class="w-2 h-2 shrink-0 rounded-full bg-red-600" title="{{ __('Production decisions missing') }}"><span class="sr-only">{{ __('Production decisions missing') }}</span></span>
+                                            @endif
                                             @if($item['badge'] > 0)
                                                 <span class="min-w-[1.25rem] px-1.5 py-0.5 rounded-full bg-gallery-accent text-white text-[11px] font-semibold leading-none text-center tabular-nums">
                                                     {{ $item['badge'] > 99 ? '99+' : $item['badge'] }}

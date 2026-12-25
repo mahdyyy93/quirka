@@ -8,6 +8,7 @@ use App\Models\CatalogProduct;
 use App\Models\CatalogTechnique;
 use App\Models\CatalogVariant;
 use App\Services\Pricing\CatalogCosts;
+use App\Support\ProductionDecisions;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -237,6 +238,7 @@ class CatalogManager extends Component
                 : null,
             'allPresets' => CatalogTechnique::PLACEMENT_PRESETS,
             'canManage' => Auth::user()?->can('catalog.manage'),
+            'missingCosts' => ProductionDecisions::catalogProductsMissingCosts(),
         ]);
     }
 }

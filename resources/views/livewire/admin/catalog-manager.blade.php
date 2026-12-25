@@ -34,11 +34,15 @@
                     <div class="min-w-0 text-left text-sm {{ $productId === $product->id ? 'font-semibold text-indigo-900' : '' }}">
                         {{ $product->name }}
                         <span class="block text-xs text-gray-500">{{ $product->variants_count }} variants · {{ $product->status }}</span>
+                        @if ($missingCosts->has($product->id))
+                            <span class="block text-xs text-red-700">{{ $missingCosts[$product->id] }} {{ Str::plural('cost', $missingCosts[$product->id]) }} missing</span>
+                        @endif
                         @if ($product->waiting_count)
                             <span class="block text-xs text-amber-700">{{ $product->waiting_count }} {{ Str::plural('design', $product->waiting_count) }} waiting</span>
                         @endif
                     </div>
                     @if ($canManage)
+                        <x-production-mark />
                         <button wire:click.stop="toggleEnabled({{ $product->id }})" class="shrink-0 text-xs px-2 py-0.5 rounded-full border {{ $product->is_enabled ? 'bg-emerald-50 text-emerald-800' : 'text-gray-600' }}">
                             {{ $product->is_enabled ? 'Enabled' : 'Disabled' }}
                         </button>
@@ -79,6 +83,7 @@
                     <div class="flex items-center justify-between gap-3 text-sm" wire:key="variant-{{ $variant->id }}">
                         <span class="flex-1">{{ $variant->label }} <span class="text-xs text-gray-500">({{ $variant->printlet_id }})</span></span>
                         @if ($canManage)
+                            <x-production-mark />
                             <input type="number" step="0.01" wire:model="costs.{{ $variant->id }}" aria-label="Base cost for {{ $variant->label }}" class="w-28 rounded-md border-gray-300 text-sm">
                             <button wire:click="saveCost({{ $variant->id }})" class="text-xs px-2 py-1 bg-gray-900 text-white rounded-md">Save base cost</button>
                             @error("costs.{$variant->id}") <span class="text-xs text-red-600">{{ $message }}</span> @enderror
@@ -110,6 +115,7 @@
                                     <span class="text-gray-700">Printing {{ number_format((float) $technique->printlet_price, 2) }} EGP <span class="text-gray-500">(from Printlet)</span></span>
                                 @elseif ($canManage)
                                     <span class="text-gray-500">No price from Printlet</span>
+                                    <x-production-mark />
                                     <input type="number" step="0.01" min="0" wire:model="printPrices.{{ $technique->id }}" aria-label="Printing price for {{ $area->name }}, {{ $technique->name ?? 'technique' }}" placeholder="Printing EGP" class="w-28 rounded-md border-gray-300 text-sm">
                                     <button wire:click="savePrintPrice({{ $technique->id }})" class="px-2 py-1 bg-gray-900 text-white rounded-md">Save</button>
                                     @error("printPrices.{$technique->id}") <span class="text-red-600">{{ $message }}</span> @enderror
