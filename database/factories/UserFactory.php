@@ -57,6 +57,10 @@ class UserFactory extends Factory
 
             if (is_string($role)) {
                 static::pendingRoles()[$user] = $role;
+
+                if ($role === 'artist' && ! array_key_exists('profile_photo_path', $user->getAttributes())) {
+                    $user->profile_photo_path = 'profile-photos/artist.jpg';
+                }
                 unset($user->role);
             }
         })->afterCreating(function (User $user) {

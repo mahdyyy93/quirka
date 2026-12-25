@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ArtistApplicationStatus;
 use App\Models\CatalogProduct;
 use App\Models\Design;
 use App\Models\Listing;
@@ -64,6 +65,23 @@ class ShopController extends Controller
         abort_if($design->listings->isEmpty(), 404);
 
         return view('shop.design', compact('design'));
+    }
+
+    public function artist(User $artist): View
+    {
+        abort_unless($artist->isArtist(), 404);
+
+        $designs = $artist->designs()
+            ->onSale()
+            ->with(['user', 'listings' => fn ($q) => $q->live(), 'listings.variants.catalogVariant'])
+            ->latest()
+            ->paginate(12);
+
+        $application = $artist->artistApplications()
+            ->where('status', ArtistApplicationStatus::APPROVED)
+            ->first();
+
+        return view('shop.artist', compact('artist', 'designs', 'application'));
     }
 
     public function listing(Listing $listing): View

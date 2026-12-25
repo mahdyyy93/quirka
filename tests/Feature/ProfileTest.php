@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -95,5 +97,69 @@ class ProfileTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_customer_can_update_profile_without_a_picture(): void
+    {
+        $user = User::factory()->customer()->create();
+
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => 'No Photo', 'email' => $user->email])
+            ->assertSessionHasNoErrors();
+
+        $this->assertFalse($user->refresh()->hasProfilePhoto());
+    }
+
+    public function test_customer_can_upload_and_remove_a_profile_picture(): void
+    {
+        Storage::fake(User::profilePhotoDisk());
+        $user = User::factory()->customer()->create();
+
+        $this->actingAs($user)
+            ->patch('/profile', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'photo' => UploadedFile::fake()->image('me.jpg'),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $path = $user->refresh()->profile_photo_path;
+        $this->assertNotNull($path);
+        Storage::disk(User::profilePhotoDisk())->assertExists($path);
+
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => $user->name, 'email' => $user->email, 'remove_photo' => '1'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($user->refresh()->profile_photo_path);
+        Storage::disk(User::profilePhotoDisk())->assertMissing($path);
+    }
+
+    public function test_artist_without_a_picture_must_upload_one(): void
+    {
+        $artist = User::factory()->artist()->create(['profile_photo_path' => null]);
+
+        $this->actingAs($artist)
+            ->patch('/profile', ['name' => $artist->name, 'email' => $artist->email])
+            ->assertSessionHasErrors('photo');
+    }
+
+    public function test_artist_cannot_remove_their_picture(): void
+    {
+        $artist = User::factory()->artist()->create();
+
+        $this->actingAs($artist)
+            ->patch('/profile', ['name' => $artist->name, 'email' => $artist->email, 'remove_photo' => '1'])
+            ->assertSessionHasErrors('remove_photo');
+
+        $this->assertTrue($artist->refresh()->hasProfilePhoto());
+    }
+
+    public function test_artist_without_a_picture_is_sent_to_the_profile_page_from_artist_pages(): void
+    {
+        $artist = User::factory()->artist()->create(['profile_photo_path' => null]);
+
+        $this->actingAs($artist)->get(route('designs.index'))->assertRedirect(route('profile.edit'));
+        $this->actingAs($artist)->get(route('artist.wallet'))->assertRedirect(route('profile.edit'));
     }
 }

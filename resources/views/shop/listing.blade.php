@@ -14,7 +14,7 @@
             <div>
                 <p class="text-xs uppercase tracking-wider text-gallery-muted"><a href="{{ route('shop.design', $design) }}" class="hover:underline">{{ $design->title }}</a></p>
                 <h1 class="font-display text-4xl text-gallery-charcoal leading-tight">{{ $product->name }}</h1>
-                <p class="text-sm text-gallery-muted mt-1">Design by {{ $design->user?->name ?? 'Quirka Studio' }}</p>
+                <p class="text-sm text-gallery-muted mt-1">by @if($design->user)<a href="{{ route('shop.artist', $design->user) }}" class="hover:underline">{{ $design->user->name }}</a>@else Quirka Studio @endif</p>
                 @if($product->description)
                     <p class="mt-4 text-sm text-gallery-charcoal">{{ $product->description }}</p>
                 @endif

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
@@ -135,6 +136,24 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         return null;
+    }
+
+    /** Public disk holding profile pictures. */
+    public static function profilePhotoDisk(): string
+    {
+        return config('filesystems.public_media');
+    }
+
+    public function hasProfilePhoto(): bool
+    {
+        return filled($this->profile_photo_path);
+    }
+
+    public function profilePhotoUrl(): ?string
+    {
+        return $this->hasProfilePhoto()
+            ? Storage::disk(static::profilePhotoDisk())->url($this->profile_photo_path)
+            : null;
     }
 
     public function isArtist(): bool

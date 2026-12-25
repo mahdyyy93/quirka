@@ -13,9 +13,32 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6" enctype="multipart/form-data">
         @csrf
         @method('patch')
+
+        <div>
+            <x-input-label for="photo" :value="$user->isArtist() ? __('Profile picture (required for artists)') : __('Profile picture (optional)')" />
+
+            @if (session('status') === 'profile-photo-required')
+                <p class="mt-2 text-sm text-red-600">{{ __('Please upload a profile picture to continue using your artist workspace.') }}</p>
+            @endif
+
+            @if ($user->hasProfilePhoto())
+                <img src="{{ $user->profilePhotoUrl() }}" alt="{{ __('Your profile picture') }}" class="mt-2 h-20 w-20 rounded-full object-cover">
+            @endif
+
+            <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="mt-2 block w-full text-sm text-gray-700" @required($user->isArtist() && ! $user->hasProfilePhoto()) />
+            <x-input-error class="mt-2" :messages="$errors->get('photo')" />
+
+            @if ($user->hasProfilePhoto() && ! $user->isArtist())
+                <label class="mt-2 inline-flex items-center gap-2 text-sm text-gray-600">
+                    <input type="checkbox" name="remove_photo" value="1" class="rounded border-gray-300">
+                    {{ __('Remove my profile picture') }}
+                </label>
+            @endif
+            <x-input-error class="mt-2" :messages="$errors->get('remove_photo')" />
+        </div>
 
         <div>
             <x-input-label for="name" :value="__('Name')" />

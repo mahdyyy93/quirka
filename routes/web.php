@@ -33,6 +33,7 @@ use Illuminate\Support\Facades\Route;
 // Public storefront
 Route::get('/', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/designs/{design:slug}', [ShopController::class, 'design'])->name('shop.design');
+Route::get('/artists/{artist}', [ShopController::class, 'artist'])->name('shop.artist');
 Route::get('/listings/{listing:slug}', [ShopController::class, 'listing'])->name('shop.listing');
 
 // Public legal & policy pages
@@ -49,13 +50,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::get('/artist/pricing', ArtistPricingSettings::class)->name('artist.pricing')->middleware('permission:artist.pricing');
-    Route::get('/artist/wallet', WalletDashboard::class)->name('artist.wallet')->middleware('permission:artist.wallet');
+    Route::get('/artist/pricing', ArtistPricingSettings::class)->name('artist.pricing')->middleware(['artist.photo', 'permission:artist.pricing']);
+    Route::get('/artist/wallet', WalletDashboard::class)->name('artist.wallet')->middleware(['artist.photo', 'permission:artist.wallet']);
 
     // Artist designs
-    Route::get('/artist/designs', ArtistDesignsIndex::class)->name('designs.index')->middleware('permission:designs.view');
-    Route::get('/artist/designs/create', ArtistDesignsCreate::class)->name('artist.designs.create')->middleware('permission:designs.create');
-    Route::get('/artist/designs/{design:slug}', ArtistDesignsManage::class)->name('artist.designs.manage')->middleware('permission:designs.view');
+    Route::get('/artist/designs', ArtistDesignsIndex::class)->name('designs.index')->middleware(['artist.photo', 'permission:designs.view']);
+    Route::get('/artist/designs/create', ArtistDesignsCreate::class)->name('artist.designs.create')->middleware(['artist.photo', 'permission:designs.create']);
+    Route::get('/artist/designs/{design:slug}', ArtistDesignsManage::class)->name('artist.designs.manage')->middleware(['artist.photo', 'permission:designs.view']);
 
     // Artist Application (Customer entry point & API)
     Route::get('/become-an-artist', BecomeArtist::class)->name('artist-applications.create');

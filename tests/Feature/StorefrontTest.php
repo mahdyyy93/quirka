@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\CatalogProduct;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\CreatesListings;
 use Tests\TestCase;
@@ -67,5 +68,38 @@ class StorefrontTest extends TestCase
         $filtered = $this->get(route('shop.index', ['product' => $mug->catalog_product_id]))->assertOk()->viewData('designs');
 
         $this->assertSame([$mug->design_id], $filtered->pluck('id')->all());
+    }
+
+    public function test_artist_byline_shows_on_shop_design_and_listing_pages(): void
+    {
+        [$listing] = $this->makeLiveListing();
+        $artist = $listing->design->user;
+        $byline = 'by <a href="'.route('shop.artist', $artist).'"';
+
+        $this->get(route('shop.index'))->assertOk()->assertSee($byline, false);
+        $this->get(route('shop.design', $listing->design))->assertOk()->assertSee($byline, false);
+        $this->get(route('shop.listing', $listing))->assertOk()->assertSee($byline, false);
+    }
+
+    public function test_artist_page_shows_their_on_sale_gallery_only(): void
+    {
+        [$listing] = $this->makeLiveListing();
+        $artist = $listing->design->user;
+        $artist->assignSingleRole('artist');
+        [$other] = $this->makeLiveListing();
+        $other->design->update(['title' => 'Someone Elses Work']);
+
+        $this->get(route('shop.artist', $artist))
+            ->assertOk()
+            ->assertSee($artist->name)
+            ->assertSee($listing->design->title)
+            ->assertDontSee('Someone Elses Work');
+    }
+
+    public function test_artist_page_is_not_found_for_non_artists(): void
+    {
+        $customer = User::factory()->customer()->create();
+
+        $this->get(route('shop.artist', $customer))->assertNotFound();
     }
 }
