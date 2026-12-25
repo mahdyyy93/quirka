@@ -101,7 +101,7 @@ class BackOfficeMenu
                 'heading' => 'Catalog',
                 'items' => [
                     ['label' => 'Catalog', 'route' => 'catalog.index', 'active' => ['catalog.*'], 'permission' => 'catalog.view', 'icon' => 'squares'],
-                    ['label' => 'Listing costs', 'route' => 'listing-costs.index', 'active' => ['listing-costs.*'], 'permission' => 'catalog.manage', 'icon' => 'calculator'],
+                    ['label' => 'Cost exceptions', 'route' => 'listing-costs.index', 'active' => ['listing-costs.*'], 'permission' => 'catalog.manage', 'icon' => 'calculator'],
                     ['label' => 'Pricing limits', 'route' => 'pricing-limits.index', 'active' => ['pricing-limits.*'], 'permission' => 'pricing-limits.index', 'icon' => 'adjustments'],
                 ],
             ],

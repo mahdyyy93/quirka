@@ -35,6 +35,8 @@ class CatalogTechnique extends Model
         'placement_presets',
         'fill_mode',
         'design_box',
+        'printlet_price',
+        'manual_price',
         'is_active',
     ];
 
@@ -44,6 +46,8 @@ class CatalogTechnique extends Model
             'revision' => 'integer',
             'placement_presets' => 'array',
             'design_box' => 'array',
+            'printlet_price' => 'decimal:2',
+            'manual_price' => 'decimal:2',
             'is_active' => 'boolean',
         ];
     }
@@ -59,6 +63,26 @@ class CatalogTechnique extends Model
     public function offersPlacementPreset(string $preset): bool
     {
         return in_array($preset, $this->placement_presets ?? [], true);
+    }
+
+    /**
+     * Whether Printlet gives a printing price for our market (it sends 0.00 when it does not).
+     */
+    public function hasPrintletPrice(): bool
+    {
+        return $this->printlet_price !== null && (float) $this->printlet_price > 0;
+    }
+
+    /**
+     * Printing price per unit: Printlet's when given, otherwise the admin's; null while neither exists.
+     */
+    public function printPrice(): ?float
+    {
+        if ($this->hasPrintletPrice()) {
+            return (float) $this->printlet_price;
+        }
+
+        return $this->manual_price === null ? null : (float) $this->manual_price;
     }
 
     /** Printlet refuses artwork below this resolution at the printed size. */

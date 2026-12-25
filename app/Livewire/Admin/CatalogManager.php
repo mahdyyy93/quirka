@@ -60,6 +60,9 @@ class CatalogManager extends Component
     /** @var array<int, string|float|null> */
     public array $costs = [];
 
+    /** @var array<int, string|float|null> Printing prices typed for techniques Printlet gives none for. */
+    public array $printPrices = [];
+
     public function createProduct(): void
     {
         $this->authorizeManage();
@@ -91,6 +94,9 @@ class CatalogManager extends Component
         $product = CatalogProduct::findOrFail($id);
         $this->productId = $product->id;
         $this->costs = $product->variants()->pluck('print_cost', 'id')->all();
+        $this->printPrices = CatalogTechnique::whereIn('catalog_print_area_id', $product->printAreas()->select('id'))
+            ->pluck('manual_price', 'id')
+            ->all();
         $this->resetValidation();
         $this->dispatch('product-selected');
     }
@@ -100,12 +106,29 @@ class CatalogManager extends Component
         $this->authorizeManage();
 
         $variant = CatalogVariant::where('catalog_product_id', $this->productId)->findOrFail($variantId);
-        $this->validate(["costs.{$variantId}" => ['required', 'numeric', 'min:0.01', 'max:100000']]);
+        $this->validate(["costs.{$variantId}" => ['required', 'numeric', 'min:0', 'max:100000']]);
 
         $variant->update(['print_cost' => $this->costs[$variantId]]);
         $catalogCosts->applyToVariant($variant);
 
-        session()->flash('message', 'Print cost saved.');
+        session()->flash('message', 'Base cost saved.');
+    }
+
+    public function savePrintPrice(int $techniqueId, CatalogCosts $catalogCosts): void
+    {
+        $this->authorizeManage();
+
+        $technique = CatalogTechnique::whereIn('catalog_print_area_id', CatalogPrintArea::where('catalog_product_id', $this->productId)->select('id'))
+            ->findOrFail($techniqueId);
+        abort_if($technique->hasPrintletPrice(), 403);
+
+        // 0 is allowed: printing is included in the base cost.
+        $this->validate(["printPrices.{$techniqueId}" => ['required', 'numeric', 'min:0', 'max:100000']]);
+
+        $technique->update(['manual_price' => $this->printPrices[$techniqueId]]);
+        $catalogCosts->applyToTechnique($technique);
+
+        session()->flash('message', 'Printing price saved.');
     }
 
     public function toggleEnabled(int $id): void
