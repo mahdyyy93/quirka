@@ -142,12 +142,13 @@ class BackOfficeMenu
      * The menu a user may see, with resolved URLs, active state and pending-work counts.
      * Groups left empty after filtering are dropped.
      *
-     * @return list<array{heading: string, items: list<array{label: string, url: string, active: bool, icon: string, badge: int}>}>
+     * @return list<array{heading: string, items: list<array{label: string, url: string, active: bool, icon: string, badge: int, decision_pending: bool}>}>
      */
     public static function for(User $user): array
     {
         $menu = [];
         $isStaff = self::title($user) === 'Back office';
+        $pendingDecisions = $isStaff ? ProductionDecisions::pendingRoutes() : [];
 
         foreach (self::definition($isStaff) as $group) {
             $items = [];
@@ -167,6 +168,7 @@ class BackOfficeMenu
                     'active' => request()->routeIs(...$item['active']),
                     'icon' => $item['icon'],
                     'badge' => $badge,
+                    'decision_pending' => in_array($item['route'], $pendingDecisions, true),
                 ];
             }
 
