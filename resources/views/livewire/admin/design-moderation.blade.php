@@ -15,7 +15,7 @@
                 @endforeach
             </ul>
             @can('catalog.manage')
-                <a href="{{ route('listing-costs.index') }}" class="mt-2 inline-block underline">Enter print costs</a>
+                <a href="{{ route('catalog.index') }}" class="mt-2 inline-block underline">Enter costs in the catalog</a>
             @else
                 <p class="mt-2">Ask an admin to enter the print costs.</p>
             @endcan

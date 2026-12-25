@@ -192,6 +192,7 @@ class CatalogSync
                         'placement_presets' => array_values($techniqueRow['placement_presets'] ?? []),
                         'fill_mode' => $techniqueRow['fill_mode'] ?? null,
                         'design_box' => $techniqueRow['design_box'] ?? null,
+                        'printlet_price' => $this->marketPrice($techniqueRow['market_prices'] ?? []),
                         'is_active' => true,
                     ]);
                     $seenTechniques[] = $technique->id;
@@ -201,6 +202,24 @@ class CatalogSync
 
             return $product;
         });
+    }
+
+    /**
+     * The printing price for our market from a technique's market_prices[], or null when absent.
+     *
+     * @param  array<int, mixed>  $prices
+     */
+    protected function marketPrice(array $prices): ?string
+    {
+        $countryId = CatalogCountry::where('code', $this->config->countryCode)->value('printlet_id');
+
+        foreach ($prices as $price) {
+            if (is_array($price) && ($price['country_id'] ?? null) === $countryId && is_numeric($price['amount'] ?? null)) {
+                return (string) $price['amount'];
+            }
+        }
+
+        return null;
     }
 
     /**

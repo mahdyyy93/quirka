@@ -2,48 +2,87 @@
 
 namespace App\Services\Pricing;
 
+use App\Models\CatalogTechnique;
 use App\Models\CatalogVariant;
 use App\Models\Listing;
+use App\Models\ListingPrintArea;
 use App\Models\ListingVariant;
 
 /**
- * Copies the admin's print cost of a catalog size onto the listings that sell it. The cost covers
- * one print area (any technique): listings with more areas are costed by hand, and a cost typed for
- * a listing is never overwritten.
+ * Prices listings from the catalog: a size's base cost (the blank product, entered by an admin)
+ * plus the printing price of every print area the design uses (from Printlet, or entered by an
+ * admin when Printlet gives none). A cost typed for one listing on Cost exceptions is never overwritten.
  */
 class CatalogCosts
 {
     public function __construct(private readonly RepriceListing $repricer) {}
 
+    /**
+     * Catalog cost of one size of a listing, or null while a base cost or printing price is missing.
+     */
+    public function costOf(ListingVariant $variant): ?float
+    {
+        $base = $variant->catalogVariant->print_cost;
+        $areas = $variant->listing->printAreas;
+
+        if ($base === null || $areas->isEmpty()) {
+            return null;
+        }
+
+        $printing = 0.0;
+        foreach ($areas as $area) {
+            $price = $area->technique?->printPrice();
+
+            if ($price === null) {
+                return null;
+            }
+
+            $printing += $price;
+        }
+
+        return round((float) $base + $printing, 2);
+    }
+
     public function applyToListing(Listing $listing): void
     {
-        if ($listing->printAreas()->count() !== 1) {
-            return;
-        }
+        $listing->load(['printAreas.technique', 'variants.catalogVariant']);
+        $changed = false;
 
-        $variants = $listing->variants()->with('catalogVariant')->get()->filter(
-            fn (ListingVariant $variant) => $variant->catalogVariant->print_cost !== null
-                && ($variant->print_cost === null || $variant->cost_source === ListingVariant::COST_SOURCE_CATALOG)
-        );
+        foreach ($listing->variants as $variant) {
+            if ($variant->print_cost !== null && $variant->cost_source !== ListingVariant::COST_SOURCE_CATALOG) {
+                continue;
+            }
 
-        if ($variants->isEmpty()) {
-            return;
-        }
+            $variant->setRelation('listing', $listing);
+            $cost = $this->costOf($variant);
 
-        foreach ($variants as $variant) {
+            if ($cost === null || ($variant->print_cost !== null && (float) $variant->print_cost === $cost)) {
+                continue;
+            }
+
             $variant->update([
-                'print_cost' => $variant->catalogVariant->print_cost,
+                'print_cost' => $cost,
                 'cost_source' => ListingVariant::COST_SOURCE_CATALOG,
                 'cost_quoted_at' => now(),
             ]);
+            $changed = true;
         }
 
-        $this->repricer->reprice($listing);
+        if ($changed) {
+            $this->repricer->reprice($listing);
+        }
     }
 
     public function applyToVariant(CatalogVariant $catalogVariant): void
     {
         Listing::whereIn('id', ListingVariant::where('catalog_variant_id', $catalogVariant->id)->select('listing_id'))
+            ->get()
+            ->each(fn (Listing $listing) => $this->applyToListing($listing));
+    }
+
+    public function applyToTechnique(CatalogTechnique $technique): void
+    {
+        Listing::whereIn('id', ListingPrintArea::where('catalog_technique_id', $technique->id)->select('listing_id'))
             ->get()
             ->each(fn (Listing $listing) => $this->applyToListing($listing));
     }

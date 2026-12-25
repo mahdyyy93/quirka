@@ -26,6 +26,8 @@ class CatalogTechniqueFactory extends Factory
             'placement_presets' => ['center', 'top_center'],
             'fill_mode' => 'cover',
             'design_box' => null,
+            'printlet_price' => null,
+            'manual_price' => null,
             'is_active' => true,
         ];
     }

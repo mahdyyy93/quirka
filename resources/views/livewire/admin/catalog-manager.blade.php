@@ -74,13 +74,13 @@
                 @if (session()->has('message'))
                     <p class="text-sm text-green-700">{{ session('message') }}</p>
                 @endif
-                <p class="text-xs text-gray-500">A size's print cost (EGP) prices every design with one print area. Designs with more areas are costed on Listing costs.</p>
+                <p class="text-xs text-gray-500">Base cost (EGP): what Printlet charges for the blank product in this size, without printing. Each design's cost is the base cost plus the printing price of every print area it uses.</p>
                 @foreach ($selected->variants as $variant)
                     <div class="flex items-center justify-between gap-3 text-sm" wire:key="variant-{{ $variant->id }}">
                         <span class="flex-1">{{ $variant->label }} <span class="text-xs text-gray-500">({{ $variant->printlet_id }})</span></span>
                         @if ($canManage)
-                            <input type="number" step="0.01" wire:model="costs.{{ $variant->id }}" aria-label="Print cost for {{ $variant->label }}" class="w-28 rounded-md border-gray-300 text-sm">
-                            <button wire:click="saveCost({{ $variant->id }})" class="text-xs px-2 py-1 bg-gray-900 text-white rounded-md">Save cost</button>
+                            <input type="number" step="0.01" wire:model="costs.{{ $variant->id }}" aria-label="Base cost for {{ $variant->label }}" class="w-28 rounded-md border-gray-300 text-sm">
+                            <button wire:click="saveCost({{ $variant->id }})" class="text-xs px-2 py-1 bg-gray-900 text-white rounded-md">Save base cost</button>
                             @error("costs.{$variant->id}") <span class="text-xs text-red-600">{{ $message }}</span> @enderror
                             <button wire:click="toggleVariant({{ $variant->id }})" class="text-xs {{ $variant->is_active ? 'text-emerald-700' : 'text-gray-500' }}">{{ $variant->is_active ? 'Active' : 'Inactive' }}</button>
                         @endif
@@ -99,11 +99,24 @@
 
             <div class="bg-white shadow rounded-lg p-4 space-y-3">
                 <h3 class="font-semibold text-gray-900">Print areas &amp; techniques</h3>
+                <p class="text-xs text-gray-500">Where Printlet gives no printing price, enter one. Enter 0 if printing is included in the base cost.</p>
                 @foreach ($selected->printAreas as $area)
                     <div class="border rounded-md p-3 text-sm">
                         <div class="font-medium">{{ $area->name }} <span class="text-xs text-gray-500">({{ $area->key }})</span></div>
                         @foreach ($area->techniques as $technique)
-                            <div class="text-xs text-gray-600 mt-1">{{ $technique->name ?? 'Technique' }}: {{ implode(', ', $technique->placement_presets) }}</div>
+                            <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-600" wire:key="technique-{{ $technique->id }}">
+                                <span class="flex-1 min-w-0">{{ $technique->name ?? 'Technique' }}: {{ implode(', ', $technique->placement_presets ?? []) }}</span>
+                                @if ($technique->hasPrintletPrice())
+                                    <span class="text-gray-700">Printing {{ number_format((float) $technique->printlet_price, 2) }} EGP <span class="text-gray-500">(from Printlet)</span></span>
+                                @elseif ($canManage)
+                                    <span class="text-gray-500">No price from Printlet</span>
+                                    <input type="number" step="0.01" min="0" wire:model="printPrices.{{ $technique->id }}" aria-label="Printing price for {{ $area->name }}, {{ $technique->name ?? 'technique' }}" placeholder="Printing EGP" class="w-28 rounded-md border-gray-300 text-sm">
+                                    <button wire:click="savePrintPrice({{ $technique->id }})" class="px-2 py-1 bg-gray-900 text-white rounded-md">Save</button>
+                                    @error("printPrices.{$technique->id}") <span class="text-red-600">{{ $message }}</span> @enderror
+                                @else
+                                    <span class="text-gray-700">{{ $technique->manual_price !== null ? 'Printing '.number_format((float) $technique->manual_price, 2).' EGP' : 'No printing price yet' }}</span>
+                                @endif
+                            </div>
                         @endforeach
                     </div>
                 @endforeach
