@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
@@ -105,6 +106,35 @@ class User extends Authenticatable implements MustVerifyEmail
     public function latestArtistApplication(): HasOne
     {
         return $this->hasOne(ArtistApplication::class)->latestOfMany('id');
+    }
+
+    /**
+     * @return HasMany<Order, $this>
+     */
+    public function referredOrders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'referred_by_user_id');
+    }
+
+    /**
+     * The code in this user's referral links (`?ref=<code>`), created on first use: a slug of the first
+     * name plus four random characters.
+     */
+    public function referralCode(): string
+    {
+        if ($this->referral_code) {
+            return $this->referral_code;
+        }
+
+        $base = Str::limit(Str::slug(Str::before(trim((string) $this->name), ' ')), 20, '') ?: 'artist';
+
+        do {
+            $code = $base.Str::lower(Str::random(4));
+        } while (static::withTrashed()->where('referral_code', $code)->exists());
+
+        $this->forceFill(['referral_code' => $code])->saveQuietly();
+
+        return $code;
     }
 
     /**

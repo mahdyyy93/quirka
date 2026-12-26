@@ -25,6 +25,7 @@ class OrderItem extends Model
         'artist_profit',
         'platform_cut',
         'platform_fixed_fee',
+        'referral_bonus',
         'artist_discount',
         'platform_discount',
         'customizations',
@@ -39,6 +40,7 @@ class OrderItem extends Model
         'artist_profit' => 'decimal:2',
         'platform_cut' => 'decimal:2',
         'platform_fixed_fee' => 'decimal:2',
+        'referral_bonus' => 'decimal:2',
         'artist_discount' => 'decimal:2',
         'platform_discount' => 'decimal:2',
     ];

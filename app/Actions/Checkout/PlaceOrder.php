@@ -34,7 +34,7 @@ class PlaceOrder
 
     /**
      * @param  Collection<int, array<string, mixed>>  $items  hydrated lines (see CartHydrator::hydrate)
-     * @param  array{payment_method: string, payment_reference?: ?string, submit_token: string, name: string, email: string, phone: string, address_line_1: string, city_id: string, notes?: ?string, discount_code?: ?string}  $details
+     * @param  array{payment_method: string, payment_reference?: ?string, submit_token: string, name: string, email: string, phone: string, address_line_1: string, city_id: string, notes?: ?string, discount_code?: ?string, referred_by_user_id?: ?int}  $details
      *
      * @throws DiscountCodeUnavailable
      */
@@ -90,6 +90,7 @@ class PlaceOrder
                     'country' => 'EG',
                 ],
                 'phone_verified_at' => $customer->hasVerifiedPhone($details['phone']) ? now() : null,
+                'referred_by_user_id' => $details['referred_by_user_id'] ?? null,
             ]);
 
             $this->createItems($order, $items, $discount);
@@ -138,6 +139,7 @@ class PlaceOrder
                 'artist_profit' => $breakdown['artist_profit'],
                 'platform_cut' => $breakdown['platform_cut'],
                 'platform_fixed_fee' => $breakdown['platform_fixed_fee'],
+                'referral_bonus' => $breakdown['referral_bonus'],
                 'artist_discount' => $lineDiscount['artist'],
                 'platform_discount' => $lineDiscount['platform'],
                 'customizations' => [

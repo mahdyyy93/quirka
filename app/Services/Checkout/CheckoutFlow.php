@@ -11,6 +11,7 @@ use App\Services\Cart;
 use App\Services\Cart\CartHydrator;
 use App\Services\Discounts\DiscountCodes;
 use App\Services\Discounts\DiscountCodeUnavailable;
+use App\Services\Referrals\ReferralAttribution;
 use App\Services\WhatsApp\Exceptions\WhatsAppException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,6 +52,7 @@ class CheckoutFlow
         private readonly PlaceOrder $placeOrder,
         private readonly CartHydrator $hydrator,
         private readonly DiscountCodes $discounts,
+        private readonly ReferralAttribution $referrals,
     ) {}
 
     /**
@@ -155,6 +157,8 @@ class CheckoutFlow
         if ($phoneJustVerified) {
             $customer->update(['phone' => $details['phone'], 'phone_verified_at' => now()]);
         }
+
+        $details['referred_by_user_id'] = $this->referrals->referrerIdFor($request, $customer);
 
         try {
             $order = $this->placeOrder->handle($customer, $items, $details);

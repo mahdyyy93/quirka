@@ -75,6 +75,10 @@
             </div>
         </div>
 
+        @if ($referrals)
+            @include('livewire.artist.partials.referral-card', ['referrals' => $referrals])
+        @endif
+
         {{-- Payout Method Settings --}}
         <div class="bg-white rounded-xl border border-gallery-border p-6 sm:p-8 shadow-sm">
             <div class="border-b border-gallery-border pb-4 mb-6">

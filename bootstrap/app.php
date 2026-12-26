@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CaptureDiscountCode;
+use App\Http\Middleware\CaptureReferral;
 use App\Http\Middleware\EnsureArtistHasProfilePhoto;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -19,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
-        $middleware->web(append: [CaptureDiscountCode::class]);
+        $middleware->web(append: [CaptureDiscountCode::class, CaptureReferral::class]);
         $middleware->validateCsrfTokens(except: [
             'webhooks/printlet',
         ]);

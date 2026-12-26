@@ -47,6 +47,7 @@ class Order extends Model
         'carrier',
         'tracking_url',
         'delivered_at',
+        'referred_by_user_id',
     ];
 
     protected $casts = [
@@ -67,6 +68,16 @@ class Order extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    /**
+     * The artist whose referral link brought this buyer, if any.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function referrer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'referred_by_user_id');
     }
 
     /**
