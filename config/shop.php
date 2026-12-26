@@ -44,4 +44,18 @@ return [
         'city_sohag' => 'Sohag',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Discount codes
+    |--------------------------------------------------------------------------
+    |
+    | Limits on the codes artists create for their own designs (paid for out of their profit).
+    |
+    */
+
+    'discounts' => [
+        'artist_max_active_codes' => (int) env('SHOP_ARTIST_MAX_DISCOUNT_CODES', 5),
+        'artist_max_percent' => (float) env('SHOP_ARTIST_MAX_DISCOUNT_PERCENT', 50),
+    ],
+
 ];

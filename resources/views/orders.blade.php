@@ -272,7 +272,8 @@
                             document.getElementById('modalPrintletId').textContent = order.printlet_order_id ?? '—';
                             document.getElementById('modalPrintletStatus').textContent = order.printlet_status ?? '—';
                             document.getElementById('modalNotes').textContent = order.notes || '—';
-                            document.getElementById('modalTotal').textContent = '$' + parseFloat(order.total_price).toFixed(2);
+                            document.getElementById('modalTotal').textContent = '$' + parseFloat(order.total_price).toFixed(2)
+                                + (parseFloat(order.discount_amount ?? 0) > 0 ? ' (code ' + order.discount_code + ', −$' + parseFloat(order.discount_amount).toFixed(2) + ')' : '');
                             if (document.getElementById('modalStatus')) {
                                 document.getElementById('modalStatus').value = order.status;
                             }

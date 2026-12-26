@@ -7,7 +7,10 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PricingSetting;
-use App\Services\Pricing\PricingCalculator;
+use App\Services\Checkout\LinePricing;
+use App\Services\Discounts\DiscountCodes;
+use App\Services\Discounts\DiscountCodeUnavailable;
+use App\Services\Discounts\DiscountResult;
 use App\Services\Printlet\PrintletConfig;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -18,14 +21,22 @@ use Illuminate\Support\Str;
  * lines. Handing it to Printlet is a separate queued step (see Order::isPendingSubmission()), so placing
  * an order never depends on an external call. Safe to repeat: the same submit token returns the order
  * it already created.
+ *
+ * A discount code is checked again here, with its row locked, so the last use of a limited code cannot be
+ * taken by two orders at once; if it no longer applies, nothing is created (DiscountCodeUnavailable).
  */
 class PlaceOrder
 {
-    public function __construct(private readonly PricingCalculator $calculator) {}
+    public function __construct(
+        private readonly LinePricing $pricing,
+        private readonly DiscountCodes $discounts,
+    ) {}
 
     /**
      * @param  Collection<int, array<string, mixed>>  $items  hydrated lines (see CartHydrator::hydrate)
-     * @param  array{payment_method: string, payment_reference?: ?string, submit_token: string, name: string, email: string, phone: string, address_line_1: string, city_id: string, notes?: ?string}  $details
+     * @param  array{payment_method: string, payment_reference?: ?string, submit_token: string, name: string, email: string, phone: string, address_line_1: string, city_id: string, notes?: ?string, discount_code?: ?string}  $details
+     *
+     * @throws DiscountCodeUnavailable
      */
     public function handle(Customer $customer, Collection $items, array $details): Order
     {
@@ -41,6 +52,11 @@ class PlaceOrder
         $itemTotal = (float) $items->sum('line_total');
 
         $order = DB::transaction(function () use ($customer, $items, $details, $shipping, $itemTotal, $paymentMethod, $cityName) {
+            $discount = filled($details['discount_code'] ?? null)
+                ? $this->discounts->apply((string) $details['discount_code'], $items, $customer, $details['phone'], lock: true)
+                : null;
+            $discountAmount = $discount !== null ? $discount->total : 0.00;
+
             $phoneChanged = $customer->phone !== $details['phone'];
 
             $customer->update([
@@ -54,8 +70,11 @@ class PlaceOrder
                 'merchant_order_id' => (string) Str::uuid(),
                 'submit_token' => $details['submit_token'],
                 'status' => $paymentMethod === 'cod' ? 'pending_verification' : 'pending_payment',
-                'total_price' => $itemTotal + $shipping,
+                'total_price' => round($itemTotal - $discountAmount + $shipping, 2),
                 'shipping_amount' => $shipping,
+                'discount_code_id' => $discount?->code->id,
+                'discount_code' => $discount?->code->code,
+                'discount_amount' => $discountAmount,
                 'payment_method' => $paymentMethod,
                 // Payment is only ever confirmed by verification (WhatsApp code for COD, admin for transfers).
                 'payment_status' => 'unpaid',
@@ -73,7 +92,7 @@ class PlaceOrder
                 'phone_verified_at' => $customer->hasVerifiedPhone($details['phone']) ? now() : null,
             ]);
 
-            $this->createItems($order, $items);
+            $this->createItems($order, $items, $discount);
 
             return $order;
         });
@@ -87,11 +106,12 @@ class PlaceOrder
     }
 
     /**
-     * Snapshot each line with its frozen price breakdown and fulfillment configuration.
+     * Snapshot each line with its frozen price breakdown, its share of any discount, and its fulfillment
+     * configuration.
      *
      * @param  Collection<int, array<string, mixed>>  $items
      */
-    protected function createItems(Order $order, Collection $items): void
+    protected function createItems(Order $order, Collection $items, ?DiscountResult $discount = null): void
     {
         $settings = PricingSetting::current();
         $runId = (string) Str::uuid();
@@ -101,23 +121,8 @@ class PlaceOrder
             $listing = $item['listing'];
             $design = $item['design'];
 
-            [$artistMinProfit, $artistMaxProfit] = $listing->effectiveArtistProfitRange();
-
-            // Interpolate across every costed sibling variant, matching RepriceListing.
-            $costs = $listing->variants()
-                ->whereNotNull('print_cost')
-                ->pluck('print_cost', 'id')
-                ->map(fn ($cost) => (float) $cost)
-                ->all();
-
-            $breakdown = $this->calculator->calculate(
-                costsByVariantId: $costs,
-                artistMinProfit: $artistMinProfit,
-                artistMaxProfit: $artistMaxProfit,
-                platformPercent: (float) $settings->platform_percent,
-                platformFixedFeePerItem: (float) $settings->platform_fixed_fee_per_item,
-                roundingStep: (float) $settings->rounding_step
-            )[$variant->id] ?? null;
+            $breakdown = $this->pricing->breakdown($item, $settings);
+            $lineDiscount = $discount?->forLine(DiscountCodes::lineKey($item, $index)) ?? ['artist' => 0.00, 'platform' => 0.00];
 
             OrderItem::create([
                 'order_id' => $order->id,
@@ -129,10 +134,12 @@ class PlaceOrder
                 'quantity' => $item['quantity'],
                 // The customer was charged the listing price; snapshot exactly that.
                 'unit_price' => (float) $variant->price,
-                'print_cost' => $breakdown ? $breakdown->printCost : (float) $variant->print_cost,
-                'artist_profit' => $breakdown ? $breakdown->artistProfit : 0.00,
-                'platform_cut' => $breakdown ? $breakdown->platformCut : 0.00,
-                'platform_fixed_fee' => $breakdown ? $breakdown->platformFixedFee : (float) $settings->platform_fixed_fee_per_item,
+                'print_cost' => $breakdown['print_cost'],
+                'artist_profit' => $breakdown['artist_profit'],
+                'platform_cut' => $breakdown['platform_cut'],
+                'platform_fixed_fee' => $breakdown['platform_fixed_fee'],
+                'artist_discount' => $lineDiscount['artist'],
+                'platform_discount' => $lineDiscount['platform'],
                 'customizations' => [
                     'title' => $item['title'],
                     'variant_label' => $item['variant_label'],

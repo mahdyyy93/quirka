@@ -6,6 +6,8 @@ use App\Http\Requests\CheckoutDetailsRequest;
 use App\Models\Order;
 use App\Services\Cart;
 use App\Services\Checkout\CheckoutFlow;
+use App\Services\Discounts\DiscountCodes;
+use App\Services\Discounts\DiscountCodeUnavailable;
 use App\Support\EgyptianPhone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +24,7 @@ class CheckoutController extends Controller
     /**
      * Display the checkout view with cart contents and payment methods.
      */
-    public function show(): View|RedirectResponse
+    public function show(DiscountCodes $discounts): View|RedirectResponse
     {
         $items = Cart::items();
 
@@ -37,8 +39,57 @@ class CheckoutController extends Controller
         $instapayConfig = config('services.instapay');
         $customer = Auth::user()?->customer;
         $submitToken = (string) Str::uuid();
+        ['result' => $discount, 'error' => $discountError] = $discounts->preview($items, $customer);
+        $checkoutSource = CheckoutFlow::SOURCE_CART;
 
-        return view('checkout', compact('items', 'paymentMethods', 'instapayConfig', 'customer', 'submitToken'));
+        return view('checkout', compact('items', 'paymentMethods', 'instapayConfig', 'customer', 'submitToken', 'discount', 'discountError', 'checkoutSource'));
+    }
+
+    /**
+     * Check a discount code against the cart (or the "Order now" line) and keep it for the checkout summary.
+     * The form's other fields are kept so nothing typed is lost.
+     */
+    public function applyDiscount(Request $request, CheckoutFlow $flow, DiscountCodes $discounts): RedirectResponse
+    {
+        $validated = $request->validate([
+            'discount_code' => ['required', 'string', 'max:32'],
+            'checkout_source' => ['required', 'in:'.CheckoutFlow::SOURCE_CART.','.CheckoutFlow::SOURCE_ORDER_NOW],
+        ]);
+
+        $source = $validated['checkout_source'];
+        $redirect = redirect()->route($source === CheckoutFlow::SOURCE_CART ? 'checkout.show' : 'order-now.show')
+            ->withInput($request->except(['_token', 'submit_token', 'discount_code', 'checkout_source']));
+
+        $items = $source === CheckoutFlow::SOURCE_CART
+            ? Cart::items()
+            : $flow->orderNowItems((array) $request->session()->get(CheckoutFlow::ORDER_NOW_LINE_KEY, []));
+
+        if ($items->isEmpty()) {
+            return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
+        }
+
+        $customer = Auth::user()?->customer;
+
+        try {
+            $result = $discounts->apply($validated['discount_code'], $items, $customer, $customer?->phone);
+        } catch (DiscountCodeUnavailable $e) {
+            $request->session()->forget(DiscountCodes::SESSION_KEY);
+
+            return $redirect->withErrors(['discount_code' => $e->getMessage()]);
+        }
+
+        $request->session()->put(DiscountCodes::SESSION_KEY, $result->code->code);
+
+        return $redirect->with('success', 'Code '.$result->code->code.' applied: EGP '.number_format($result->total, 2).' off.');
+    }
+
+    public function removeDiscount(Request $request): RedirectResponse
+    {
+        $request->session()->forget(DiscountCodes::SESSION_KEY);
+
+        $source = $request->input('checkout_source') === CheckoutFlow::SOURCE_ORDER_NOW ? 'order-now.show' : 'checkout.show';
+
+        return redirect()->route($source)->withInput($request->except(['_token', 'submit_token', 'discount_code', 'checkout_source']));
     }
 
     /**
