@@ -6,6 +6,7 @@ use App\Http\Requests\CheckoutDetailsRequest;
 use App\Models\User;
 use App\Services\Cart\PurchaseLine;
 use App\Services\Checkout\CheckoutFlow;
+use App\Services\Discounts\DiscountCodes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -44,7 +45,7 @@ class OrderNowController extends Controller
         return redirect()->route('order-now.show');
     }
 
-    public function show(Request $request, CheckoutFlow $flow): View|RedirectResponse
+    public function show(Request $request, CheckoutFlow $flow, DiscountCodes $discounts): View|RedirectResponse
     {
         $items = $this->items($request, $flow);
 
@@ -53,6 +54,7 @@ class OrderNowController extends Controller
         }
 
         $user = Auth::user();
+        ['result' => $discount, 'error' => $discountError] = $discounts->preview($items, $user?->customer);
 
         return view('checkout', [
             'items' => $items,
@@ -63,6 +65,9 @@ class OrderNowController extends Controller
             'customer' => $user?->customer,
             'submitToken' => (string) Str::uuid(),
             'formAction' => route('order-now.store'),
+            'discount' => $discount,
+            'discountError' => $discountError,
+            'checkoutSource' => CheckoutFlow::SOURCE_ORDER_NOW,
         ]);
     }
 

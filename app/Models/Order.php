@@ -32,6 +32,9 @@ class Order extends Model
         'status',
         'total_price',
         'shipping_amount',
+        'discount_code_id',
+        'discount_code',
+        'discount_amount',
         'payment_method',
         'payment_status',
         'notes',
@@ -51,6 +54,7 @@ class Order extends Model
         'printlet_status' => PrintletStatus::class,
         'total_price' => 'decimal:2',
         'shipping_amount' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
         'delivered_at' => 'datetime',
         'printlet_submitted_at' => 'datetime',
         'recipient' => 'array',
@@ -63,6 +67,22 @@ class Order extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    /**
+     * @return BelongsTo<DiscountCode, $this>
+     */
+    public function discountCode(): BelongsTo
+    {
+        return $this->belongsTo(DiscountCode::class)->withTrashed();
+    }
+
+    /**
+     * What the items cost before the discount and shipping.
+     */
+    public function itemsSubtotal(): float
+    {
+        return round((float) $this->total_price - (float) $this->shipping_amount + (float) $this->discount_amount, 2);
     }
 
     /**

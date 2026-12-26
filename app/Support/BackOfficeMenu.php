@@ -34,6 +34,7 @@ class BackOfficeMenu
         'revenue-report.index',
         'wallets.index',
         'fulfillment.manage',
+        'discount-codes.view',
     ];
 
     /**
@@ -75,6 +76,7 @@ class BackOfficeMenu
                     ['label' => 'My designs', 'route' => 'designs.index', 'active' => ['designs.*', 'artist.designs.*'], 'permission' => 'designs.view', 'icon' => 'photo'],
                     ['label' => 'My pricing', 'route' => 'artist.pricing', 'active' => ['artist.pricing'], 'permission' => 'artist.pricing', 'icon' => 'tag'],
                     ['label' => 'My wallet', 'route' => 'artist.wallet', 'active' => ['artist.wallet'], 'permission' => 'artist.wallet', 'icon' => 'wallet'],
+                    ['label' => 'My discount codes', 'route' => 'artist.discount-codes', 'active' => ['artist.discount-codes'], 'permission' => 'artist.discount-codes', 'icon' => 'tag'],
                 ],
             ],
             [
@@ -95,6 +97,7 @@ class BackOfficeMenu
                 'items' => [
                     ['label' => 'Orders', 'route' => 'orders.index', 'active' => ['orders.*'], 'permission' => 'orders.view', 'icon' => 'shopping-bag', 'badge' => ['key' => 'orders.needs-attention', 'permission' => 'orders.view-all']],
                     ['label' => 'Clients', 'route' => 'customers.index', 'active' => ['customers.*'], 'permission' => 'customers.view', 'icon' => 'users'],
+                    ['label' => 'Discount codes', 'route' => 'discount-codes.index', 'active' => ['discount-codes.*'], 'permission' => 'discount-codes.view', 'icon' => 'tag'],
                 ],
             ],
             [

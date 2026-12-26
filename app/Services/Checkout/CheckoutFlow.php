@@ -9,9 +9,12 @@ use App\Services\Auth\CodeThrottledException;
 use App\Services\Auth\PhoneVerification;
 use App\Services\Cart;
 use App\Services\Cart\CartHydrator;
+use App\Services\Discounts\DiscountCodes;
+use App\Services\Discounts\DiscountCodeUnavailable;
 use App\Services\WhatsApp\Exceptions\WhatsAppException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +31,10 @@ use Illuminate\Validation\ValidationException;
  * - details: validated delivery and payment fields (phone in E.164)
  * - line: the single purchase line for "order_now"
  * - account: name and email of the guest account to create, or null when signed in
+ *
+ * A discount code in the details is checked before a WhatsApp code is sent, and again (authoritatively)
+ * when the order is placed; if it stopped applying in between, no order is placed and the customer is sent
+ * back to review the new total.
  */
 class CheckoutFlow
 {
@@ -43,6 +50,7 @@ class CheckoutFlow
         private readonly PhoneVerification $phones,
         private readonly PlaceOrder $placeOrder,
         private readonly CartHydrator $hydrator,
+        private readonly DiscountCodes $discounts,
     ) {}
 
     /**
@@ -52,6 +60,16 @@ class CheckoutFlow
     {
         $details = $pending['details'];
         $customer = Auth::user()?->customer;
+
+        if (filled($details['discount_code'] ?? null)) {
+            try {
+                $this->discounts->apply($details['discount_code'], $this->items($pending), $customer, $details['phone']);
+            } catch (DiscountCodeUnavailable $e) {
+                $request->session()->forget(DiscountCodes::SESSION_KEY);
+
+                throw ValidationException::withMessages(['discount_code' => $e->getMessage()]);
+            }
+        }
 
         $needsCode = $details['payment_method'] === 'cod'
             && ! ($customer && $customer->hasVerifiedPhone($details['phone']));
@@ -138,7 +156,17 @@ class CheckoutFlow
             $customer->update(['phone' => $details['phone'], 'phone_verified_at' => now()]);
         }
 
-        $order = $this->placeOrder->handle($customer, $items, $details);
+        try {
+            $order = $this->placeOrder->handle($customer, $items, $details);
+        } catch (DiscountCodeUnavailable $e) {
+            $request->session()->forget(DiscountCodes::SESSION_KEY);
+
+            return redirect()->route($source === self::SOURCE_CART ? 'checkout.show' : 'order-now.show')
+                ->withInput(Arr::except($details, ['discount_code', 'submit_token']))
+                ->with('error', $e->getMessage().' '.__('Your order was not placed. Please check the new total and place it again.'));
+        }
+
+        $request->session()->forget(DiscountCodes::SESSION_KEY);
 
         if ($source === self::SOURCE_CART) {
             Cart::clear();
