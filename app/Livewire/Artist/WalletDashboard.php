@@ -2,8 +2,11 @@
 
 namespace App\Livewire\Artist;
 
+use App\Enums\OrderStatus;
+use App\Models\User;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
+use App\Services\Referrals\ReferralTiers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -108,6 +111,26 @@ class WalletDashboard extends Component
             'wallet' => $wallet,
             'eligibleBalance' => $eligibleBalance,
             'transactions' => $transactions,
+            'referrals' => $user?->isArtist() ? $this->referralSummary($user) : null,
         ]);
+    }
+
+    /**
+     * The artist's referral link, how many orders it brought and their progress towards the next tier.
+     *
+     * @return array{link: string, orders: int, revenue: float, progress: array{count: int, current: ?array{delivered_orders: int, waive: float}, next: ?array{delivered_orders: int, waive: float}}, cookie_days: int, window_days: int}
+     */
+    private function referralSummary(User $user): array
+    {
+        $referred = $user->referredOrders()->where('status', '!=', OrderStatus::CANCELLED);
+
+        return [
+            'link' => route('shop.artist', $user).'?ref='.$user->referralCode(),
+            'orders' => (clone $referred)->count(),
+            'revenue' => (float) (clone $referred)->sum('total_price'),
+            'progress' => app(ReferralTiers::class)->progress($user),
+            'cookie_days' => (int) config('shop.referrals.cookie_days', 30),
+            'window_days' => (int) config('shop.referrals.tier_window_days', 90),
+        ];
     }
 }

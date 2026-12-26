@@ -25,7 +25,7 @@ class OrderController extends Controller
                     'items' => fn ($iq) => $iq->where('artist_id', $user->id),
                 ]);
         } else {
-            $query->with(['customer.user', 'items']);
+            $query->with(['customer.user', 'items', 'referrer:id,name']);
         }
 
         $orders = $query

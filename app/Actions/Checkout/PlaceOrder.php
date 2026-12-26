@@ -9,6 +9,7 @@ use App\Models\OrderItem;
 use App\Models\PricingSetting;
 use App\Services\Pricing\PricingCalculator;
 use App\Services\Printlet\PrintletConfig;
+use App\Services\Referrals\ReferralTiers;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -21,11 +22,14 @@ use Illuminate\Support\Str;
  */
 class PlaceOrder
 {
-    public function __construct(private readonly PricingCalculator $calculator) {}
+    public function __construct(
+        private readonly PricingCalculator $calculator,
+        private readonly ReferralTiers $referralTiers,
+    ) {}
 
     /**
      * @param  Collection<int, array<string, mixed>>  $items  hydrated lines (see CartHydrator::hydrate)
-     * @param  array{payment_method: string, payment_reference?: ?string, submit_token: string, name: string, email: string, phone: string, address_line_1: string, city_id: string, notes?: ?string}  $details
+     * @param  array{payment_method: string, payment_reference?: ?string, submit_token: string, name: string, email: string, phone: string, address_line_1: string, city_id: string, notes?: ?string, referred_by_user_id?: ?int}  $details
      */
     public function handle(Customer $customer, Collection $items, array $details): Order
     {
@@ -71,6 +75,7 @@ class PlaceOrder
                     'country' => 'EG',
                 ],
                 'phone_verified_at' => $customer->hasVerifiedPhone($details['phone']) ? now() : null,
+                'referred_by_user_id' => $details['referred_by_user_id'] ?? null,
             ]);
 
             $this->createItems($order, $items);
@@ -119,6 +124,16 @@ class PlaceOrder
                 roundingStep: (float) $settings->rounding_step
             )[$variant->id] ?? null;
 
+            // A referral tier moves part of the platform percentage cut to the artist; the price is unchanged.
+            $referralBonus = $breakdown && $design->user
+                ? $this->referralTiers->bonusFor(
+                    $breakdown->printCost,
+                    $breakdown->artistProfit,
+                    (float) $settings->platform_percent,
+                    $this->referralTiers->waiveFor($design->user),
+                )
+                : 0.00;
+
             OrderItem::create([
                 'order_id' => $order->id,
                 'listing_id' => $listing->id,
@@ -130,8 +145,9 @@ class PlaceOrder
                 // The customer was charged the listing price; snapshot exactly that.
                 'unit_price' => (float) $variant->price,
                 'print_cost' => $breakdown ? $breakdown->printCost : (float) $variant->print_cost,
-                'artist_profit' => $breakdown ? $breakdown->artistProfit : 0.00,
-                'platform_cut' => $breakdown ? $breakdown->platformCut : 0.00,
+                'artist_profit' => $breakdown ? round($breakdown->artistProfit + $referralBonus, 2) : 0.00,
+                'platform_cut' => $breakdown ? round($breakdown->platformCut - $referralBonus, 2) : 0.00,
+                'referral_bonus' => $referralBonus,
                 'platform_fixed_fee' => $breakdown ? $breakdown->platformFixedFee : (float) $settings->platform_fixed_fee_per_item,
                 'customizations' => [
                     'title' => $item['title'],

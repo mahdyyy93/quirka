@@ -59,6 +59,7 @@
                                 <p class="text-sm text-gray-600"><span class="font-medium">Email:</span> <span id="modalEmail"></span></p>
                                 <p class="text-sm text-gray-600"><span class="font-medium">Address:</span> <span id="modalAddress"></span></p>
                                 <p class="text-sm text-gray-600"><span class="font-medium">Payment:</span> <span id="modalPayment"></span></p>
+                                <p class="text-sm text-gray-600"><span class="font-medium">Referred by:</span> <span id="modalReferrer"></span></p>
                                 <p class="text-sm text-gray-600 hidden" id="modalReferenceContainer"><span class="font-medium">Payment Reference:</span> <span id="modalReference" class="font-mono bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-bold text-xs"></span></p>
                                 <p class="text-sm text-gray-600"><span class="font-medium">Printlet Order ID:</span> <span id="modalPrintletId" class="font-mono bg-gray-100 px-1 py-0.5 rounded"></span></p>
                                 <p class="text-sm text-gray-600"><span class="font-medium">Printlet Status:</span> <span id="modalPrintletStatus" class="font-semibold text-indigo-700"></span></p>
@@ -269,6 +270,7 @@
                             document.getElementById('modalEmail').textContent = order.customer?.email ?? '—';
                             document.getElementById('modalAddress').textContent = order.customer?.address ?? '—';
                             document.getElementById('modalPayment').textContent = (order.payment_method ?? '—') + ' / ' + (order.payment_status ?? '—');
+                            document.getElementById('modalReferrer').textContent = order.referrer?.name ?? '—';
                             document.getElementById('modalPrintletId').textContent = order.printlet_order_id ?? '—';
                             document.getElementById('modalPrintletStatus').textContent = order.printlet_status ?? '—';
                             document.getElementById('modalNotes').textContent = order.notes || '—';
@@ -351,6 +353,12 @@
                                     <td class="px-3 py-2 text-gray-600">$${parseFloat(item.unit_price).toFixed(2)}</td>
                                     <td class="px-3 py-2 text-gray-900">$${subtotal}</td>
                                 `;
+                                if (parseFloat(item.referral_bonus ?? 0) > 0) {
+                                    const bonus = document.createElement('div');
+                                    bonus.className = 'text-xs text-emerald-700';
+                                    bonus.textContent = 'Referral tier bonus to artist: ' + parseFloat(item.referral_bonus).toFixed(2) + ' EGP';
+                                    tr.firstElementChild.appendChild(bonus);
+                                }
                                 tbody.appendChild(tr);
                             });
 

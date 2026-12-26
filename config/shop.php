@@ -44,4 +44,20 @@ return [
         'city_sohag' => 'Sohag',
     ],
 
+    /*
+    | Referral attribution and tier perks. A `?ref=<code>` link remembers the referring artist for
+    | `cookie_days`; orders placed in that window are credited to them. An artist's tier is the highest
+    | one whose threshold their delivered referred orders in the last `tier_window_days` meet, and it
+    | moves `waive` (0–1) of the platform percentage cut on their own sales to their artist profit.
+    | Retail prices never change. Placeholder numbers: set the real ones before launch.
+    */
+    'referrals' => [
+        'cookie_days' => 30,
+        'tier_window_days' => 90,
+        'tiers' => [
+            ['delivered_orders' => 10, 'waive' => 0.5],
+            ['delivered_orders' => 25, 'waive' => 1.0],
+        ],
+    ],
+
 ];
