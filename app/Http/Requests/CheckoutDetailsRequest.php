@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\DiscountCode;
 use App\Services\Auth\EmailLogin;
 use App\Support\EgyptianPhone;
 use Illuminate\Foundation\Http\FormRequest;
@@ -48,6 +49,7 @@ class CheckoutDetailsRequest extends FormRequest
             'address_line_1' => ['required', 'string', 'max:500'],
             'city_id' => ['required', 'string', 'in:'.implode(',', array_keys(config('shop.cities', [])))],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'discount_code' => ['nullable', 'string', 'max:32'],
         ];
     }
 
@@ -63,7 +65,7 @@ class CheckoutDetailsRequest extends FormRequest
     }
 
     /**
-     * @return array{payment_method: string, payment_reference: ?string, submit_token: string, name: string, email: string, phone: string, address_line_1: string, city_id: string, notes: ?string}
+     * @return array{payment_method: string, payment_reference: ?string, submit_token: string, name: string, email: string, phone: string, address_line_1: string, city_id: string, notes: ?string, discount_code: ?string}
      */
     public function details(): array
     {
@@ -79,6 +81,7 @@ class CheckoutDetailsRequest extends FormRequest
             'address_line_1' => $validated['address_line_1'],
             'city_id' => $validated['city_id'],
             'notes' => $validated['notes'] ?? null,
+            'discount_code' => filled($validated['discount_code'] ?? null) ? DiscountCode::normalize($validated['discount_code']) : null,
         ];
     }
 }

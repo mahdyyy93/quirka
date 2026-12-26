@@ -1,11 +1,15 @@
 <x-app-layout>
-    @php $cartTotal = $items->sum('line_total'); @endphp
+    @php
+        $cartTotal = $items->sum('line_total');
+        $discountTotal = isset($discount) ? $discount->total : 0;
+    @endphp
 
     <div class="py-8">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
             <form method="POST" action="{{ $formAction ?? route('checkout.store') }}" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 @csrf
                 <input type="hidden" name="submit_token" value="{{ $submitToken }}">
+                <input type="hidden" name="checkout_source" value="{{ $checkoutSource ?? 'cart' }}">
 
                 {{-- Left column: delivery & payment --}}
                 <div class="lg:col-span-2 space-y-6">
@@ -173,10 +177,48 @@
                             @endforeach
                         </div>
 
-                        <div class="border-t border-gray-100 pt-4 mb-6">
+                        {{-- Discount code --}}
+                        <div class="border-t border-gray-100 pt-4 mb-4">
+                            @if(isset($discount) && $discount)
+                                <input type="hidden" name="discount_code" value="{{ $discount->code->code }}">
+                                <div class="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
+                                    <div class="text-sm">
+                                        <span class="font-semibold text-emerald-900">{{ $discount->code->code }}</span>
+                                        <span class="text-emerald-700">· {{ $discount->code->label() }}</span>
+                                    </div>
+                                    <button type="submit" formaction="{{ route('checkout.discount.remove') }}" formnovalidate
+                                        class="text-xs font-medium text-emerald-900 underline">Remove</button>
+                                </div>
+                            @else
+                                <label for="discount_code" class="block text-sm font-medium text-gray-700 mb-1">Discount code</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="discount_code" name="discount_code" value="{{ old('discount_code') }}" maxlength="32" autocomplete="off"
+                                        class="min-w-0 flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-gray-900 @error('discount_code') border-red-400 @enderror"
+                                        placeholder="e.g. SARA10">
+                                    <button type="submit" formaction="{{ route('checkout.discount.apply') }}" formnovalidate
+                                        class="shrink-0 rounded-lg border border-gray-900 px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50">Apply</button>
+                                </div>
+                                @error('discount_code') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                                @if(! empty($discountError))
+                                    <p class="text-red-500 text-xs mt-1">{{ $discountError }}</p>
+                                @endif
+                            @endif
+                        </div>
+
+                        <div class="border-t border-gray-100 pt-4 mb-6 space-y-2">
+                            @if($discountTotal > 0)
+                                <div class="flex justify-between text-sm text-gray-600">
+                                    <span>Subtotal</span>
+                                    <span>EGP {{ number_format($cartTotal, 2) }}</span>
+                                </div>
+                                <div class="flex justify-between text-sm text-emerald-700">
+                                    <span>Discount ({{ $discount->code->code }})</span>
+                                    <span>− EGP {{ number_format($discountTotal, 2) }}</span>
+                                </div>
+                            @endif
                             <div class="flex justify-between items-center">
                                 <span class="font-semibold text-gray-700">Total{{ config('shop.flat_shipping') > 0 ? ' (incl. shipping)' : '' }}</span>
-                                <span class="text-2xl font-bold text-gray-900">EGP {{ number_format($cartTotal + config('shop.flat_shipping', 0), 2) }}</span>
+                                <span class="text-2xl font-bold text-gray-900">EGP {{ number_format($cartTotal - $discountTotal + config('shop.flat_shipping', 0), 2) }}</span>
                             </div>
                         </div>
 

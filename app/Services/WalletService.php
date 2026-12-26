@@ -44,9 +44,10 @@ class WalletService
         $itemsByArtist = $order->items->whereNotNull('artist_id')->groupBy('artist_id');
 
         foreach ($itemsByArtist as $artistId => $items) {
-            $totalArtistCut = (float) $items->sum(function ($item) {
-                return (float) ($item->artist_profit ?? 0.00) * (int) ($item->quantity ?? 1);
-            });
+            // An artist's own discount code comes out of their profit.
+            $totalArtistCut = round((float) $items->sum(function ($item) {
+                return (float) ($item->artist_profit ?? 0.00) * (int) ($item->quantity ?? 1) - (float) ($item->artist_discount ?? 0.00);
+            }), 2);
 
             if ($totalArtistCut <= 0.00) {
                 continue;
@@ -103,8 +104,10 @@ class WalletService
             $cut = (float) ($item->platform_cut ?? 0.00);
             $fee = (float) ($item->platform_fixed_fee ?? 0.00);
 
-            return ($cut + $fee) * (int) ($item->quantity ?? 1);
+            // A platform discount code comes out of Quirka's cut.
+            return ($cut + $fee) * (int) ($item->quantity ?? 1) - (float) ($item->platform_discount ?? 0.00);
         });
+        $totalPlatformCut = round($totalPlatformCut, 2);
 
         if ($totalPlatformCut > 0.00) {
             DB::transaction(function () use ($order, $totalPlatformCut) {

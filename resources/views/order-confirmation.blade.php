@@ -296,8 +296,14 @@
                 <div class="space-y-2 text-sm text-gray-600 max-w-xs ml-auto pt-2">
                     <div class="flex justify-between">
                         <span>Items Subtotal:</span>
-                        <span class="font-semibold text-gray-900">${{ number_format($order->total_price - ($order->shipping_amount ?? 0), 2) }}</span>
+                        <span class="font-semibold text-gray-900">${{ number_format($order->itemsSubtotal(), 2) }}</span>
                     </div>
+                    @if ((float) $order->discount_amount > 0)
+                        <div class="flex justify-between text-emerald-700">
+                            <span>Discount ({{ $order->discount_code }}):</span>
+                            <span class="font-semibold">−${{ number_format($order->discount_amount, 2) }}</span>
+                        </div>
+                    @endif
                     <div class="flex justify-between">
                         <span>Shipping & Delivery:</span>
                         <span class="font-semibold text-gray-900">${{ number_format($order->shipping_amount ?? 0, 2) }}</span>

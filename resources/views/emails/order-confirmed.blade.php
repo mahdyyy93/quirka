@@ -22,6 +22,9 @@ Thank you for your purchase. We've received your order and it's now being proces
 @endforeach
 </x-mail::table>
 
+@if ((float) $order->discount_amount > 0)
+**Discount ({{ $order->discount_code }}):** −${{ number_format($order->discount_amount, 2) }}  
+@endif
 **Total: ${{ number_format($order->total_price, 2) }}**
 
 ---

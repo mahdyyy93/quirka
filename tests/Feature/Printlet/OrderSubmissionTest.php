@@ -10,6 +10,7 @@ use App\Jobs\Printlet\VerifyCodOrderJob;
 use App\Models\CatalogCountry;
 use App\Models\CatalogShippingMethod;
 use App\Models\Customer;
+use App\Models\DiscountCode;
 use App\Models\FulfillmentSetting;
 use App\Models\Order;
 use App\Models\PricingSetting;
@@ -64,7 +65,7 @@ class OrderSubmissionTest extends TestCase
      * Place a real checkout (cost 100 × 2 = 200 items) and return the order. Unless $phoneVerified, the order
      * looks like one placed before WhatsApp verification existed, so COD still needs an admin.
      */
-    private function placeOrder(string $method = 'cod', bool $phoneVerified = false): Order
+    private function placeOrder(string $method = 'cod', bool $phoneVerified = false, ?string $discountCode = null): Order
     {
         // Checkout must not auto-submit here: each test runs the job itself.
         $configured = app(PrintletConfig::class);
@@ -83,6 +84,7 @@ class OrderSubmissionTest extends TestCase
             'phone' => '01012345678',
             'address_line_1' => 'Zamalek',
             'city_id' => 'city_cairo',
+            'discount_code' => $discountCode,
         ])->assertRedirect();
 
         $this->app->instance(PrintletConfig::class, $configured);
@@ -94,6 +96,20 @@ class OrderSubmissionTest extends TestCase
         }
 
         return $order;
+    }
+
+    public function test_a_discounted_cod_order_asks_printlet_to_collect_the_discounted_total(): void
+    {
+        DiscountCode::factory()->fixed(20)->create(['code' => 'LAUNCH']);
+        $order = $this->placeOrder('cod', discountCode: 'launch');
+
+        $this->assertEquals(20.00, (float) $order->discount_amount);
+        $this->assertEquals(290.00, (float) $order->total_price);
+
+        SubmitOrderToPrintletJob::dispatchSync($order->id);
+
+        [, $payload] = $this->printlet->callsTo('createOrder')[0];
+        $this->assertSame('290.00', $payload['end_customer_payment']['collection_amount']);
     }
 
     public function test_cod_order_is_quoted_then_ordered_with_the_configured_items_and_artwork(): void

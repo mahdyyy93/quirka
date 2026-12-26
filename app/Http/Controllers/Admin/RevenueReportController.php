@@ -39,8 +39,9 @@ class RevenueReportController extends Controller
             ->selectRaw('
                 SUM(quantity * unit_price) as gross_sales,
                 SUM(quantity * COALESCE(print_cost, 0)) as total_print_cost,
-                SUM(quantity * COALESCE(artist_profit, 0)) as total_artist_profit,
-                SUM(quantity * COALESCE(platform_cut, 0)) as total_platform_cut
+                SUM(quantity * COALESCE(artist_profit, 0) - artist_discount) as total_artist_profit,
+                SUM(quantity * COALESCE(platform_cut, 0) - platform_discount) as total_platform_cut,
+                SUM(artist_discount + platform_discount) as total_discounts
             ')
             ->first();
 
@@ -51,7 +52,7 @@ class RevenueReportController extends Controller
             ->select(
                 'users.id as artist_id',
                 'users.name as artist_name',
-                DB::raw('SUM(order_items.quantity * order_items.artist_profit) as total_profit'),
+                DB::raw('SUM(order_items.quantity * order_items.artist_profit - order_items.artist_discount) as total_profit'),
                 DB::raw('SUM(order_items.quantity) as items_sold')
             )
             ->groupBy('users.id', 'users.name')

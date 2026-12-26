@@ -71,9 +71,14 @@ class PermissionRegistry
                 'wallets.payout',
                 'wallets.remittance',
             ],
+            'Discount Codes' => [
+                'discount-codes.view',
+                'discount-codes.manage',
+            ],
             'Artist' => [
                 'artist.wallet',
                 'artist.pricing',
+                'artist.discount-codes',
             ],
         ];
     }
@@ -117,6 +122,7 @@ class PermissionRegistry
                 'orders.update-status',
                 'customers.view',
                 'roles.view',
+                'discount-codes.view',
             ],
             // Own designs and own orders only; no order-status or payout powers.
             'artist' => [
@@ -127,6 +133,7 @@ class PermissionRegistry
                 'orders.view',
                 'artist.wallet',
                 'artist.pricing',
+                'artist.discount-codes',
             ],
             'customer' => [],
         ];

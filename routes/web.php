@@ -17,6 +17,7 @@ use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Livewire\Admin\ArtistApplicationManager;
 use App\Livewire\Admin\CatalogManager;
 use App\Livewire\Admin\DesignModeration;
+use App\Livewire\Admin\DiscountCodeManager;
 use App\Livewire\Admin\FulfillmentSettings;
 use App\Livewire\Admin\ListingCosts;
 use App\Livewire\Admin\PricingLimits;
@@ -26,6 +27,7 @@ use App\Livewire\Artist\BecomeArtist;
 use App\Livewire\Artist\Designs\Create as ArtistDesignsCreate;
 use App\Livewire\Artist\Designs\Index as ArtistDesignsIndex;
 use App\Livewire\Artist\Designs\Manage as ArtistDesignsManage;
+use App\Livewire\Artist\DiscountCodes as ArtistDiscountCodes;
 use App\Livewire\Artist\PricingSettings as ArtistPricingSettings;
 use App\Livewire\Artist\WalletDashboard;
 use Illuminate\Support\Facades\Route;
@@ -52,6 +54,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/artist/pricing', ArtistPricingSettings::class)->name('artist.pricing')->middleware(['artist.photo', 'permission:artist.pricing']);
     Route::get('/artist/wallet', WalletDashboard::class)->name('artist.wallet')->middleware(['artist.photo', 'permission:artist.wallet']);
+    Route::get('/artist/discount-codes', ArtistDiscountCodes::class)->name('artist.discount-codes')->middleware(['artist.photo', 'permission:artist.discount-codes']);
 
     // Artist designs
     Route::get('/artist/designs', ArtistDesignsIndex::class)->name('designs.index')->middleware(['artist.photo', 'permission:designs.view']);
@@ -81,6 +84,8 @@ Route::middleware('throttle:checkout')->group(function () {
 
 // WhatsApp code step of a pending cash-on-delivery checkout (also used by guests ordering now).
 Route::middleware('throttle:checkout')->group(function () {
+    Route::post('/checkout/discount', [CheckoutController::class, 'applyDiscount'])->name('checkout.discount.apply');
+    Route::post('/checkout/discount/remove', [CheckoutController::class, 'removeDiscount'])->name('checkout.discount.remove');
     Route::get('/checkout/verify-phone', [CheckoutController::class, 'showPhoneVerification'])->name('checkout.verify-phone')->withoutMiddleware('throttle:checkout');
     Route::post('/checkout/verify-phone', [CheckoutController::class, 'verifyPhone']);
     Route::post('/checkout/verify-phone/resend', [CheckoutController::class, 'resendPhoneCode'])->name('checkout.verify-phone.resend');
@@ -108,6 +113,7 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::get('/orders', fn () => view('orders'))->name('orders.index')->middleware('permission:orders.view');
     Route::get('/customers', fn () => view('customers'))->name('customers.index')->middleware('permission:customers.view');
     Route::get('/roles', RoleManager::class)->name('roles.index')->middleware('permission:roles.view');
+    Route::get('/admin/discount-codes', DiscountCodeManager::class)->name('discount-codes.index')->middleware('permission:discount-codes.view');
     Route::get('/pricing-limits', PricingLimits::class)->name('pricing-limits.index')->middleware('permission:pricing-limits.index');
     Route::get('/revenue-report', [RevenueReportController::class, 'index'])->name('revenue-report.index')->middleware('permission:revenue-report.index');
     Route::get('/wallets', WalletManager::class)->name('wallets.index')->middleware('permission:wallets.index');

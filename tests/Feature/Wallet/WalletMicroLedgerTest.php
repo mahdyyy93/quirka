@@ -80,6 +80,74 @@ class WalletMicroLedgerTest extends TestCase
         $this->assertEquals(50.00, (float) $platformWallet->balance);
     }
 
+    public function test_an_artist_code_discount_is_taken_from_the_artists_escrow_and_not_from_quirka(): void
+    {
+        $artist = User::factory()->create(['role' => 'artist']);
+        $order = $this->discountedOrder($artist, artistDiscount: 30.00, platformDiscount: 0.00);
+
+        $order->update(['status' => 'delivered']);
+
+        // Artist: 45 × 2 − 30 = 60; Quirka: (15 + 10) × 2 = 50.
+        $this->assertEquals(60.00, (float) Wallet::forUser($artist->id)->fresh()->pending_balance);
+        $this->assertEquals(60.00, (float) WalletTransaction::where('category', 'order_escrow_hold')->value('amount'));
+        $this->assertEquals(50.00, (float) Wallet::platform()->fresh()->balance);
+    }
+
+    public function test_a_platform_code_discount_is_taken_from_quirkas_revenue_and_not_from_the_artist(): void
+    {
+        $artist = User::factory()->create(['role' => 'artist']);
+        $order = $this->discountedOrder($artist, artistDiscount: 0.00, platformDiscount: 20.00);
+
+        $order->update(['status' => 'delivered']);
+
+        // Artist: 45 × 2 = 90; Quirka: (15 + 10) × 2 − 20 = 30.
+        $this->assertEquals(90.00, (float) Wallet::forUser($artist->id)->fresh()->pending_balance);
+        $this->assertEquals(30.00, (float) Wallet::platform()->fresh()->balance);
+        $this->assertEquals(30.00, (float) WalletTransaction::where('category', 'platform_fee_collected')->value('amount'));
+    }
+
+    public function test_cancelling_a_discounted_order_after_delivery_reverses_only_what_was_booked(): void
+    {
+        $artist = User::factory()->create(['role' => 'artist']);
+        $order = $this->discountedOrder($artist, artistDiscount: 30.00, platformDiscount: 20.00);
+        $order->update(['status' => 'delivered']);
+
+        $this->walletService->cancelOrderEscrow($order->fresh());
+
+        $this->assertEquals(0.00, (float) Wallet::forUser($artist->id)->fresh()->pending_balance);
+        $this->assertEquals(0.00, (float) Wallet::platform()->fresh()->balance);
+    }
+
+    /**
+     * A paid order of 2 × 130 (artist profit 45, platform cut 15 + fee 10 per unit) with a discount split.
+     */
+    private function discountedOrder(User $artist, float $artistDiscount, float $platformDiscount): Order
+    {
+        $order = Order::create([
+            'customer_id' => Customer::factory()->create()->id,
+            'status' => 'processing',
+            'total_price' => 260.00 - $artistDiscount - $platformDiscount,
+            'discount_amount' => $artistDiscount + $platformDiscount,
+            'payment_method' => 'instapay',
+            'payment_status' => 'paid',
+        ]);
+
+        OrderItem::create([
+            'order_id' => $order->id,
+            'artist_id' => $artist->id,
+            'quantity' => 2,
+            'unit_price' => 130.00,
+            'print_cost' => 60.00,
+            'artist_profit' => 45.00,
+            'platform_cut' => 15.00,
+            'platform_fixed_fee' => 10.00,
+            'artist_discount' => $artistDiscount,
+            'platform_discount' => $platformDiscount,
+        ]);
+
+        return $order;
+    }
+
     public function test_escrow_hold_is_idempotent(): void
     {
         $artist = User::factory()->create(['role' => 'artist']);

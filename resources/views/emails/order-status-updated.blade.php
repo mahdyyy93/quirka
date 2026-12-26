@@ -34,6 +34,9 @@ Hi {{ $order->customer?->name ?? 'there' }},
 @endforeach
 </x-mail::table>
 
+@if ((float) $order->discount_amount > 0)
+**Discount ({{ $order->discount_code }}):** −${{ number_format($order->discount_amount, 2) }}  
+@endif
 @if ($order->shipping_amount > 0)
 **Shipping Fee:** ${{ number_format($order->shipping_amount, 2) }}  
 @endif

@@ -26,6 +26,9 @@
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-l-4 border-gray-400">
                     <p class="text-sm font-medium text-gray-500">Gross Item Sales</p>
                     <p class="mt-2 text-2xl font-bold text-gray-900">{{ number_format($totals->gross_sales ?? 0, 2) }} EGP</p>
+                    @if(($totals->total_discounts ?? 0) > 0)
+                        <p class="mt-1 text-xs text-gray-500">At list price; {{ number_format($totals->total_discounts, 2) }} EGP was taken off with discount codes.</p>
+                    @endif
                 </div>
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-l-4 border-slate-500">
                     <p class="text-sm font-medium text-gray-500">Total Printlet Cost</p>
