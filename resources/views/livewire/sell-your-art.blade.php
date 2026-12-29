@@ -58,11 +58,17 @@
                 <x-founding-artist-badge class="mb-4" />
                 <h2 id="founding-heading" class="font-serif text-2xl sm:text-3xl font-normal text-gallery-charcoal tracking-tight">Become a Founding Artist</h2>
                 <p class="mt-2 max-w-2xl text-sm leading-relaxed text-gallery-muted">We're inviting a small group of artists to launch Quirka with us. Founding Artists get:</p>
-                <ul class="mt-5 grid md:grid-cols-3 gap-4">
+                <div class="mt-5 bg-gallery-accent text-white p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6" data-test="founding-free-sample">
+                    <flux:icon.gift class="size-12 sm:size-16 shrink-0" />
+                    <div>
+                        <h3 class="font-sans font-semibold text-2xl sm:text-4xl leading-tight tracking-tight">A free printed sample</h3>
+                        <p class="mt-2 max-w-2xl text-base leading-snug">After your first sale, we print one of your designs for you, free, so you can see and share the real thing.</p>
+                    </div>
+                </div>
+                <ul class="mt-5 grid md:grid-cols-2 gap-4">
                     @foreach([
                         ['A permanent badge', 'A Founding Artist badge on your shop and next to your name on every design, for good.'],
                         ['Featured at launch', 'Your designs get priority placement on the Quirka homepage when we launch.'],
-                        ['A free printed sample', 'After your first sale, we print one of your designs for you, free, so you can see and share the real thing.'],
                     ] as [$perk, $detail])
                         <li class="border-t border-gallery-border pt-3">
                             <h3 class="font-semibold text-gallery-charcoal">{{ $perk }}</h3>
