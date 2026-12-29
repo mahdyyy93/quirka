@@ -37,7 +37,7 @@
             <div class="hidden sm:flex sm:items-center sm:justify-end sm:gap-3 shrink-0">
                 <x-theme-toggle />
                 @if($canSell)
-                    <a href="{{ route('artist-applications.create') }}"
+                    <a href="{{ route('artists.join') }}"
                        class="inline-flex items-center px-3.5 py-2 border border-gallery-charcoal text-gallery-charcoal hover:bg-gallery-charcoal hover:text-gallery-ivory text-xs font-medium uppercase tracking-wider transition-colors whitespace-nowrap">
                         {{ __('Sell your designs') }}
                     </a>
@@ -140,7 +140,7 @@
             @endforeach
 
             @if($canSell)
-                <a href="{{ route('artist-applications.create') }}" class="block mt-2 py-2.5 px-3 border border-gallery-charcoal text-center text-xs font-medium uppercase tracking-wider text-gallery-charcoal hover:bg-gallery-charcoal hover:text-gallery-ivory">
+                <a href="{{ route('artists.join') }}" class="block mt-2 py-2.5 px-3 border border-gallery-charcoal text-center text-xs font-medium uppercase tracking-wider text-gallery-charcoal hover:bg-gallery-charcoal hover:text-gallery-ivory">
                     {{ __('Sell your designs') }}
                 </a>
             @endif
