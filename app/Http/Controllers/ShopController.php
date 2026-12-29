@@ -18,25 +18,24 @@ class ShopController extends Controller
     {
         $withPricing = ['user.artistProfile', 'listings' => fn ($q) => $q->live(), 'listings.variants.catalogVariant'];
 
-        $featuredDesigns = Design::featured()->with($withPricing)->take(8)->get();
-
-        if ($featuredDesigns->isEmpty()) {
-            $featuredDesigns = Design::onSale()->with($withPricing)->latest()->take(4)->get();
-        }
-
         $selectedProductId = $request->integer('product') ?: null;
 
-        $designs = Design::onSale()
+        $onSaleFeaturedFirst = Design::onSale()
+            ->with($withPricing)
+            ->orderByDesc('is_featured')
+            ->orderByRaw('featured_order IS NULL, featured_order ASC')
+            ->latest();
+
+        $heroDesign = (clone $onSaleFeaturedFirst)->first();
+
+        $designs = $onSaleFeaturedFirst
             ->when($selectedProductId, fn ($query) => $query->whereIn(
                 'id',
                 Listing::query()->live()->where('catalog_product_id', $selectedProductId)->select('design_id')
             ))
-            ->with($withPricing)
-            ->orderByDesc('is_featured')
-            ->orderByRaw('featured_order IS NULL, featured_order ASC')
-            ->latest()
             ->paginate(12)
-            ->withQueryString();
+            ->withQueryString()
+            ->fragment('collection-grid');
 
         $artists = User::whereIn('id', Design::onSale()->select('user_id'))
             ->withCount(['designs as works_count' => fn ($q) => $q->onSale()])
@@ -50,7 +49,7 @@ class ShopController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('shop', compact('designs', 'featuredDesigns', 'artists', 'productTypes', 'selectedProductId'));
+        return view('shop', compact('heroDesign', 'designs', 'artists', 'productTypes', 'selectedProductId'));
     }
 
     public function design(Design $design): View

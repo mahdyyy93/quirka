@@ -233,16 +233,4 @@ class Design extends Model
     {
         return $query->where('status', DesignStatus::APPROVED->value);
     }
-
-    /**
-     * @param  Builder<Design>  $query
-     * @return Builder<Design>
-     */
-    public function scopeFeatured($query)
-    {
-        return $query->onSale()
-            ->where('is_featured', true)
-            ->orderByRaw('featured_order IS NULL, featured_order ASC')
-            ->orderByDesc('id');
-    }
 }

@@ -70,6 +70,55 @@ class StorefrontTest extends TestCase
         $this->assertSame([$mug->design_id], $filtered->pluck('id')->all());
     }
 
+    public function test_shop_pagination_keeps_the_product_filter_and_returns_to_the_design_grid(): void
+    {
+        $product = CatalogProduct::factory()->create();
+        foreach (range(1, 13) as $ignored) {
+            $this->makeLiveListing(product: $product);
+        }
+
+        $designs = $this->get(route('shop.index', ['product' => $product->id]))->assertOk()->viewData('designs');
+
+        $this->assertStringContainsString('product='.$product->id, $designs->nextPageUrl());
+        $this->assertStringEndsWith('#collection-grid', $designs->nextPageUrl());
+    }
+
+    public function test_shop_index_shows_the_first_featured_design_in_the_hero_whatever_the_filter(): void
+    {
+        [$other] = $this->makeLiveListing();
+        [$featured] = $this->makeLiveListing();
+        [$newest] = $this->makeLiveListing();
+        $featured->design->update(['is_featured' => true, 'featured_order' => 1]);
+        $newest->design->update(['is_featured' => true, 'featured_order' => 2]);
+
+        $this->get(route('shop.index', ['product' => $other->catalog_product_id]))
+            ->assertOk()
+            ->assertViewHas('heroDesign', fn ($design) => $design->is($featured->design))
+            ->assertSee('data-test="hero-design"', false);
+    }
+
+    public function test_shop_index_renders_without_a_hero_design_when_nothing_is_on_sale(): void
+    {
+        $this->get(route('shop.index'))
+            ->assertOk()
+            ->assertDontSee('data-test="hero-design"', false)
+            ->assertSee('No Designs Currently Available');
+    }
+
+    public function test_top_bar_offers_sign_in_to_guests_and_orders_to_customers(): void
+    {
+        $this->get(route('shop.index'))
+            ->assertOk()
+            ->assertSee(route('login'))
+            ->assertDontSee(route('my-orders.index'));
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('shop.index'))
+            ->assertOk()
+            ->assertSee(route('my-orders.index'))
+            ->assertDontSee(route('login'));
+    }
+
     public function test_artist_byline_shows_on_shop_design_and_listing_pages(): void
     {
         [$listing] = $this->makeLiveListing();
