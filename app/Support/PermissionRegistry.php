@@ -41,6 +41,10 @@ class PermissionRegistry
             'Customers' => [
                 'customers.view',
             ],
+            'Contact Messages' => [
+                'contact-messages.view',
+                'contact-messages.manage',
+            ],
             'Roles & Permissions' => [
                 'roles.view',
                 'roles.create',
@@ -124,6 +128,8 @@ class PermissionRegistry
                 'customers.view',
                 'roles.view',
                 'discount-codes.view',
+                'contact-messages.view',
+                'contact-messages.manage',
             ],
             // Own designs and own orders only; no order-status or payout powers.
             'artist' => [

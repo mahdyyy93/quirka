@@ -39,6 +39,7 @@
                         <li><strong>Contact Details:</strong> Full Name, Email Address, Phone Number.</li>
                         <li><strong>Shipping Information:</strong> Physical Street Address, City, Governorate, Postal Code.</li>
                         <li><strong>Order Metadata:</strong> Selected pre-designed posters, frame colors, size dimensions, and payment preferences.</li>
+                        <li><strong>Contact Form Messages:</strong> The name, email, WhatsApp number (if given) and message you send us, kept so we can answer your request.</li>
                     </ul>
                 </div>
 

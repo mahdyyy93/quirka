@@ -81,4 +81,7 @@ return [
     'whatsapp_contact' => env('SHOP_WHATSAPP_CONTACT'),
     'whatsapp_contact_message' => env('SHOP_WHATSAPP_CONTACT_MESSAGE', 'Hi Quirka, I have a question.'),
 
+    // Where new "Contact us" messages are announced by email. Blank: they only show in the back office.
+    'support_email' => env('SHOP_SUPPORT_EMAIL'),
+
 ];

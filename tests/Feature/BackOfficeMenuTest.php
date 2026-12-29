@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
+use App\Models\ContactMessage;
 use App\Models\Design;
 use App\Models\Order;
 use App\Models\User;
@@ -74,7 +75,7 @@ class BackOfficeMenuTest extends TestCase
         $this->assertSame([
             'Studio' => ['My designs'],
             'Moderation' => ['Review designs'],
-            'Sales' => ['Orders', 'Clients', 'Discount codes'],
+            'Sales' => ['Orders', 'Clients', 'Messages', 'Discount codes'],
             'Catalog' => ['Catalog'],
             'Access' => ['Permissions'],
         ], $labels);
@@ -103,6 +104,15 @@ class BackOfficeMenuTest extends TestCase
 
         $this->assertSame(2, $badges['Review designs']);
         $this->assertSame(2, $badges['Orders']);
+    }
+
+    public function test_messages_badge_counts_open_contact_messages(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+        ContactMessage::factory()->count(2)->create();
+        ContactMessage::factory()->handled()->create();
+
+        $this->assertSame(2, $this->badgesByLabel(BackOfficeMenu::for($manager))['Messages']);
     }
 
     public function test_artist_does_not_see_platform_wide_order_badge(): void
