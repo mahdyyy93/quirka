@@ -33,6 +33,7 @@
             <div class="md:col-span-4 space-y-3">
                 <h4 class="text-xs uppercase tracking-wider font-semibold text-gallery-charcoal">Collectors' Care</h4>
                 <ul class="space-y-2.5 text-sm text-gallery-muted">
+                    <li><a href="{{ route('contact') }}" class="hover:text-gallery-charcoal transition-colors">Contact us</a></li>
                     <li><a href="{{ route('legal.shipping') }}" class="hover:text-gallery-charcoal transition-colors">Shipping &amp; Packaging</a></li>
                     <li><a href="{{ route('legal.returns') }}" class="hover:text-gallery-charcoal transition-colors">Returns &amp; Replacement</a></li>
                     <li><a href="{{ route('legal.terms') }}" class="hover:text-gallery-charcoal transition-colors">Terms of Service</a></li>

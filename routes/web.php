@@ -16,6 +16,7 @@ use App\Http\Controllers\WebhookController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Livewire\Admin\ArtistApplicationManager;
 use App\Livewire\Admin\CatalogManager;
+use App\Livewire\Admin\ContactMessageManager;
 use App\Livewire\Admin\DesignModeration;
 use App\Livewire\Admin\DiscountCodeManager;
 use App\Livewire\Admin\FulfillmentSettings;
@@ -31,6 +32,7 @@ use App\Livewire\Artist\DiscountCodes as ArtistDiscountCodes;
 use App\Livewire\Artist\PricingSettings as ArtistPricingSettings;
 use App\Livewire\Artist\PublicProfile as ArtistPublicProfile;
 use App\Livewire\Artist\WalletDashboard;
+use App\Livewire\ContactUs;
 use App\Livewire\SellYourArt;
 use Illuminate\Support\Facades\Route;
 
@@ -42,6 +44,9 @@ Route::get('/listings/{listing:slug}', [ShopController::class, 'listing'])->name
 
 // Public artist landing page
 Route::get('/sell-your-art', SellYourArt::class)->name('artists.join');
+
+// Public contact form
+Route::get('/contact', ContactUs::class)->name('contact');
 
 // Public legal & policy pages
 Route::get('/shipping', fn () => view('pages.shipping'))->name('legal.shipping');
@@ -118,6 +123,7 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::get('/admin/listing-costs', ListingCosts::class)->name('listing-costs.index')->middleware('permission:catalog.manage');
     Route::get('/orders', fn () => view('orders'))->name('orders.index')->middleware('permission:orders.view');
     Route::get('/customers', fn () => view('customers'))->name('customers.index')->middleware('permission:customers.view');
+    Route::get('/admin/contact-messages', ContactMessageManager::class)->name('contact-messages.index')->middleware('permission:contact-messages.view');
     Route::get('/roles', RoleManager::class)->name('roles.index')->middleware('permission:roles.view');
     Route::get('/admin/discount-codes', DiscountCodeManager::class)->name('discount-codes.index')->middleware('permission:discount-codes.view');
     Route::get('/pricing-limits', PricingLimits::class)->name('pricing-limits.index')->middleware('permission:pricing-limits.index');

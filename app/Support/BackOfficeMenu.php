@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Enums\DesignStatus;
 use App\Enums\OrderStatus;
 use App\Models\ArtistApplication;
+use App\Models\ContactMessage;
 use App\Models\Design;
 use App\Models\Order;
 use App\Models\User;
@@ -35,6 +36,7 @@ class BackOfficeMenu
         'wallets.index',
         'fulfillment.manage',
         'discount-codes.view',
+        'contact-messages.view',
     ];
 
     /**
@@ -43,6 +45,7 @@ class BackOfficeMenu
      * @var array<string, string>
      */
     public const ICONS = [
+        'envelope' => 'M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75',
         'photo' => 'm2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z',
         'tag' => 'M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z M6 6h.008v.008H6V6Z',
         'wallet' => 'M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3',
@@ -99,6 +102,7 @@ class BackOfficeMenu
                 'items' => [
                     ['label' => 'Orders', 'route' => 'orders.index', 'active' => ['orders.*'], 'permission' => 'orders.view', 'icon' => 'shopping-bag', 'badge' => ['key' => 'orders.needs-attention', 'permission' => 'orders.view-all']],
                     ['label' => 'Clients', 'route' => 'customers.index', 'active' => ['customers.*'], 'permission' => 'customers.view', 'icon' => 'users'],
+                    ['label' => 'Messages', 'route' => 'contact-messages.index', 'active' => ['contact-messages.*'], 'permission' => 'contact-messages.view', 'icon' => 'envelope', 'badge' => ['key' => 'contact-messages.open', 'permission' => 'contact-messages.view']],
                     ['label' => 'Discount codes', 'route' => 'discount-codes.index', 'active' => ['discount-codes.*'], 'permission' => 'discount-codes.view', 'icon' => 'tag'],
                 ],
             ],
@@ -231,6 +235,7 @@ class BackOfficeMenu
                 OrderStatus::PENDING_VERIFICATION->value,
                 OrderStatus::ON_HOLD->value,
             ])->count(),
+            'contact-messages.open' => ContactMessage::open()->count(),
             default => 0,
         };
     }

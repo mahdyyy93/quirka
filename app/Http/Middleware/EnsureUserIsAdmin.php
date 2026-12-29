@@ -22,6 +22,7 @@ class EnsureUserIsAdmin
             $user->can('orders.view') ||
             $user->can('customers.view') ||
             $user->can('roles.view') ||
+            $user->can('contact-messages.view') ||
             $user->can('artist-applications.index') ||
             $user->can('artist-applications.under-review') ||
             $user->can('artist-applications.approve') ||

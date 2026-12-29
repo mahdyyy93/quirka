@@ -25,6 +25,14 @@ class WhatsAppContact
     }
 
     /**
+     * A chat link to a customer's number (E.164), prefilled with `$text`, for staff replying to them.
+     */
+    public static function chatWith(string $phone, string $text = ''): string
+    {
+        return 'https://wa.me/'.preg_replace('/\D+/', '', $phone).($text !== '' ? '?text='.rawurlencode($text) : '');
+    }
+
+    /**
      * The number in international format without "+" (what wa.me expects). Egyptian mobiles written locally
      * (e.g. 010…) are converted; anything else is used as written, digits only.
      */
