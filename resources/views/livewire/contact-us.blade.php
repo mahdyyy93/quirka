@@ -26,12 +26,6 @@
                         <x-input-error :messages="$errors->get('name')" class="mt-2" />
                     </div>
 
-                    <div>
-                        <x-input-label for="contact-email" value="Email" />
-                        <x-text-input id="contact-email" type="email" wire:model="email" maxlength="255" required autocomplete="email" class="block mt-1 w-full" />
-                        <x-input-error :messages="$errors->get('email')" class="mt-2" />
-                    </div>
-
                     <fieldset>
                         <legend class="block font-medium text-sm text-gallery-charcoal">How should we reply?</legend>
                         <div class="mt-2 flex flex-wrap gap-x-8 gap-y-2">
@@ -52,6 +46,12 @@
                             <x-input-error :messages="$errors->get('phone')" class="mt-2" />
                         </div>
                     @endif
+
+                    <div wire:key="contact-email-field">
+                        <x-input-label for="contact-email" :value="$channel === 'whatsapp' ? 'Email (optional)' : 'Email'" />
+                        <x-text-input id="contact-email" type="email" wire:model="email" maxlength="255" :required="$channel !== 'whatsapp'" autocomplete="email" class="block mt-1 w-full" />
+                        <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                    </div>
 
                     <div>
                         <x-input-label for="contact-message" value="Message" />

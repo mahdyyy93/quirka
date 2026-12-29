@@ -92,6 +92,26 @@ class ContactUsTest extends TestCase
         $this->assertSame('+201012345678', $message->phone);
     }
 
+    public function test_a_guest_who_prefers_whatsapp_may_leave_out_their_email(): void
+    {
+        config(['shop.support_email' => 'support@example.com']);
+
+        $this->filledForm()
+            ->set('channel', 'whatsapp')
+            ->set('phone', '01012345678')
+            ->set('email', '')
+            ->call('send')
+            ->assertHasNoErrors()
+            ->assertSee('Message sent');
+
+        $this->assertNull(ContactMessage::sole()->email);
+        Mail::assertQueued(ContactMessageReceived::class, function (ContactMessageReceived $mail): bool {
+            $mail->assertDontSeeInHtml('Email:');
+
+            return $mail->envelope()->replyTo === [];
+        });
+    }
+
     /**
      * @param  array<string, string>  $input
      */
@@ -111,6 +131,8 @@ class ContactUsTest extends TestCase
         return [
             'blank name' => [['name' => '  '], 'name'],
             'bad email' => [['email' => 'not-an-email'], 'email'],
+            'email reply without an email' => [['email' => ''], 'email'],
+            'whatsapp with a bad email' => [['channel' => 'whatsapp', 'phone' => '01012345678', 'email' => 'not-an-email'], 'email'],
             'unknown channel' => [['channel' => 'sms'], 'channel'],
             'whatsapp without a number' => [['channel' => 'whatsapp', 'phone' => ''], 'phone'],
             'whatsapp with a foreign number' => [['channel' => 'whatsapp', 'phone' => '+44 7700 900123'], 'phone'],

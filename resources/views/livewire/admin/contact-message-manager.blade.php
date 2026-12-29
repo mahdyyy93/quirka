@@ -31,7 +31,9 @@
                                 {{ $contactMessage->name }}
                                 <span class="ms-1 text-xs font-normal text-gray-500">{{ $contactMessage->user_id ? 'Signed in' : 'Guest' }}</span>
                             </p>
-                            <p class="text-gray-600 break-all">{{ $contactMessage->email }}</p>
+                            @if ($contactMessage->email)
+                                <p class="text-gray-600 break-all">{{ $contactMessage->email }}</p>
+                            @endif
                             @if ($contactMessage->phone)
                                 <p class="text-gray-600" dir="ltr">{{ \App\Support\EgyptianPhone::display($contactMessage->phone) }}</p>
                             @endif

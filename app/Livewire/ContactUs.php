@@ -69,7 +69,7 @@ class ContactUs extends Component
 
         $this->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
+            'email' => [$wantsWhatsApp ? 'nullable' : 'required', 'email', 'max:255'],
             'channel' => ['required', Rule::enum(ContactChannel::class)],
             'phone' => $wantsWhatsApp
                 ? ['required', function (string $attribute, mixed $value, \Closure $fail): void {
@@ -94,7 +94,7 @@ class ContactUs extends Component
         $contactMessage = ContactMessage::create([
             'user_id' => Auth::id(),
             'name' => $this->name,
-            'email' => $this->email,
+            'email' => $this->email !== '' ? $this->email : null,
             'phone' => $wantsWhatsApp ? EgyptianPhone::normalize($this->phone) : null,
             'preferred_channel' => $this->channel,
             'message' => $this->message,

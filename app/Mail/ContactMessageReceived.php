@@ -12,7 +12,8 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 /**
- * Tells the support inbox about a new "Contact us" message. Replying to it writes to the customer.
+ * Tells the support inbox about a new "Contact us" message. Replying to it writes to the customer when
+ * they left an email.
  */
 class ContactMessageReceived extends Mailable implements ShouldQueue
 {
@@ -23,7 +24,9 @@ class ContactMessageReceived extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            replyTo: [new Address($this->contactMessage->email, $this->contactMessage->name)],
+            replyTo: $this->contactMessage->email !== null
+                ? [new Address($this->contactMessage->email, $this->contactMessage->name)]
+                : [],
             subject: "New message from {$this->contactMessage->name}",
         );
     }

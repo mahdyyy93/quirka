@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int|null $user_id
  * @property string $name
- * @property string $email
+ * @property string|null $email always set unless the customer prefers WhatsApp
  * @property string|null $phone E.164, only when the customer prefers WhatsApp
  * @property ContactChannel $preferred_channel
  * @property string $message
@@ -73,7 +73,7 @@ class ContactMessage extends Model
             return WhatsAppContact::chatWith($this->phone, $greeting);
         }
 
-        return 'mailto:'.str_replace('%40', '@', rawurlencode($this->email))
+        return 'mailto:'.str_replace('%40', '@', rawurlencode((string) $this->email))
             .'?subject='.rawurlencode('Your message to Quirka')
             .'&body='.rawurlencode($greeting."\r\n\r\n");
     }
