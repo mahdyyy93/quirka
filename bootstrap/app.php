@@ -19,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Behind a proxy or tunnel (Cloudflare, a load balancer), honour X-Forwarded-* so URLs use the public https address.
+        $middleware->trustProxies(at: '*');
         $middleware->append(SecurityHeaders::class);
         $middleware->web(append: [CaptureDiscountCode::class, CaptureReferral::class]);
         $middleware->validateCsrfTokens(except: [
