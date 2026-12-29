@@ -79,6 +79,7 @@ class PermissionRegistry
                 'artist.wallet',
                 'artist.pricing',
                 'artist.discount-codes',
+                'artist.profile',
             ],
         ];
     }
@@ -134,6 +135,7 @@ class PermissionRegistry
                 'artist.wallet',
                 'artist.pricing',
                 'artist.discount-codes',
+                'artist.profile',
             ],
             'customer' => [],
         ];

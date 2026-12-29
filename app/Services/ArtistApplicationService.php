@@ -8,6 +8,7 @@ use App\Models\ArtistApplication;
 use App\Models\ArtistApplicationHistory;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\Artists\ArtistProfiles;
 use App\Services\Artists\FoundingArtists;
 use DomainException;
 use Illuminate\Database\QueryException;
@@ -222,6 +223,7 @@ class ArtistApplicationService
             $artistRole = Role::firstOrCreate(['name' => 'artist', 'guard_name' => 'web']);
             $applicant->assignSingleRole($artistRole);
             app(FoundingArtists::class)->claim($applicant);
+            app(ArtistProfiles::class)->ensureFor($applicant);
 
             ArtistApplicationHistory::create([
                 'artist_application_id' => $locked->id,

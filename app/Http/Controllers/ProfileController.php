@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\User;
+use App\Support\ImageFraming;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -44,6 +45,10 @@ class ProfileController extends Controller
             $disk->delete($user->profile_photo_path);
             $user->profile_photo_path = null;
         }
+
+        $user->profile_photo_framing = $user->profile_photo_path && $request->has('photo_framing')
+            ? ImageFraming::normalize($request->input('photo_framing'))
+            : ($user->profile_photo_path ? $user->profile_photo_framing : null);
 
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;

@@ -98,7 +98,7 @@ class DiscountCodes extends Component
         return view('livewire.artist.discount-codes', [
             'codes' => $codes,
             'usage' => $service->usage($codes),
-            'shopUrl' => route('shop.artist', Auth::id()),
+            'shopUrl' => Auth::user()->publicProfileUrl(),
             'maxPercent' => (float) config('shop.discounts.artist_max_percent', 50),
         ]);
     }

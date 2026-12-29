@@ -29,6 +29,7 @@ use App\Livewire\Artist\Designs\Index as ArtistDesignsIndex;
 use App\Livewire\Artist\Designs\Manage as ArtistDesignsManage;
 use App\Livewire\Artist\DiscountCodes as ArtistDiscountCodes;
 use App\Livewire\Artist\PricingSettings as ArtistPricingSettings;
+use App\Livewire\Artist\PublicProfile as ArtistPublicProfile;
 use App\Livewire\Artist\WalletDashboard;
 use App\Livewire\SellYourArt;
 use Illuminate\Support\Facades\Route;
@@ -58,6 +59,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/artist/pricing', ArtistPricingSettings::class)->name('artist.pricing')->middleware(['artist.photo', 'permission:artist.pricing']);
     Route::get('/artist/wallet', WalletDashboard::class)->name('artist.wallet')->middleware(['artist.photo', 'permission:artist.wallet']);
+    Route::get('/artist/profile', ArtistPublicProfile::class)->name('artist.profile')->middleware(['artist.photo', 'permission:artist.profile']);
     Route::get('/artist/discount-codes', ArtistDiscountCodes::class)->name('artist.discount-codes')->middleware(['artist.photo', 'permission:artist.discount-codes']);
 
     // Artist designs

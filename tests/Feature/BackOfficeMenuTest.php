@@ -59,7 +59,7 @@ class BackOfficeMenuTest extends TestCase
         $labels = $this->labelsByGroup(BackOfficeMenu::for($artist));
 
         $this->assertSame([
-            'Studio' => ['My designs', 'My sales', 'My pricing', 'My wallet', 'My discount codes'],
+            'Studio' => ['My designs', 'My sales', 'My pricing', 'My wallet', 'My discount codes', 'My public profile'],
         ], $labels);
         $this->assertSame('Studio', BackOfficeMenu::title($artist));
         $this->assertSame(route('designs.index'), BackOfficeMenu::homeUrl($artist));

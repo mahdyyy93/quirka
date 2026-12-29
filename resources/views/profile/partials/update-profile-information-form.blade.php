@@ -24,12 +24,12 @@
                 <p class="mt-2 text-sm text-red-600">{{ __('Please upload a profile picture to continue using your artist workspace.') }}</p>
             @endif
 
-            @if ($user->hasProfilePhoto())
-                <img src="{{ $user->profilePhotoUrl() }}" alt="{{ __('Your profile picture') }}" class="mt-2 h-20 w-20 rounded-full object-cover">
-            @endif
-
             <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="mt-2 block w-full text-sm text-gray-700" @required($user->isArtist() && ! $user->hasProfilePhoto()) />
             <x-input-error class="mt-2" :messages="$errors->get('photo')" />
+
+            <x-image-framer input="photo" name="photo_framing" shape="circle" :label="__('Profile picture position')"
+                :src="$user->profilePhotoUrl()" :framing="$user->profile_photo_framing" />
+            <x-input-error class="mt-2" :messages="$errors->get('photo_framing.*')" />
 
             @if ($user->hasProfilePhoto() && ! $user->isArtist())
                 <label class="mt-2 inline-flex items-center gap-2 text-sm text-gray-600">
