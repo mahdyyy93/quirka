@@ -48,7 +48,7 @@ abstract class ArtistSalesMail extends Mailable implements ShouldQueue
                 'salesCount' => $this->salesCount(),
                 'referredCount' => $this->items->filter(fn (OrderItem $item) => $item->order?->referred_by_user_id === $this->artist->id)
                     ->pluck('order_id')->unique()->count(),
-                'referralLink' => route('shop.artist', $this->artist).'?ref='.$this->artist->referralCode(),
+                'referralLink' => $this->artist->publicProfileUrl().'?ref='.$this->artist->referralCode(),
                 'walletUrl' => route('artist.wallet'),
                 'holdingDays' => (int) (PricingSetting::current()->payout_holding_days ?? 14),
             ],

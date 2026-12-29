@@ -61,7 +61,7 @@
                                 <img src="{{ $design->imageUrl() }}" alt="{{ $design->title }}" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out">
                                 <div class="pointer-events-none absolute inset-x-0 bottom-0 p-3 sm:p-4 pt-12 bg-gradient-to-t from-black/70 to-transparent">
                                     <p class="text-sm font-medium text-white leading-snug line-clamp-1">{{ $design->title }}</p>
-                                    <p class="text-xs text-white/75 line-clamp-1">by @if($design->user)<a href="{{ route('shop.artist', $design->user) }}" class="pointer-events-auto relative z-10 hover:underline">{{ $design->user->name }}</a>@else Quirka Studio @endif</p>
+                                    <p class="text-xs text-white/75 line-clamp-1">by @if($design->user)<a href="{{ $design->user->publicProfileUrl() }}" class="pointer-events-auto relative z-10 hover:underline">{{ $design->user->name }}</a>@else Quirka Studio @endif</p>
                                 </div>
                             </div>
                         @endforeach
@@ -104,11 +104,15 @@
                         @foreach($artists as $artist)
                             <li class="snap-start shrink-0 w-64 rounded-lg border border-gallery-border bg-gallery-surface p-4">
                                 <div class="flex items-center gap-3">
-                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gallery-cream border border-gallery-border text-sm font-semibold text-gallery-charcoal" aria-hidden="true">
-                                        {{ \Illuminate\Support\Str::of($artist->name)->substr(0, 1)->upper() }}
-                                    </span>
+                                    @if($artist->hasProfilePhoto())
+                                        <x-framed-image :src="$artist->profilePhotoUrl()" :framing="$artist->profile_photo_framing" class="h-10 w-10 shrink-0 rounded-full border border-gallery-border" />
+                                    @else
+                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gallery-cream border border-gallery-border text-sm font-semibold text-gallery-charcoal" aria-hidden="true">
+                                            {{ \Illuminate\Support\Str::of($artist->name)->substr(0, 1)->upper() }}
+                                        </span>
+                                    @endif
                                     <div class="min-w-0">
-                                        <p class="text-sm font-medium text-gallery-charcoal truncate"><a href="{{ route('shop.artist', $artist) }}" class="hover:underline">{{ $artist->name }}</a></p>
+                                        <p class="text-sm font-medium text-gallery-charcoal truncate"><a href="{{ $artist->publicProfileUrl() }}" class="hover:underline">{{ $artist->name }}</a></p>
                                         <p class="text-xs text-gallery-muted">{{ $artist->works_count }} {{ \Illuminate\Support\Str::plural('design', $artist->works_count) }}</p>
                                     </div>
                                 </div>
@@ -151,7 +155,7 @@
                                 <h3 class="font-display text-[22px] leading-tight text-gallery-charcoal line-clamp-1">
                                     <a href="{{ route('shop.design', $design) }}">{{ $design->title }}</a>
                                 </h3>
-                                <p class="text-[13px] text-gallery-muted mt-0.5">by @if($design->user)<a href="{{ route('shop.artist', $design->user) }}" class="hover:underline">{{ $design->user->name }}</a>@else Quirka Studio @endif &middot; {{ $design->listings->count() }} {{ \Illuminate\Support\Str::plural('product', $design->listings->count()) }}</p>
+                                <p class="text-[13px] text-gallery-muted mt-0.5">by @if($design->user)<a href="{{ $design->user->publicProfileUrl() }}" class="hover:underline">{{ $design->user->name }}</a>@else Quirka Studio @endif &middot; {{ $design->listings->count() }} {{ \Illuminate\Support\Str::plural('product', $design->listings->count()) }}</p>
                             </div>
                             @if($design->startingPrice() !== null)
                                 <div class="shrink-0 text-sm font-medium text-gallery-accent">from EGP {{ number_format($design->startingPrice(), 2) }}</div>

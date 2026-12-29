@@ -39,6 +39,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'founding_artist_at' => 'datetime',
+            'profile_photo_framing' => 'array',
             'password' => 'hashed',
         ];
     }
@@ -92,6 +93,22 @@ class User extends Authenticatable implements MustVerifyEmail
     public function cart(): HasOne
     {
         return $this->hasOne(Cart::class);
+    }
+
+    /**
+     * @return HasOne<ArtistProfile, $this>
+     */
+    public function artistProfile(): HasOne
+    {
+        return $this->hasOne(ArtistProfile::class);
+    }
+
+    /**
+     * The artist's public page: /artists/{handle}, or /artists/{id} before they have a profile.
+     */
+    public function publicProfileUrl(): string
+    {
+        return route('shop.artist', $this->artistProfile->handle ?? $this->id);
     }
 
     /**

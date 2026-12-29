@@ -125,7 +125,7 @@ class WalletDashboard extends Component
         $referred = $user->referredOrders()->where('status', '!=', OrderStatus::CANCELLED);
 
         return [
-            'link' => route('shop.artist', $user).'?ref='.$user->referralCode(),
+            'link' => $user->publicProfileUrl().'?ref='.$user->referralCode(),
             'orders' => (clone $referred)->count(),
             'revenue' => (float) (clone $referred)->sum('total_price'),
             'progress' => app(ReferralTiers::class)->progress($user),

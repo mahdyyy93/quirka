@@ -72,6 +72,11 @@
                             <x-dropdown-link :href="route('profile.edit')" class="text-xs text-gallery-charcoal hover:bg-gallery-cream/60">
                                 {{ __('Profile') }}
                             </x-dropdown-link>
+                            @if(auth()->user()->isArtist())
+                                <x-dropdown-link :href="auth()->user()->publicProfileUrl()" class="text-xs text-gallery-charcoal hover:bg-gallery-cream/60" data-test="menu-public-profile">
+                                    {{ __('My public profile') }}
+                                </x-dropdown-link>
+                            @endif
                             @if($canSell)
                                 <x-dropdown-link :href="route('artist-applications.create')" class="text-xs text-gallery-charcoal hover:bg-gallery-cream/60">
                                     {{ __('Become an Artist') }}
@@ -152,6 +157,9 @@
                 <div class="text-xs text-gallery-muted">{{ auth()->user()->email }}</div>
                 <div class="mt-3 space-y-1.5">
                     <a href="{{ route('profile.edit') }}" class="block text-xs font-medium text-gallery-charcoal hover:text-gallery-accent py-1">{{ __('Profile') }}</a>
+                    @if(auth()->user()->isArtist())
+                        <a href="{{ auth()->user()->publicProfileUrl() }}" class="block text-xs font-medium text-gallery-charcoal hover:text-gallery-accent py-1">{{ __('My public profile') }}</a>
+                    @endif
                     @if($canSell)
                         <a href="{{ route('artist-applications.create') }}" class="block text-xs font-medium text-gallery-charcoal hover:text-gallery-accent py-1">{{ __('Become an Artist') }}</a>
                     @endif

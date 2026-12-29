@@ -136,6 +136,9 @@
                             class="absolute bottom-full inset-x-0 mb-1 border border-gallery-border bg-gallery-surface shadow-lg py-1 text-sm"
                         >
                             <a href="{{ route('profile.edit') }}" class="block px-4 py-2 hover:bg-gallery-cream">{{ __('Profile') }}</a>
+                            @if($user->isArtist())
+                                <a href="{{ $user->publicProfileUrl() }}" class="block px-4 py-2 hover:bg-gallery-cream" data-test="menu-public-profile">{{ __('My public profile') }}</a>
+                            @endif
                             <div class="hidden lg:flex items-center justify-between px-4 py-1">
                                 <span>{{ __('Theme') }}</span>
                                 <x-theme-toggle class="-me-2" />
