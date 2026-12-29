@@ -66,6 +66,17 @@ class BackOfficeMenuTest extends TestCase
         $this->assertSame(route('designs.index'), BackOfficeMenu::homeUrl($artist));
     }
 
+    public function test_studio_sidebar_shows_the_artists_profile_picture(): void
+    {
+        $artist = User::factory()->artist()->create();
+
+        $this->actingAs($artist)
+            ->get(route('designs.index'))
+            ->assertOk()
+            ->assertSee('data-test="sidebar-avatar"', false)
+            ->assertSee($artist->profilePhotoUrl(), false);
+    }
+
     public function test_manager_gets_the_back_office_starting_at_design_review(): void
     {
         $manager = User::factory()->create(['role' => 'manager']);

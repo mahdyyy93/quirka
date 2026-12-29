@@ -123,9 +123,13 @@
                             x-bind:aria-expanded="open"
                             class="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-gallery-cream transition-colors"
                         >
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gallery-charcoal text-gallery-ivory text-xs font-semibold" aria-hidden="true">
-                                {{ \Illuminate\Support\Str::of($user->name)->explode(' ')->take(2)->map(fn ($part) => \Illuminate\Support\Str::substr($part, 0, 1))->implode('') }}
-                            </span>
+                            @if($user->hasProfilePhoto())
+                                <img src="{{ $user->profilePhotoUrl() }}" alt="" class="h-8 w-8 shrink-0 rounded-full object-cover" data-test="sidebar-avatar">
+                            @else
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gallery-charcoal text-gallery-ivory text-xs font-semibold" aria-hidden="true">
+                                    {{ \Illuminate\Support\Str::of($user->name)->explode(' ')->take(2)->map(fn ($part) => \Illuminate\Support\Str::substr($part, 0, 1))->implode('') }}
+                                </span>
+                            @endif
                             <span class="flex-1 min-w-0">
                                 <span class="block text-sm font-medium truncate">{{ $user->name }}</span>
                                 <span class="block text-xs text-gallery-muted truncate">{{ $user->email }}</span>
