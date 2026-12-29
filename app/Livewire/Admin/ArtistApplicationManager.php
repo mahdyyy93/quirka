@@ -4,8 +4,10 @@ namespace App\Livewire\Admin;
 
 use App\Enums\ArtistApplicationStatus;
 use App\Models\ArtistApplication;
+use App\Models\ArtistProgramSetting;
 use App\Models\User;
 use App\Services\ArtistApplicationService;
+use App\Services\Artists\FoundingArtists;
 use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -31,6 +33,29 @@ class ArtistApplicationManager extends Component
     public string $flashMessage = '';
 
     public string $flashType = 'success';
+
+    public ?int $foundingArtistLimit = null;
+
+    public function mount(): void
+    {
+        $this->foundingArtistLimit = ArtistProgramSetting::current()->founding_artist_limit;
+    }
+
+    /**
+     * How many of the first approved artists become Founding Artists. Existing badges are kept if it is lowered.
+     */
+    public function saveFoundingArtistLimit(): void
+    {
+        abort_unless(Auth::user()?->can('artist-applications.approve'), 403);
+
+        $this->validate([
+            'foundingArtistLimit' => ['required', 'integer', 'min:0', 'max:1000'],
+        ]);
+
+        ArtistProgramSetting::current()->update(['founding_artist_limit' => $this->foundingArtistLimit]);
+
+        $this->notify('Founding artist limit saved.');
+    }
 
     public function updatedStatusFilter(): void
     {
@@ -160,6 +185,8 @@ class ArtistApplicationManager extends Component
             'applications' => $applications,
             'counts' => $counts,
             'selectedApplication' => $selectedApplication,
+            'foundingArtistCount' => app(FoundingArtists::class)->count(),
+            'canManageFounding' => (bool) Auth::user()?->can('artist-applications.approve'),
         ]);
     }
 }

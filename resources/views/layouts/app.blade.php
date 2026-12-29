@@ -60,6 +60,7 @@
                 </div>
             @endif
         </div>
+        <x-whatsapp-button floating />
         @livewireScriptConfig
     </body>
 </html>

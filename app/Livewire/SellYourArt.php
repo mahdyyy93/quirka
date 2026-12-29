@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\CatalogProduct;
 use App\Models\PricingSetting;
+use App\Services\Artists\FoundingArtists;
 use App\Services\Pricing\PriceBreakdown;
 use App\Services\Pricing\PricingCalculator;
 use Illuminate\Contracts\View\View;
@@ -125,6 +126,7 @@ class SellYourArt extends Component
     {
         return view('livewire.sell-your-art', [
             'isArtist' => Auth::user()?->isArtist() ?? false,
+            'foundingSpotsOpen' => app(FoundingArtists::class)->hasOpenSpots(),
         ]);
     }
 

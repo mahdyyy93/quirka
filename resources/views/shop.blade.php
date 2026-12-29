@@ -19,7 +19,7 @@
                     <div class="flex flex-wrap items-center gap-3 md:justify-self-end">
                         <a href="#featured" class="btn-solid">Shop the gallery <span aria-hidden="true">&rarr;</span></a>
                         @if($canSell)
-                            <a href="{{ route('artist-applications.create') }}" class="inline-flex items-center justify-center border border-gallery-charcoal text-gallery-charcoal hover:bg-gallery-charcoal hover:text-gallery-ivory text-[0.8125rem] font-medium uppercase tracking-[0.06em] px-5 py-[calc(1rem-1px)] transition-colors">
+                            <a href="{{ route('artists.join') }}" class="inline-flex items-center justify-center border border-gallery-charcoal text-gallery-charcoal hover:bg-gallery-charcoal hover:text-gallery-ivory text-[0.8125rem] font-medium uppercase tracking-[0.06em] px-5 py-[calc(1rem-1px)] transition-colors">
                                 Sell your designs
                             </a>
                         @endif
@@ -123,7 +123,7 @@
                         @endforeach
                         @if($canSell)
                             <li class="snap-start shrink-0 w-64">
-                                <a href="{{ route('artist-applications.create') }}" class="flex h-full min-h-[11rem] flex-col items-start justify-between rounded-lg border border-dashed border-gallery-border hover:border-gallery-muted p-4 transition-colors">
+                                <a href="{{ route('artists.join') }}" class="flex h-full min-h-[11rem] flex-col items-start justify-between rounded-lg border border-dashed border-gallery-border hover:border-gallery-muted p-4 transition-colors">
                                     <span class="text-sm font-medium text-gallery-charcoal">Are you an artist?</span>
                                     <span class="text-xs text-gallery-muted leading-relaxed">Upload your designs and we print and ship them on a range of products. You earn on every sale.</span>
                                     <span class="{{ $sectionLink }}">Sell your designs &rarr;</span>

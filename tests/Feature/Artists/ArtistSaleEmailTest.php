@@ -183,6 +183,27 @@ class ArtistSaleEmailTest extends TestCase
         });
     }
 
+    public function test_a_founding_artists_first_sale_email_announces_their_free_sample(): void
+    {
+        config(['shop.whatsapp_contact' => '01012345678']);
+        $this->artist->forceFill(['founding_artist_at' => now()])->save();
+
+        $this->confirm($this->placeOrder([[$this->artist, 40.00]]));
+
+        Mail::assertQueued(ArtistFirstSale::class, function (ArtistFirstSale $mail) {
+            $html = $mail->render();
+
+            return str_contains($html, 'Your free printed sample is on us.') && str_contains($html, 'https://wa.me/201012345678');
+        });
+    }
+
+    public function test_other_artists_first_sale_email_does_not_mention_a_free_sample(): void
+    {
+        $this->confirm($this->placeOrder([[$this->artist, 40.00]]));
+
+        Mail::assertQueued(ArtistFirstSale::class, fn (ArtistFirstSale $mail) => ! str_contains($mail->render(), 'free printed sample'));
+    }
+
     public function test_the_migration_treats_already_paid_lines_as_reported(): void
     {
         $order = $this->placeOrder([[$this->artist, 40.00]]);

@@ -15,6 +15,16 @@ Someone just bought your work. This is a big moment, congratulations!
 
 **You earn {{ number_format($totalEarnings, 2) }} EGP.** It's added to your wallet when the order is delivered, then paid out after a {{ $holdingDays }}-day hold.
 
+@if ($artist->isFoundingArtist())
+<x-mail::panel>
+**Your free printed sample is on us.** As a Founding Artist, you get one of your designs printed for free now that you've made your first sale. We'll be in touch to choose the design and where to send it.
+@php $sampleWhatsApp = \App\Support\WhatsAppContact::url("Hi Quirka, I'm a Founding Artist and just made my first sale. I'd like to choose my free printed sample."); @endphp
+@if ($sampleWhatsApp)
+Can't wait? [Message us on WhatsApp]({{ $sampleWhatsApp }}).
+@endif
+</x-mail::panel>
+
+@endif
 ### Share the moment
 Post about your first sale and bring the next buyer in with your link — orders through it count towards your referral perks:
 

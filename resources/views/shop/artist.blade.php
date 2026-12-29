@@ -1,4 +1,11 @@
 <x-app-layout>
+    @push('meta')
+        <x-share-meta
+            :title="$artist->name.' on '.config('app.name', 'Quirka')"
+            :description="$application?->short_bio ?: 'Original designs by '.$artist->name.', printed on demand and delivered across Egypt.'"
+            :image="$artist->profilePhotoUrl()"
+            type="profile" />
+    @endpush
     <div class="py-8 lg:py-12">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <header class="flex items-center gap-5 border-b border-gallery-border pb-8">
@@ -11,6 +18,9 @@
                 @endif
                 <div class="min-w-0">
                     <h1 class="font-display text-4xl text-gallery-charcoal leading-tight">{{ $artist->name }}</h1>
+                    @if($artist->isFoundingArtist())
+                        <x-founding-artist-badge class="mt-2" />
+                    @endif
                     @if($application?->short_bio)
                         <p class="mt-2 max-w-2xl text-sm text-gallery-charcoal">{{ $application->short_bio }}</p>
                     @endif
