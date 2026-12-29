@@ -6,6 +6,7 @@ use App\Enums\DesignStatus;
 use App\Models\Design;
 use App\Models\Listing;
 use App\Services\Designs\DesignService;
+use App\Support\BackOfficeMenu;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -25,6 +26,7 @@ class DesignModeration extends Component
         abort_unless(Auth::user()?->can('designs.moderate'), 403);
 
         $designs->approve(Design::findOrFail($designId), Auth::user());
+        $this->refreshSidebarCount();
         session()->flash('message', 'Design approved.');
     }
 
@@ -45,7 +47,13 @@ class DesignModeration extends Component
         $designs->reject(Design::findOrFail($this->rejectingId), Auth::user(), $this->reason);
 
         $this->reset(['rejectingId', 'reason']);
+        $this->refreshSidebarCount();
         session()->flash('message', 'Design rejected.');
+    }
+
+    private function refreshSidebarCount(): void
+    {
+        $this->dispatch('back-office-badge', key: 'designs.submitted', count: BackOfficeMenu::badgeCount('designs.submitted'));
     }
 
     public function render(): View
