@@ -15,3 +15,6 @@ $printletConfigured = fn () => app(PrintletConfig::class)->isConfigured();
 Schedule::command('printlet:sync-events')->everyMinute()->withoutOverlapping()->when($printletConfigured);
 Schedule::command('printlet:sync-catalog --changes')->everyFifteenMinutes()->withoutOverlapping()->when($printletConfigured);
 Schedule::command('printlet:sync-catalog')->dailyAt('03:00')->withoutOverlapping()->when($printletConfigured);
+
+// Artists hear about their first sale at once; later sales arrive in one evening summary (Cairo time).
+Schedule::command('artists:send-sale-summaries')->dailyAt('20:00')->timezone('Africa/Cairo')->withoutOverlapping();

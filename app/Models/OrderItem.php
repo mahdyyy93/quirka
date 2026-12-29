@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\WalletService;
 use Database\Factories\OrderItemFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,6 +29,7 @@ class OrderItem extends Model
         'referral_bonus',
         'artist_discount',
         'platform_discount',
+        'artist_notified_at',
         'customizations',
         'printlet_configuration',
     ];
@@ -43,6 +45,7 @@ class OrderItem extends Model
         'referral_bonus' => 'decimal:2',
         'artist_discount' => 'decimal:2',
         'platform_discount' => 'decimal:2',
+        'artist_notified_at' => 'datetime',
     ];
 
     /**
@@ -88,6 +91,15 @@ class OrderItem extends Model
     /**
      * Human-readable line name from the checkout snapshot (survives listing deletion).
      */
+    /**
+     * What the artist earns from this line: their profit on every unit, less their share of any discount
+     * (the same amount {@see WalletService::holdOrderEarnings()} holds in escrow).
+     */
+    public function artistEarnings(): float
+    {
+        return round((float) ($this->artist_profit ?? 0) * (int) $this->quantity - (float) ($this->artist_discount ?? 0), 2);
+    }
+
     public function displayName(): string
     {
         return $this->customizations['title'] ?? 'Custom Item';
