@@ -151,7 +151,7 @@ class BackOfficeMenu
      * The menu a user may see, with resolved URLs, active state and pending-work counts.
      * Groups left empty after filtering are dropped.
      *
-     * @return list<array{heading: string, items: list<array{label: string, url: string, active: bool, icon: string, badge: int, decision_pending: bool}>}>
+     * @return list<array{heading: string, items: list<array{label: string, url: string, active: bool, icon: string, badge: int, badge_key: ?string, decision_pending: bool}>}>
      */
     public static function for(User $user): array
     {
@@ -167,16 +167,17 @@ class BackOfficeMenu
                     continue;
                 }
 
-                $badge = isset($item['badge']) && $user->can($item['badge']['permission'])
-                    ? self::badgeCount($item['badge']['key'])
-                    : 0;
+                $badgeKey = isset($item['badge']) && $user->can($item['badge']['permission'])
+                    ? $item['badge']['key']
+                    : null;
 
                 $items[] = [
                     'label' => $item['label'],
                     'url' => route($item['route']),
                     'active' => request()->routeIs(...$item['active']),
                     'icon' => $item['icon'],
-                    'badge' => $badge,
+                    'badge' => $badgeKey === null ? 0 : self::badgeCount($badgeKey),
+                    'badge_key' => $badgeKey,
                     'decision_pending' => in_array($item['route'], $pendingDecisions, true),
                 ];
             }
@@ -226,7 +227,11 @@ class BackOfficeMenu
         return null;
     }
 
-    private static function badgeCount(string $key): int
+    /**
+     * The pending-work count behind a badge. Pages that change it push the new value to the
+     * sidebar with a "back-office-badge" browser event.
+     */
+    public static function badgeCount(string $key): int
     {
         return match ($key) {
             'designs.submitted' => Design::where('status', DesignStatus::SUBMITTED->value)->count(),

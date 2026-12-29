@@ -130,6 +130,20 @@ class DesignWorkflowTest extends TestCase
         $this->assertSame('Low resolution', $design->rejection_reason);
     }
 
+    public function test_approving_and_rejecting_update_the_sidebar_pending_count(): void
+    {
+        [$first, $second] = Design::factory()->submitted()->count(2)->create();
+        $manager = User::factory()->create(['role' => 'manager']);
+
+        Livewire::actingAs($manager)->test(DesignModeration::class)
+            ->call('approve', $first->id)
+            ->assertDispatched('back-office-badge', key: 'designs.submitted', count: 1)
+            ->call('startReject', $second->id)
+            ->set('reason', 'Low resolution')
+            ->call('reject')
+            ->assertDispatched('back-office-badge', key: 'designs.submitted', count: 0);
+    }
+
     public function test_invalid_status_transitions_are_refused(): void
     {
         $design = Design::factory()->draft()->create();

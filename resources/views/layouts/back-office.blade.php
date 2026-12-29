@@ -88,9 +88,15 @@
                                             @if($item['decision_pending'])
                                                 <span class="w-2 h-2 shrink-0 rounded-full bg-red-600" title="{{ __('Production decisions missing') }}"><span class="sr-only">{{ __('Production decisions missing') }}</span></span>
                                             @endif
-                                            @if($item['badge'] > 0)
-                                                <span class="min-w-[1.25rem] px-1.5 py-0.5 rounded-full bg-gallery-accent text-white text-[11px] font-semibold leading-none text-center tabular-nums">
-                                                    {{ $item['badge'] > 99 ? '99+' : $item['badge'] }}
+                                            @if($item['badge_key'])
+                                                <span
+                                                    x-data="{ count: {{ $item['badge'] }} }"
+                                                    x-on:back-office-badge.window="if ($event.detail.key === '{{ $item['badge_key'] }}') count = $event.detail.count"
+                                                    x-show="count > 0"
+                                                    @if($item['badge'] === 0) x-cloak @endif
+                                                    class="min-w-[1.25rem] px-1.5 py-0.5 rounded-full bg-gallery-accent text-white text-[11px] font-semibold leading-none text-center tabular-nums"
+                                                >
+                                                    <span x-text="count > 99 ? '99+' : count">{{ $item['badge'] > 99 ? '99+' : $item['badge'] }}</span>
                                                     <span class="sr-only">{{ __('waiting') }}</span>
                                                 </span>
                                             @endif
