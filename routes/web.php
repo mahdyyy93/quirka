@@ -30,6 +30,7 @@ use App\Livewire\Artist\Designs\Manage as ArtistDesignsManage;
 use App\Livewire\Artist\DiscountCodes as ArtistDiscountCodes;
 use App\Livewire\Artist\PricingSettings as ArtistPricingSettings;
 use App\Livewire\Artist\WalletDashboard;
+use App\Livewire\SellYourArt;
 use Illuminate\Support\Facades\Route;
 
 // Public storefront
@@ -37,6 +38,9 @@ Route::get('/', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/designs/{design:slug}', [ShopController::class, 'design'])->name('shop.design');
 Route::get('/artists/{artist}', [ShopController::class, 'artist'])->name('shop.artist');
 Route::get('/listings/{listing:slug}', [ShopController::class, 'listing'])->name('shop.listing');
+
+// Public artist landing page
+Route::get('/sell-your-art', SellYourArt::class)->name('artists.join');
 
 // Public legal & policy pages
 Route::get('/shipping', fn () => view('pages.shipping'))->name('legal.shipping');
