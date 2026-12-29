@@ -7,28 +7,43 @@
                 $sectionLink = 'text-xs font-semibold uppercase tracking-wider text-gallery-muted hover:text-gallery-charcoal transition-colors whitespace-nowrap';
             @endphp
 
-            {{-- 1. Hero: oversized grotesk, ruled footer with the pitch and CTAs --}}
-            <section class="mb-10 lg:mb-14 pt-4 lg:pt-8">
-                <h1 class="font-sans font-semibold text-[clamp(3.5rem,12.5vw,11.75rem)] leading-[0.84] tracking-[-0.055em] text-gallery-charcoal">
-                    Art, printed<br>&amp; shipped <span class="text-gallery-signal">to order.</span>
-                </h1>
-                <div class="mt-8 lg:mt-10 pt-4 border-t border-gallery-charcoal grid md:grid-cols-2 gap-6 items-end">
-                    <p class="max-w-sm text-[17px] leading-snug text-gallery-charcoal">
-                        Original work from independent artists. Pick a design you love, choose the product it is printed on, and we make it to order.
-                    </p>
-                    <div class="flex flex-wrap items-center gap-3 md:justify-self-end">
-                        <a href="#featured" class="btn-solid">Shop the gallery <span aria-hidden="true">&rarr;</span></a>
-                        @if($canSell)
-                            <a href="{{ route('artists.join') }}" class="inline-flex items-center justify-center border border-gallery-charcoal text-gallery-charcoal hover:bg-gallery-charcoal hover:text-gallery-ivory text-[0.8125rem] font-medium uppercase tracking-[0.06em] px-5 py-[calc(1rem-1px)] transition-colors">
-                                Sell your designs
-                            </a>
-                        @endif
+            {{-- 1. Hero: headline, pitch and CTAs beside one featured design --}}
+            <section class="mb-8 lg:mb-10 grid gap-8 {{ $heroDesign ? 'md:grid-cols-[minmax(0,1fr)_auto]' : '' }} md:gap-12 md:items-end">
+                <div>
+                    <h1 class="font-sans font-semibold text-[clamp(2.75rem,6.25vw,6rem)] leading-[0.99] tracking-[-0.05em] text-gallery-charcoal">
+                        Art, printed<br>&amp; shipped <span class="whitespace-nowrap text-gallery-signal">to order.</span>
+                    </h1>
+                    <div class="mt-6 pt-4 border-t border-gallery-charcoal flex flex-col gap-6">
+                        <p class="max-w-md text-[17px] leading-snug text-gallery-charcoal">
+                            Original work from independent artists. Pick a design you love, choose the product it is printed on, and we make it to order.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <a href="#collection-grid" class="btn-solid">Shop the gallery <span aria-hidden="true">&rarr;</span></a>
+                            @if($canSell)
+                                <a href="{{ route('artists.join') }}" class="inline-flex items-center justify-center border border-gallery-charcoal text-gallery-charcoal hover:bg-gallery-charcoal hover:text-gallery-ivory text-[0.8125rem] font-medium uppercase tracking-[0.06em] px-5 py-[calc(1rem-1px)] transition-colors">
+                                    Sell your designs
+                                </a>
+                            @endif
+                        </div>
                     </div>
                 </div>
+                @if($heroDesign)
+                    <a href="{{ route('shop.design', $heroDesign) }}" class="group block md:w-64 lg:w-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-gallery-charcoal" data-test="hero-design">
+                        <span class="block aspect-[4/3] md:aspect-[4/5] overflow-hidden bg-gallery-cream">
+                            <img src="{{ $heroDesign->imageUrl() }}" alt="{{ $heroDesign->title }}" fetchpriority="high" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500 ease-out">
+                        </span>
+                        <span class="mt-2.5 flex items-baseline justify-between gap-3 text-[13px]">
+                            <span class="min-w-0 truncate text-gallery-muted"><span class="font-medium text-gallery-charcoal">{{ $heroDesign->title }}</span> by {{ $heroDesign->user->name ?? 'Quirka Studio' }}</span>
+                            @if($heroDesign->startingPrice() !== null)
+                                <span class="shrink-0 font-medium text-gallery-accent">from EGP {{ number_format($heroDesign->startingPrice(), 2) }}</span>
+                            @endif
+                        </span>
+                    </a>
+                @endif
             </section>
 
             {{-- 2. Trust strip --}}
-            <section class="mb-14 lg:mb-16 border-y border-gallery-charcoal py-4" aria-label="Why Quirka">
+            <section class="mb-10 lg:mb-12 border-y border-gallery-charcoal py-4" aria-label="Why Quirka">
                 <ul class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-3 text-xs text-gallery-muted">
                     @foreach([
                         ['Archival, museum-grade prints', 'M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z'],
@@ -44,39 +59,56 @@
                 </ul>
             </section>
 
-            {{-- 3. Shop by design (admin-featured designs) --}}
-            @if($featuredDesigns->isNotEmpty())
-                <section class="mb-14 lg:mb-16" aria-labelledby="shop-by-design">
-                    <div class="flex items-end justify-between gap-4 mb-5">
-                        <div>
-                            <h2 id="shop-by-design" class="font-serif text-2xl sm:text-3xl font-normal text-gallery-charcoal tracking-tight">Shop by design</h2>
-                            <p class="text-sm text-gallery-muted mt-1">Every design can be printed on different products.</p>
-                        </div>
-                        <a href="#collection-grid" class="{{ $sectionLink }}">All designs &rarr;</a>
-                    </div>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-                        @foreach($featuredDesigns->take(8) as $design)
-                            <div class="group relative block aspect-[4/5] overflow-hidden rounded-lg border border-gallery-border bg-gallery-cream focus-within:ring-2 focus-within:ring-gallery-muted">
-                                <a href="{{ route('shop.design', $design) }}" class="absolute inset-0 z-0 focus:outline-none" aria-label="View {{ $design->title }}"></a>
-                                <img src="{{ $design->imageUrl() }}" alt="{{ $design->title }}" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out">
-                                <div class="pointer-events-none absolute inset-x-0 bottom-0 p-3 sm:p-4 pt-12 bg-gradient-to-t from-black/70 to-transparent">
-                                    <p class="text-sm font-medium text-white leading-snug line-clamp-1">{{ $design->title }}</p>
-                                    <p class="text-xs text-white/75 line-clamp-1">by @if($design->user)<a href="{{ $design->user->publicProfileUrl() }}" class="pointer-events-auto relative z-10 hover:underline">{{ $design->user->name }}</a>@else Quirka Studio @endif</p>
-                                </div>
+            {{-- 3. All designs (featured first) --}}
+            <div id="collection-grid" class="scroll-mt-24 mb-7 flex items-baseline justify-between gap-4">
+                <h2 class="font-serif text-2xl sm:text-3xl font-normal text-gallery-charcoal tracking-tight">All designs</h2>
+                <div class="flex flex-wrap items-baseline justify-end gap-x-4 gap-y-1 text-[13px] text-gallery-muted">
+                    @if($selectedProductId)
+                        <span>{{ $productTypes->firstWhere('id', $selectedProductId)?->name }}</span>
+                        <a href="{{ route('shop.index') }}#collection-grid" class="{{ $sectionLink }}">Clear filter</a>
+                    @endif
+                    <span class="text-[13px] text-gallery-muted">{{ $designs->total() }} {{ \Illuminate\Support\Str::plural('design', $designs->total()) }} available</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7">
+                @forelse($designs as $design)
+                    <div class="group">
+                        <a href="{{ route('shop.design', $design) }}" class="block relative aspect-[3/4] overflow-hidden bg-gallery-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-gallery-charcoal" aria-label="View {{ $design->title }}">
+                            <img src="{{ $design->imageUrl() }}" alt="{{ $design->title }}" loading="lazy" class="w-full h-full object-cover saturate-[0.9] group-hover:saturate-[1.2] group-hover:scale-[1.02] transition duration-500 ease-out">
+                        </a>
+                        <div class="mt-3 flex items-baseline justify-between gap-3">
+                            <div class="min-w-0">
+                                <h3 class="font-display text-[22px] leading-tight text-gallery-charcoal line-clamp-1">
+                                    <a href="{{ route('shop.design', $design) }}">{{ $design->title }}</a>
+                                </h3>
+                                <p class="text-[13px] text-gallery-muted mt-0.5">by @if($design->user)<a href="{{ $design->user->publicProfileUrl() }}" class="hover:underline">{{ $design->user->name }}</a>@else Quirka Studio @endif &middot; {{ $design->listings->count() }} {{ \Illuminate\Support\Str::plural('product', $design->listings->count()) }}</p>
                             </div>
-                        @endforeach
+                            @if($design->startingPrice() !== null)
+                                <div class="shrink-0 text-sm font-medium text-gallery-accent">from EGP {{ number_format($design->startingPrice(), 2) }}</div>
+                            @endif
+                        </div>
                     </div>
-                </section>
+                @empty
+                    <div class="col-span-full text-center py-24 bg-white rounded-xl border border-gallery-border p-8">
+                        <span class="text-xs uppercase tracking-wider text-gallery-muted font-medium block mb-2">Exhibition Pending</span>
+                        <h3 class="font-serif text-2xl text-gallery-charcoal">No Designs Currently Available</h3>
+                        <p class="text-sm text-gallery-muted mt-2 font-normal">New curated releases are scheduled soon. Please check back shortly.</p>
+                    </div>
+                @endforelse
+            </div>
+
+            @if($designs->hasPages())
+                <div class="mt-16 pt-8 border-t border-gallery-border">
+                    {{ $designs->links() }}
+                </div>
             @endif
 
             {{-- 4. Shop by product (from the enabled catalog) --}}
             @if($productTypes->isNotEmpty())
-                <section class="mb-14 lg:mb-16" aria-labelledby="shop-by-product">
+                <section class="mt-14 lg:mt-16" aria-labelledby="shop-by-product">
                     <div class="flex items-end justify-between gap-4 mb-5">
-                        <h2 id="shop-by-product" class="font-serif text-2xl sm:text-3xl font-normal text-gallery-charcoal tracking-tight">Shop by product</h2>
-                        @if($selectedProductId)
-                            <a href="{{ route('shop.index') }}#collection-grid" class="{{ $sectionLink }}">Clear filter</a>
-                        @endif
+                        <h2 id="shop-by-product" class="scroll-mt-24 font-serif text-2xl sm:text-3xl font-normal text-gallery-charcoal tracking-tight">Shop by product</h2>
                     </div>
                     <ul class="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0" style="scrollbar-width: none">
                         @foreach($productTypes as $type)
@@ -93,10 +125,10 @@
 
             {{-- 5. Explore artists --}}
             @if($artists->isNotEmpty() || $canSell)
-                <section class="mb-14 lg:mb-16" aria-labelledby="explore-artists">
+                <section class="mt-14 lg:mt-16" aria-labelledby="explore-artists">
                     <div class="flex items-end justify-between gap-4 mb-5">
                         <div>
-                            <h2 id="explore-artists" class="font-serif text-2xl sm:text-3xl font-normal text-gallery-charcoal tracking-tight">Explore artists</h2>
+                            <h2 id="explore-artists" class="scroll-mt-24 font-serif text-2xl sm:text-3xl font-normal text-gallery-charcoal tracking-tight">Explore artists</h2>
                             <p class="text-sm text-gallery-muted mt-1">The independent creators behind the designs.</p>
                         </div>
                     </div>
@@ -136,45 +168,6 @@
                         @endif
                     </ul>
                 </section>
-            @endif
-
-            <div id="featured" class="scroll-mt-24"></div>
-            <div id="collection-grid" class="mb-7 flex items-baseline justify-between gap-4">
-                <h2 class="font-display text-4xl sm:text-[2.5rem] font-normal leading-none text-gallery-charcoal">All designs</h2>
-                <span class="text-[13px] text-gallery-muted">{{ $designs->total() }} designs available</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7">
-                @forelse($designs as $design)
-                    <div class="group">
-                        <a href="{{ route('shop.design', $design) }}" class="block relative aspect-[3/4] overflow-hidden bg-gallery-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-gallery-charcoal" aria-label="View {{ $design->title }}">
-                            <img src="{{ $design->imageUrl() }}" alt="{{ $design->title }}" loading="lazy" class="w-full h-full object-cover saturate-[0.9] group-hover:saturate-[1.2] group-hover:scale-[1.02] transition duration-500 ease-out">
-                        </a>
-                        <div class="mt-3 flex items-baseline justify-between gap-3">
-                            <div class="min-w-0">
-                                <h3 class="font-display text-[22px] leading-tight text-gallery-charcoal line-clamp-1">
-                                    <a href="{{ route('shop.design', $design) }}">{{ $design->title }}</a>
-                                </h3>
-                                <p class="text-[13px] text-gallery-muted mt-0.5">by @if($design->user)<a href="{{ $design->user->publicProfileUrl() }}" class="hover:underline">{{ $design->user->name }}</a>@else Quirka Studio @endif &middot; {{ $design->listings->count() }} {{ \Illuminate\Support\Str::plural('product', $design->listings->count()) }}</p>
-                            </div>
-                            @if($design->startingPrice() !== null)
-                                <div class="shrink-0 text-sm font-medium text-gallery-accent">from EGP {{ number_format($design->startingPrice(), 2) }}</div>
-                            @endif
-                        </div>
-                    </div>
-                @empty
-                    <div class="col-span-full text-center py-24 bg-white rounded-xl border border-gallery-border p-8">
-                        <span class="text-xs uppercase tracking-wider text-gallery-muted font-medium block mb-2">Exhibition Pending</span>
-                        <h3 class="font-serif text-2xl text-gallery-charcoal">No Designs Currently Available</h3>
-                        <p class="text-sm text-gallery-muted mt-2 font-normal">New curated releases are scheduled soon. Please check back shortly.</p>
-                    </div>
-                @endforelse
-            </div>
-
-            @if($designs->hasPages())
-                <div class="mt-16 pt-8 border-t border-gallery-border">
-                    {{ $designs->links() }}
-                </div>
             @endif
 
         </div>

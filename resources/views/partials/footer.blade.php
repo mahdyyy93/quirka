@@ -1,5 +1,5 @@
 <footer class="bg-gallery-ivory border-t border-gallery-charcoal mt-20 sm:mt-28 py-16 text-gallery-charcoal">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-gallery-charcoal">
             {{-- Brand Column --}}
             <div class="md:col-span-5 space-y-4">

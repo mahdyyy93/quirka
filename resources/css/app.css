@@ -170,9 +170,6 @@
 .nav-pill {
     gap: 1.75rem;
     min-width: 0;
-    max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
 }
 .nav-pill-link {
     flex-shrink: 0;
@@ -187,9 +184,11 @@
     transition: color 0.2s, border-color 0.2s;
 }
 .nav-pill-link:hover { color: var(--color-gallery-accent); }
-.nav-pill-link[aria-current="page"] {
+.nav-drawer-link[aria-current] {
+    color: var(--color-gallery-accent-soft, var(--color-gallery-accent));
+    font-weight: 600;
+}
+.nav-pill-link[aria-current] {
     color: var(--color-gallery-charcoal);
     border-bottom-color: var(--color-gallery-signal);
 }
-
-.nav-pill::-webkit-scrollbar { display: none; }
