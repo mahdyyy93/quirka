@@ -8,6 +8,9 @@
 <div class="bg-white rounded-xl border border-gallery-border p-6 sm:p-8 shadow-sm" data-test="referral-card">
     <div class="border-b border-gallery-border pb-4 mb-6">
         <h3 class="font-medium text-lg text-gallery-charcoal">Refer &amp; earn</h3>
+        @if (auth()->user()?->isFoundingArtist())
+            <x-founding-artist-badge class="mt-2" label="You're a Founding Artist" />
+        @endif
         <p class="text-xs text-gallery-muted mt-1">Share your link. Bring in buyers and you keep more of every sale of your own designs.</p>
     </div>
 

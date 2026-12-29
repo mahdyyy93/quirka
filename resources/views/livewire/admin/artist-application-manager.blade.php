@@ -17,6 +17,28 @@
             </div>
         @endif
 
+        {{-- Founding Artists --}}
+        <div class="bg-white rounded-xl border border-gallery-border p-5 shadow-sm flex flex-col md:flex-row md:items-end justify-between gap-4" data-test="founding-artists">
+            <div>
+                <h2 class="font-medium text-gallery-charcoal">Founding artists</h2>
+                <p class="text-xs text-gallery-muted mt-1">
+                    The first artists you approve, up to this number, get a permanent Founding Artist badge.
+                    {{ $foundingArtistCount }} so far. The number is never shown publicly; lowering it keeps existing badges.
+                </p>
+            </div>
+            @if ($canManageFounding)
+                <form wire:submit="saveFoundingArtistLimit" class="flex items-end gap-2">
+                    <div>
+                        <label for="founding-artist-limit" class="block text-xs font-medium text-gallery-muted mb-1">Founding spots</label>
+                        <input id="founding-artist-limit" type="number" min="0" max="1000" wire:model="foundingArtistLimit"
+                               class="w-28 rounded-md border border-gallery-border px-3 py-1.5 text-sm text-gallery-charcoal" />
+                        @error('foundingArtistLimit') <span class="block text-xs text-rose-600 mt-1">{{ $message }}</span> @enderror
+                    </div>
+                    <button type="submit" class="px-4 py-1.5 rounded-md bg-gallery-charcoal text-white text-sm font-medium">Save</button>
+                </form>
+            @endif
+        </div>
+
         {{-- Status Tabs & Search --}}
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex flex-wrap gap-2">

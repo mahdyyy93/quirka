@@ -74,4 +74,11 @@ return [
         'artist_max_percent' => (float) env('SHOP_ARTIST_MAX_DISCOUNT_PERCENT', 50),
     ],
 
+    /*
+    | "Questions? WhatsApp us": a plain wa.me chat link shown on every page when a number is set. Separate
+    | from the Meta Cloud API (WHATSAPP_*) used for COD verification codes.
+    */
+    'whatsapp_contact' => env('SHOP_WHATSAPP_CONTACT'),
+    'whatsapp_contact_message' => env('SHOP_WHATSAPP_CONTACT_MESSAGE', 'Hi Quirka, I have a question.'),
+
 ];

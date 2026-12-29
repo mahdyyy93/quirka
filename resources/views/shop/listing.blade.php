@@ -3,7 +3,15 @@
         $product = $listing->catalogProduct;
         $design = $listing->design;
         $mockups = collect(app(\App\Services\Listings\ListingPreviews::class)->urlsByVariant($listing));
+        $fromPrice = $purchasableVariants->map(fn ($v) => (float) $v->price)->min();
     @endphp
+    @push('meta')
+        <x-share-meta
+            :title="$design->title.' on '.$product->name.($design->user ? ' by '.$design->user->name : '')"
+            :description="($fromPrice !== null ? 'From EGP '.number_format($fromPrice, 2).'. ' : '').'Printed on demand and delivered across Egypt, cash on delivery available.'"
+            :image="$mockups->get($purchasableVariants->first()?->id) ?? $design->imageUrl()"
+            type="product" />
+    @endpush
     <div class="py-8 lg:py-12">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-10">
             <div x-data="{ prices: {{ $purchasableVariants->mapWithKeys(fn ($v) => [$v->id => (float) $v->price])->toJson() }}, mockups: {{ $mockups->toJson() }}, variant: {{ $purchasableVariants->first()->id }}, design: {{ Js::from($design->imageUrl()) }} }" class="contents">
@@ -14,7 +22,7 @@
             <div>
                 <p class="text-xs uppercase tracking-wider text-gallery-muted"><a href="{{ route('shop.design', $design) }}" class="hover:underline">{{ $design->title }}</a></p>
                 <h1 class="font-display text-4xl text-gallery-charcoal leading-tight">{{ $product->name }}</h1>
-                <p class="text-sm text-gallery-muted mt-1">by @if($design->user)<a href="{{ route('shop.artist', $design->user) }}" class="hover:underline">{{ $design->user->name }}</a>@else Quirka Studio @endif</p>
+                <p class="text-sm text-gallery-muted mt-1">by @if($design->user)<a href="{{ route('shop.artist', $design->user) }}" class="hover:underline">{{ $design->user->name }}</a>@if($design->user->isFoundingArtist()) <x-founding-artist-badge class="ml-1" />@endif @else Quirka Studio @endif</p>
                 @if($product->description)
                     <p class="mt-4 text-sm text-gallery-charcoal">{{ $product->description }}</p>
                 @endif

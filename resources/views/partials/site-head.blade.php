@@ -4,6 +4,14 @@
 
 <title>{{ isset($title) ? $title.' · '.config('app.name', 'Quirka') : config('app.name', 'Quirka — Contemporary Art & Editions') }}</title>
 
+{{-- Link-sharing preview: pages push <x-share-meta> onto the "meta" stack; others get the site defaults. --}}
+@php $pushedMeta = trim($__env->yieldPushContent('meta')); @endphp
+@if ($pushedMeta !== '')
+{!! $pushedMeta !!}
+@else
+<x-share-meta />
+@endif
+
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">

@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Mail\OrderStatusUpdated;
 use App\Models\Order;
 use App\Services\Auth\EmailLogin;
+use App\Services\Orders\ArtistSaleNotifier;
 use App\Services\WalletService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -30,6 +31,13 @@ class OrderObserver
         // 1. Payment Verification milestone (COD verified or Instapay confirmed)
         if ($order->wasChanged('payment_status') && in_array($order->payment_status, ['paid', 'verified'])) {
             $this->dispatchStatusEmail($order, 'payment_verified');
+
+            try {
+                app(ArtistSaleNotifier::class)->firstSale($order);
+            } catch (\Throwable $e) {
+                Log::error("OrderObserver: Failed notifying artists of Order #{$order->id}: ".$e->getMessage());
+                report($e);
+            }
 
             return;
         }

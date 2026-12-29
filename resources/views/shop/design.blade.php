@@ -1,4 +1,10 @@
 <x-app-layout>
+    @push('meta')
+        <x-share-meta
+            :title="$design->title.($design->user ? ' by '.$design->user->name : '')"
+            :description="$design->description ?: 'Available on posters, apparel and more, printed on demand and delivered across Egypt.'"
+            :image="$design->imageUrl()" />
+    @endpush
     <div class="py-8 lg:py-12">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-10">
             <div class="bg-gallery-cream border border-gallery-border">
@@ -7,7 +13,7 @@
 
             <div>
                 <h1 class="font-display text-4xl text-gallery-charcoal leading-tight">{{ $design->title }}</h1>
-                <p class="text-sm text-gallery-muted mt-1">by @if($design->user)<a href="{{ route('shop.artist', $design->user) }}" class="hover:underline">{{ $design->user->name }}</a>@else Quirka Studio @endif</p>
+                <p class="text-sm text-gallery-muted mt-1">by @if($design->user)<a href="{{ route('shop.artist', $design->user) }}" class="hover:underline">{{ $design->user->name }}</a>@if($design->user->isFoundingArtist()) <x-founding-artist-badge class="ml-1" />@endif @else Quirka Studio @endif</p>
                 @if($design->description)
                     <p class="mt-4 text-sm text-gallery-charcoal">{{ $design->description }}</p>
                 @endif

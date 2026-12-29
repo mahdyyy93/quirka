@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use App\Services\Artists\FoundingArtists;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -37,6 +38,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'founding_artist_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -189,6 +191,14 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isArtist(): bool
     {
         return $this->hasRole('artist');
+    }
+
+    /**
+     * One of the first artists approved on Quirka (see {@see FoundingArtists}).
+     */
+    public function isFoundingArtist(): bool
+    {
+        return $this->founding_artist_at !== null;
     }
 
     public function isCustomer(): bool
