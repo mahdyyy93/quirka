@@ -168,7 +168,6 @@
 
             @include('partials.flash-toast')
         </div>
-        <x-whatsapp-button floating />
         @livewireScriptConfig
     </body>
 </html>

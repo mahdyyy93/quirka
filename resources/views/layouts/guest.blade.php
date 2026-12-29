@@ -40,7 +40,6 @@
 
             <p class="mt-8 text-xs text-gallery-muted">&copy; {{ date('Y') }} Quirka · Contemporary art editions</p>
         </div>
-        <x-whatsapp-button floating />
         @livewireScriptConfig
     </body>
 </html>

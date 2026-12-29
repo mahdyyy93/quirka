@@ -12,23 +12,23 @@ class WhatsAppContactTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_the_button_is_on_storefront_sign_in_and_back_office_pages_when_a_number_is_set(): void
+    public function test_no_button_floats_over_storefront_sign_in_or_back_office_pages(): void
     {
         $this->seed(RolesAndPermissionsSeeder::class);
         config(['shop.whatsapp_contact' => '010 1234 5678']);
 
-        $this->get(route('shop.index'))->assertOk()->assertSee('https://wa.me/201012345678', false);
-        $this->get(route('login'))->assertOk()->assertSee('https://wa.me/201012345678', false);
+        $this->get(route('shop.index'))->assertOk()->assertDontSee('data-test="whatsapp-contact"', false);
+        $this->get(route('login'))->assertOk()->assertDontSee('data-test="whatsapp-contact"', false);
 
         $admin = User::factory()->admin()->create();
-        $this->actingAs($admin)->get(route('artist-applications.index'))->assertOk()->assertSee('https://wa.me/201012345678', false);
+        $this->actingAs($admin)->get(route('artist-applications.index'))->assertOk()->assertDontSee('data-test="whatsapp-contact"', false);
     }
 
     public function test_there_is_no_button_without_a_number(): void
     {
         config(['shop.whatsapp_contact' => null]);
 
-        $this->get(route('shop.index'))->assertOk()->assertDontSee('data-test="whatsapp-contact"', false);
+        $this->get(route('artists.join'))->assertOk()->assertDontSee('data-test="whatsapp-contact"', false);
         $this->assertNull(WhatsAppContact::url());
     }
 
