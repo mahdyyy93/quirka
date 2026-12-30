@@ -1,14 +1,14 @@
 <div class="py-8 lg:py-14">
     <div class="page-wrap grid lg:grid-cols-2 gap-10 lg:gap-16">
         <div>
-            <h1 class="text-4xl font-bold tracking-tight text-gallery-charcoal sm:text-5xl">Contact us</h1>
+            <h1 class="section-title">Contact us</h1>
             <p class="mt-6 max-w-md text-[17px] leading-snug text-gallery-charcoal">
                 Have a question about an order, a design or selling your art? Send us a message and we'll reply by email or WhatsApp, whichever you prefer.
             </p>
             <p class="mt-4 max-w-md text-sm leading-relaxed text-gallery-muted">Asking about an order? Include its number so we can find it quickly.</p>
         </div>
 
-        <div class="rounded-2xl border border-gallery-border bg-white p-6 sm:p-8">
+        <div class="border border-gallery-rule bg-white p-6 sm:p-8">
             @if ($sent)
                 <div role="status" data-test="contact-sent">
                     <h2 class="text-2xl font-semibold tracking-tight text-gallery-charcoal">Message sent</h2>

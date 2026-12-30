@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 :root {
-    /* Colour Bands: white canvas, violet ink, full-width colour blocks, orange buttons */
-    --color-gallery-ivory: #ffffff;   /* page canvas / bars */
-    --color-gallery-cream: #f3f2f8;   /* soft panels, image backing, hovers */
+    /* Editorial Bands: off-white paper, violet ink, hairline rules, full-width colour bands, orange buttons */
+    --color-gallery-ivory: #f7f6f2;   /* page canvas / bars */
+    --color-gallery-cream: #eeece6;   /* soft panels, image backing, hovers */
     --color-gallery-surface: #ffffff; /* cards */
 
     --color-gallery-charcoal: #1e1247; /* ink */
@@ -13,7 +13,7 @@
 
     /* accent = filled buttons (AA with white), brand = violet blocks, brand-text = prices and links */
     --color-gallery-accent: #d63a0a;
-    --color-gallery-accent-hover: #b02e06;
+    --color-gallery-accent-hover: #1e1247;
     --color-gallery-brand: #4b2ee8;
     --color-gallery-brand-text: #4b2ee8;
     --color-gallery-signal: #4b2ee8;
@@ -22,8 +22,10 @@
     --color-gallery-sand: #fbf1d8;
     --color-gallery-lilac: #eadcff;
 
-    --color-gallery-border: #e4e0f0;
-    --color-gallery-frame-backing: #f3f2f8;
+    --color-gallery-border: #d5d1dd;
+    --color-gallery-rule: #1e1247;    /* hairlines of the ruled storefront grids */
+    --color-gallery-sun: #ffd166;     /* highlighted words on a violet band */
+    --color-gallery-frame-backing: #eeece6;
 }
 
 [x-cloak] {
@@ -38,45 +40,41 @@
     .page-wrap { @apply mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8; }
 
     .btn-solid, .btn-outline, .btn-light {
-        @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-bold leading-6 transition-colors;
+        @apply inline-flex items-center justify-center gap-3 px-6 py-4 text-base font-bold leading-6 transition-colors;
     }
     .btn-solid { @apply bg-gallery-accent text-white hover:bg-gallery-accent-hover; }
-    .btn-outline { @apply px-[1.375rem] py-2.5 border-2 border-gallery-charcoal text-gallery-charcoal hover:bg-gallery-cream; }
+    .btn-outline { @apply px-[1.4375rem] py-[0.9375rem] border border-gallery-rule text-gallery-charcoal hover:bg-gallery-lilac; }
     /* On a violet band */
-    .btn-light { @apply px-[1.375rem] py-2.5 border-2 border-white text-white hover:bg-white/15; }
+    .btn-light { @apply px-[1.4375rem] py-[0.9375rem] border border-white text-white hover:bg-white/15; }
+    .btn-arrow::after { content: "\2192"; content: "\2192" / ""; }
 
-    .section-title { @apply font-bold text-2xl sm:text-3xl tracking-tight text-gallery-charcoal; }
+    /* Oversized headline of a violet hero band */
+    .headline { @apply font-bold; font-size: clamp(3.375rem, 11.5vw, 11rem); line-height: 0.88; letter-spacing: -0.055em; text-wrap: balance; }
+    .headline em { font-style: normal; color: var(--color-gallery-sun); }
+    .section-title { @apply font-bold text-gallery-charcoal; font-size: clamp(2.125rem, 4.6vw, 4rem); line-height: 1; letter-spacing: -0.04em; }
 
-    /* Selectable pill (sizes, product filters) */
-    .choice { @apply inline-flex items-center gap-2 rounded-lg border-2 border-gallery-border bg-gallery-surface px-4 py-2 text-sm font-bold text-gallery-charcoal hover:border-gallery-charcoal transition-colors; }
+    /* Text on the left, buttons on the right, under a hairline */
+    .foot { @apply mt-10 grid items-center gap-6 border-t border-current pt-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10; }
+
+    /* Grid with hairlines around every cell */
+    .ruled { @apply grid border-l border-t border-gallery-rule; }
+    .ruled > * { @apply min-w-0 border-b border-r border-gallery-rule; }
+
+    /* Four huge numbered steps between two rules */
+    .steps { @apply mt-10 grid grid-cols-2 border-l border-t border-gallery-rule lg:mt-12 lg:grid-cols-4; }
+    .steps > li { @apply border-b border-r border-gallery-rule px-3.5 pb-7 pt-4 sm:px-6 sm:pt-6; }
+    .step-number { @apply mb-6 block font-bold text-gallery-brand-text; font-size: clamp(4.5rem, 9vw, 8rem); line-height: 0.9; letter-spacing: -0.06em; }
+
+    /* Selectable option (sizes, product filters) */
+    .choice { @apply inline-flex items-center gap-2 border border-gallery-rule bg-gallery-surface px-4 py-2.5 text-sm font-bold text-gallery-charcoal hover:bg-gallery-lilac transition-colors; }
     .choice[aria-pressed="true"], .choice[aria-current] { @apply border-gallery-brand bg-gallery-brand text-white; }
-
-    /* Overlapping white-framed pictures with sparkles, on a violet band */
-    .shots { @apply relative mx-auto h-72 w-full max-w-xl sm:h-[26rem]; }
-    .shot { @apply absolute block overflow-hidden rounded-3xl border-[6px] border-white bg-white shadow-lg sm:border-8; }
-    .shot img { @apply h-full w-full object-cover; }
-    .shot:nth-child(1) { left: 0; top: 10%; width: 50%; height: 78%; }
-    .shot:nth-child(2) { right: 0; top: 0; width: 46%; height: 62%; }
-    .shot:nth-child(3) { left: 36%; bottom: 0; width: 46%; height: 52%; }
-    .shots-1 .shot { left: 18%; top: 0; width: 64%; height: 100%; }
-    .shots-2 .shot:nth-child(2) { top: 26%; height: 74%; }
-    .sparkle { @apply pointer-events-none absolute text-5xl leading-none text-white; }
-
-    /* Numbered step with a sun behind the number */
-    .step-number { @apply relative z-0 mb-4 block w-max text-6xl font-bold leading-none text-gallery-brand-text; }
-    .step-number::before { content: ""; @apply absolute -bottom-1 -left-3 -z-10 h-10 w-10 rounded-full; background: #ffd166; }
-    .theme-charcoal .step-number::before { background: #7a5a12; }
-
-    /* Rings behind the "one design, many products" picture */
-    .orbit { @apply relative mx-auto aspect-square w-full max-w-md; }
-    .orbit::before { content: ""; @apply absolute inset-0 rounded-full; background: repeating-radial-gradient(circle, transparent 0 27px, rgb(37 160 130 / 0.35) 28px 29px); }
 }
 
 /* ==========================================================
    Theme: Night violet (dark mode, scoped to <html class="theme-charcoal">)
    Toggled by <x-theme-toggle>; the saved/system choice is applied
    before paint by partials/theme-init.blade.php. Without the class
-   the site renders in the light Colour Bands palette.
+   the site renders in the light Editorial Bands palette.
    ========================================================== */
 .theme-charcoal {
     --color-gallery-ivory: #120c2b;
@@ -94,6 +92,7 @@
     --color-gallery-accent-soft: #ff9b7a; /* low-key accent for text/links */
     --color-gallery-neutral-fill: #372b66; /* selected states, active pills */
     --color-gallery-border: #372d60;
+    --color-gallery-rule: #6f6499;
     --color-gallery-frame-backing: #1d1540;
     color-scheme: dark;
 }
@@ -130,6 +129,8 @@
     color: #f3f0ff;
     border-color: #4a3f78;
 }
+/* The header search is only an underline */
+.theme-charcoal form[role="search"] input[type="search"] { background-color: transparent !important; }
 .theme-charcoal ::placeholder { color: #8f86b3; }
 
 /* The logo JPG has a white background: invert + screen blends it into dark surfaces */

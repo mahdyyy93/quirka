@@ -40,6 +40,7 @@ export default {
                     'brand-text': themed('brand-text'),
                     sand: themed('sand'),
                     lilac: themed('lilac'),
+                    rule: themed('rule'),
                 },
                 // Neutrals carry a hint of the violet ink, so older gray/stone/zinc classes match the theme.
                 gray: ink,
@@ -48,15 +49,20 @@ export default {
                 neutral: ink,
                 indigo: violet,
             },
-            // Colour Bands: Ubuntu everywhere. `font-serif` and `font-display` stay as aliases.
+            // Editorial Bands: Inter Tight everywhere. `font-serif` and `font-display` stay as aliases.
             fontFamily: {
-                sans: ['Ubuntu', ...defaultTheme.fontFamily.sans],
-                serif: ['Ubuntu', ...defaultTheme.fontFamily.sans],
-                display: ['Ubuntu', ...defaultTheme.fontFamily.sans],
+                sans: ['Inter Tight', ...defaultTheme.fontFamily.sans],
+                serif: ['Inter Tight', ...defaultTheme.fontFamily.sans],
+                display: ['Inter Tight', ...defaultTheme.fontFamily.sans],
             },
+            // Headlines are semi-bold and tightly set, so `font-bold` is 600 here.
+            fontWeight: { bold: '600' },
+            letterSpacing: { tight: '-0.035em' },
+            // Square corners and flat surfaces. `rounded-full` stays for avatars, dots and colour swatches.
             borderRadius: {
-                md: '0.5rem', lg: '0.75rem', xl: '1rem', '2xl': '1.25rem',
+                DEFAULT: '0', sm: '0', md: '0', lg: '0', xl: '0', '2xl': '0', '3xl': '0',
             },
+            boxShadow: { sm: 'none', DEFAULT: 'none', md: 'none' },
         },
     },
 

@@ -76,7 +76,7 @@
                 </div>
 
                 <div class="md:col-span-4">
-                    <button type="submit" class="inline-flex items-center rounded-full bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700">
+                    <button type="submit" class="inline-flex items-center bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700">
                         Create platform code
                     </button>
                 </div>
@@ -90,7 +90,7 @@
                 @foreach (['all' => 'All', 'platform' => 'Platform codes', 'artist' => 'Artist codes'] as $value => $label)
                     <button type="button" wire:key="owner-{{ $value }}" wire:click="$set('owner', '{{ $value }}')"
                         aria-pressed="{{ $owner === $value ? 'true' : 'false' }}"
-                        class="rounded-full px-3 py-1.5 font-medium {{ $owner === $value ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50' }}">
+                        class="px-3 py-1.5 font-medium {{ $owner === $value ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50' }}">
                         {{ $label }}
                     </button>
                 @endforeach

@@ -1,9 +1,9 @@
 <x-app-layout>
         <div class="pb-16">
         <div class="bg-gallery-lilac">
-            <div class="page-wrap max-w-5xl py-12 text-center">
+            <div class="page-wrap max-w-5xl py-12">
                 <h1 class="section-title">Shipping &amp; Delivery Policy</h1>
-                <p class="mt-2 text-base text-gallery-charcoal">How long your order takes to reach you</p>
+                <p class="mt-3 text-base text-gallery-charcoal">How long your order takes to reach you</p>
             </div>
         </div>
         <div class="page-wrap max-w-5xl space-y-8 pt-10">
@@ -36,7 +36,7 @@
             <!-- Key Terms Grid -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- Business Days -->
-                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-2">
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gallery-rule space-y-2">
                     <div class="w-10 h-10 bg-indigo-50 rounded-lg flex items-center justify-center text-indigo-600 font-bold text-lg mb-3">
                         📅
                     </div>
@@ -47,7 +47,7 @@
                 </div>
 
                 <!-- Processing Time -->
-                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-2">
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gallery-rule space-y-2">
                     <div class="w-10 h-10 bg-amber-50 rounded-lg flex items-center justify-center text-amber-600 font-bold text-lg mb-3">
                         🖼️
                     </div>
@@ -58,7 +58,7 @@
                 </div>
 
                 <!-- Transit Time -->
-                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-2">
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gallery-rule space-y-2">
                     <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600 font-bold text-lg mb-3">
                         ⚡
                     </div>
@@ -69,7 +69,7 @@
                 </div>
 
                 <!-- Delivery Attempts -->
-                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-2">
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gallery-rule space-y-2">
                     <div class="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 font-bold text-lg mb-3">
                         📍
                     </div>
@@ -81,7 +81,7 @@
             </div>
 
             <!-- Detailed Policy breakdown -->
-            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 space-y-6 text-gray-700 text-sm">
+            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gallery-rule space-y-6 text-gray-700 text-sm">
                 <h3 class="text-lg font-bold text-gray-900">Delivery Timeline Breakdown</h3>
 
                 <div class="relative border-l-2 border-indigo-100 ml-3 pl-6 space-y-6">

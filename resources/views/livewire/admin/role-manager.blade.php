@@ -76,7 +76,7 @@
 
                     <button
                         wire:click="openCreateRoleModal"
-                        class="bg-gray-900 hover:bg-gray-700 text-white text-sm font-semibold px-4 py-2.5 rounded-full shadow-sm transition-all shrink-0 inline-flex items-center gap-2"
+                        class="bg-gray-900 hover:bg-gray-700 text-white text-sm font-semibold px-4 py-2.5 shadow-sm transition-all shrink-0 inline-flex items-center gap-2"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                         <span>Add New Role</span>
@@ -101,17 +101,17 @@
                                         <span class="w-2.5 h-2.5 rounded-full {{ $role->name === 'admin' ? 'bg-amber-500' : 'bg-blue-600' }}"></span>
                                         <span>{{ ucfirst($role->name) }}</span>
                                         @if($role->name === 'admin')
-                                            <span class="bg-amber-100 text-amber-800 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full">Super Admin</span>
+                                            <span class="bg-amber-100 text-amber-800 text-[10px] font-bold uppercase px-2 py-0.5">Super Admin</span>
                                         @endif
                                     </td>
                                     <td class="px-6 py-4">
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-gray-100 text-gray-700">
                                             <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                                             {{ $role->assigned_users_count }} users
                                         </span>
                                     </td>
                                     <td class="px-6 py-4">
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-emerald-50 text-emerald-700">
                                             {{ $role->permissions_count }} permissions
                                         </span>
                                     </td>
@@ -171,7 +171,7 @@
                                 <button
                                     type="button"
                                     wire:click="selectRoleForMatrix({{ $role->id }})"
-                                    class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {{ $selectedRoleId === $role->id ? 'bg-gray-900 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
+                                    class="px-3.5 py-1.5 text-xs font-semibold transition-all {{ $selectedRoleId === $role->id ? 'bg-gray-900 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
                                 >
                                     {{ ucfirst($role->name) }}
                                 </button>
@@ -203,7 +203,7 @@
 
                             <button
                                 wire:click="saveRolePermissions"
-                                class="bg-gray-900 text-white text-sm font-semibold px-4 py-2 rounded-full shadow-sm hover:bg-gray-800 transition-all inline-flex items-center gap-1.5"
+                                class="bg-gray-900 text-white text-sm font-semibold px-4 py-2 shadow-sm hover:bg-gray-800 transition-all inline-flex items-center gap-1.5"
                             >
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                                 <span>Save Changes</span>
@@ -308,7 +308,7 @@
 
                         <button
                             wire:click="openCreatePermissionModal"
-                            class="bg-gray-900 hover:bg-gray-700 text-white text-sm font-semibold px-4 py-2.5 rounded-full shadow-sm transition-all shrink-0 inline-flex items-center gap-2"
+                            class="bg-gray-900 hover:bg-gray-700 text-white text-sm font-semibold px-4 py-2.5 shadow-sm transition-all shrink-0 inline-flex items-center gap-2"
                         >
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                             <span>Add New Permission</span>
@@ -334,7 +334,7 @@
                                         {{ $perm->name }}
                                     </td>
                                     <td class="px-6 py-4">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
+                                        <span class="inline-flex items-center px-2.5 py-1 text-xs font-semibold bg-gray-100 text-gray-700">
                                             {{ $perm->group_display }}
                                         </span>
                                     </td>
@@ -426,7 +426,7 @@
                                     </td>
                                     <td class="px-6 py-4">
                                         @if($user->roles->first())
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold {{ $user->roles->first()->name === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-blue-700' }}">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold {{ $user->roles->first()->name === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-blue-700' }}">
                                                 {{ ucfirst($user->roles->first()->name) }}
                                             </span>
                                         @else
@@ -502,7 +502,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="bg-gray-900 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-gray-800 transition-colors shadow-sm"
+                            class="bg-gray-900 text-white px-5 py-2 text-sm font-semibold hover:bg-gray-800 transition-colors shadow-sm"
                         >
                             {{ $roleIdBeingEdited ? 'Update Role' : 'Create Role' }}
                         </button>
@@ -560,7 +560,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="bg-gray-900 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-gray-800 transition-colors shadow-sm"
+                            class="bg-gray-900 text-white px-5 py-2 text-sm font-semibold hover:bg-gray-800 transition-colors shadow-sm"
                         >
                             Save Permission
                         </button>

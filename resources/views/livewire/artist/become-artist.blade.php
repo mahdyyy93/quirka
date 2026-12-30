@@ -13,12 +13,12 @@
                 <span class="text-xs text-gallery-accent font-semibold">
                     Quirka Curated Artist Community
                 </span>
-                <span class="inline-flex items-center px-3 py-1 rounded-full bg-white border border-gallery-border text-xs text-gallery-muted">
+                <span class="inline-flex items-center px-3 py-1 bg-white border border-gallery-border text-xs text-gallery-muted">
                     Egypt-First Print-on-Demand
                 </span>
             </div>
 
-            <h1 class="text-4xl sm:text-5xl font-bold text-gallery-charcoal tracking-tight leading-tight">
+            <h1 class="section-title">
                 Become a Quirka Artist
             </h1>
 
@@ -65,7 +65,7 @@
         @if($isArtist || ($latest && $latest->status === \App\Enums\ArtistApplicationStatus::APPROVED))
             <section class="bg-white rounded-2xl border border-gallery-border shadow-sm p-8 space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border bg-emerald-50 text-emerald-800 border-emerald-200">
+                    <span class="inline-flex items-center px-3 py-1 text-xs font-semibold border bg-emerald-50 text-emerald-800 border-emerald-200">
                         Approved Quirka Artist
                     </span>
                     @if($latest?->reviewed_at)
@@ -81,7 +81,7 @@
                 </div>
 
                 <div class="pt-2 flex flex-wrap gap-3">
-                    <a href="{{ route('designs.index') }}" class="inline-flex items-center px-5 py-2.5 rounded-full bg-gallery-accent hover:bg-gallery-accent-hover text-white text-sm font-semibold transition-colors">
+                    <a href="{{ route('designs.index') }}" class="inline-flex items-center px-5 py-2.5 bg-gallery-accent hover:bg-gallery-accent-hover text-white text-sm font-semibold transition-colors">
                         Go to Artist Studio
                     </a>
                     <a href="{{ route('shop.index') }}" class="inline-flex items-center px-5 py-2.5 rounded-md border border-gallery-border bg-white hover:bg-gallery-cream text-gallery-charcoal text-xs font-semibold transition-colors">
@@ -98,7 +98,7 @@
                         <span class="text-xs text-gallery-muted font-semibold block">Application Status</span>
                         <h2 class="font-bold text-2xl text-gallery-charcoal mt-1">{{ $active->artist_display_name }}</h2>
                     </div>
-                    <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold border {{ $active->status->badgeClasses() }}">
+                    <span class="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold border {{ $active->status->badgeClasses() }}">
                         {{ $active->status->label() }}
                     </span>
                 </div>
@@ -142,7 +142,7 @@
                         <span class="text-xs text-gallery-muted font-semibold block">Previous Application Decision</span>
                         <h2 class="font-bold text-2xl text-gallery-charcoal mt-1">{{ $latest->artist_display_name }}</h2>
                     </div>
-                    <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold border {{ $latest->status->badgeClasses() }}">
+                    <span class="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold border {{ $latest->status->badgeClasses() }}">
                         {{ $latest->status->label() }}
                     </span>
                 </div>
@@ -168,7 +168,7 @@
                         <button
                             type="button"
                             wire:click="startReapplication"
-                            class="inline-flex items-center px-6 py-3 rounded-full bg-gallery-accent hover:bg-gallery-accent-hover text-white text-sm font-semibold transition-colors shadow-sm"
+                            class="inline-flex items-center px-6 py-3 bg-gallery-accent hover:bg-gallery-accent-hover text-white text-sm font-semibold transition-colors shadow-sm"
                         >
                             Submit a New Application
                         </button>
@@ -255,7 +255,7 @@
                                 wire:key="suggested-style-{{ $loop->index }}"
                                 wire:click="toggleStyle(@js($style))"
                                 aria-pressed="{{ $isSelected ? 'true' : 'false' }}"
-                                class="px-3.5 py-2 rounded-full text-xs font-medium border transition-all {{ $isSelected ? 'bg-gallery-accent text-white border-gallery-accent shadow-xs' : 'bg-gallery-cream/60 text-gallery-charcoal border-gallery-border hover:border-gallery-charcoal' }}"
+                                class="px-3.5 py-2 text-xs font-medium border transition-all {{ $isSelected ? 'bg-gallery-accent text-white border-gallery-accent shadow-xs' : 'bg-gallery-cream/60 text-gallery-charcoal border-gallery-border hover:border-gallery-charcoal' }}"
                             >
                                 {{ $style }}
                             </button>
@@ -296,7 +296,7 @@
                             <span class="text-xs font-semibold text-gallery-charcoal block">Selected Styles ({{ count($selected_styles) }})</span>
                             <div class="flex flex-wrap gap-2">
                                 @foreach($selected_styles as $index => $selectedStyle)
-                                    <span wire:key="selected-style-{{ $index }}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-gallery-border text-xs font-medium text-gallery-charcoal">
+                                    <span wire:key="selected-style-{{ $index }}" class="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-gallery-border text-xs font-medium text-gallery-charcoal">
                                         <span>{{ $selectedStyle }}</span>
                                         <button
                                             type="button"
@@ -563,7 +563,7 @@
                             type="submit"
                             @disabled(! $this->isSubmittable)
                             wire:loading.attr="disabled"
-                            class="shrink-0 inline-flex items-center justify-center px-7 py-3.5 rounded-full text-sm font-semibold transition-all shadow-sm bg-gallery-accent text-white hover:bg-gallery-accent-hover disabled:opacity-40 disabled:cursor-not-allowed"
+                            class="shrink-0 inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold transition-all shadow-sm bg-gallery-accent text-white hover:bg-gallery-accent-hover disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                             <span wire:loading.remove wire:target="submit">Submit Artist Application</span>
                             <span wire:loading wire:target="submit">Submitting Application...</span>
@@ -587,7 +587,7 @@
                                     Submitted {{ $item->submitted_at->format('M j, Y') }} &middot; Policy {{ $item->policy_version }}
                                 </div>
                             </div>
-                            <span class="self-start sm:self-center inline-flex items-center px-3 py-1 rounded-full font-semibold border {{ $item->status->badgeClasses() }}">
+                            <span class="self-start sm:self-center inline-flex items-center px-3 py-1 font-semibold border {{ $item->status->badgeClasses() }}">
                                 {{ $item->status->label() }}
                             </span>
                         </div>

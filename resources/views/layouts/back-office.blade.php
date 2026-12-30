@@ -8,7 +8,7 @@
     <head>
         @include('partials.site-head')
     </head>
-    <body class="font-sans antialiased bg-gallery-cream text-gallery-charcoal selection:bg-gallery-accent/15 selection:text-gallery-accent min-h-screen">
+    <body class="font-sans antialiased bg-gallery-ivory text-gallery-charcoal selection:bg-gallery-accent/15 selection:text-gallery-accent min-h-screen">
         <div
             x-data="{ sidebarOpen: false }"
             x-on:keydown.escape.window="sidebarOpen = false"
@@ -94,7 +94,7 @@
                                                     x-on:back-office-badge.window="if ($event.detail.key === '{{ $item['badge_key'] }}') count = $event.detail.count"
                                                     x-show="count > 0"
                                                     @if($item['badge'] === 0) x-cloak @endif
-                                                    class="min-w-[1.25rem] px-1.5 py-0.5 rounded-full bg-gallery-accent text-white text-[11px] font-semibold leading-none text-center tabular-nums"
+                                                    class="min-w-[1.25rem] px-1.5 py-0.5 bg-gallery-accent text-white text-[11px] font-semibold leading-none text-center tabular-nums"
                                                 >
                                                     <span x-text="count > 99 ? '99+' : count">{{ $item['badge'] > 99 ? '99+' : $item['badge'] }}</span>
                                                     <span class="sr-only">{{ __('waiting') }}</span>

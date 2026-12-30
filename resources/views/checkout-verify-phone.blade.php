@@ -1,8 +1,8 @@
 <x-app-layout>
     <div class="py-12">
         <div class="max-w-md mx-auto px-4 sm:px-6">
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
-                <h1 class="font-semibold text-gray-900 text-xl">Confirm your phone</h1>
+            <div class="bg-white rounded-2xl shadow-sm border border-gallery-rule p-6 sm:p-8">
+                <h1 class="text-4xl font-bold leading-none tracking-tight text-gray-900">Confirm your phone</h1>
                 <p class="text-sm text-gray-500 mt-2">
                     We sent a 6-digit code on WhatsApp to <span class="font-semibold text-gray-800 whitespace-nowrap" dir="ltr">{{ $phone }}</span>.
                     Enter it to place your cash-on-delivery order.
@@ -23,7 +23,7 @@
                         <p class="text-red-500 text-xs mt-1">{{ $message }} <a href="{{ route('login') }}" class="underline">Sign in</a></p>
                     @enderror
 
-                    <button type="submit" class="mt-5 w-full bg-gallery-accent text-white font-semibold py-3 rounded-full hover:bg-gallery-accent-hover transition-colors">
+                    <button type="submit" class="mt-5 w-full bg-gallery-accent text-white font-semibold py-3 hover:bg-gallery-accent-hover transition-colors">
                         Confirm and place order
                     </button>
                 </form>

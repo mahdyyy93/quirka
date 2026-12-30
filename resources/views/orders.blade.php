@@ -86,7 +86,7 @@
                                     <span class="font-bold block">⚡ Awaiting Instapay Verification</span>
                                     <span>Sender / Ref: <strong id="bannerInstapayRef" class="font-mono font-bold"></strong></span>
                                 </div>
-                                <button onclick="verifyInstapay()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-3 py-1.5 rounded-full text-xs transition-colors shadow-sm">
+                                <button onclick="verifyInstapay()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-3 py-1.5 text-xs transition-colors shadow-sm">
                                     ✓ Verify Instapay Payment
                                 </button>
                             </div>
@@ -122,7 +122,7 @@
                                         <input id="trackingNumber" maxlength="100" placeholder="Tracking number" class="border border-stone-300 px-2 py-1.5 text-sm">
                                         <input id="trackingUrl" maxlength="500" placeholder="https://… tracking link" class="sm:col-span-2 border border-stone-300 px-2 py-1.5 text-sm">
                                     </div>
-                                    <button onclick="saveTracking()" class="bg-gray-900 text-white px-3 py-1.5 rounded-full text-xs hover:bg-gray-700">Save tracking</button>
+                                    <button onclick="saveTracking()" class="bg-gray-900 text-white px-3 py-1.5 text-xs hover:bg-gray-700">Save tracking</button>
                                 @else
                                     <span id="trackingReadOnly" class="text-gray-700"></span>
                                 @endcan
@@ -159,9 +159,9 @@
                                             <option value="on_hold">On Hold</option>
                                             <option value="cancelled">Cancelled</option>
                                         </select>
-                                        <button onclick="saveStatus()" class="bg-gray-900 text-white px-3 py-1.5 rounded-full text-sm hover:bg-gray-700">Save</button>
+                                        <button onclick="saveStatus()" class="bg-gray-900 text-white px-3 py-1.5 text-sm hover:bg-gray-700">Save</button>
                                     @else
-                                        <span id="readOnlyStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800"></span>
+                                        <span id="readOnlyStatusBadge" class="px-2.5 py-1 text-xs font-semibold bg-gray-100 text-gray-800"></span>
                                     @endcan
                                 </div>
                             </div>
@@ -221,12 +221,12 @@
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">EGP ${parseFloat(order.total_price).toFixed(2)}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 uppercase">${order.payment_method ?? '—'}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${color}">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold ${color}">
                                             ${order.status}
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${printletColor}">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold ${printletColor}">
                                             ${order.printlet_status ?? '—'}
                                         </span>
                                     </td>
@@ -281,7 +281,7 @@
                             }
                             if (document.getElementById('readOnlyStatusBadge')) {
                                 document.getElementById('readOnlyStatusBadge').textContent = order.status;
-                                document.getElementById('readOnlyStatusBadge').className = 'px-2.5 py-1 rounded-full text-xs font-semibold ' + (statusColors[order.status] ?? 'bg-gray-100 text-gray-800');
+                                document.getElementById('readOnlyStatusBadge').className = 'px-2.5 py-1 text-xs font-semibold ' + (statusColors[order.status] ?? 'bg-gray-100 text-gray-800');
                             }
 
                             // Display payment reference if present
@@ -589,7 +589,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">EGP ${parseFloat(order.total_price).toFixed(2)}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">${payment}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${color}">${order.status}</span>
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold ${color}">${order.status}</span>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${date}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">

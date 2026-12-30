@@ -12,7 +12,7 @@
     x-on:click="toggle()"
     x-bind:aria-label="dark ? 'Switch to light theme' : 'Switch to dark theme'"
     x-bind:aria-pressed="dark"
-    {{ $attributes->merge(['class' => 'inline-flex items-center justify-center p-2 rounded-full text-gallery-charcoal hover:bg-gallery-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-gallery-charcoal transition-colors']) }}
+    {{ $attributes->merge(['class' => 'inline-flex items-center justify-center p-2 text-gallery-charcoal hover:bg-gallery-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-gallery-charcoal transition-colors']) }}
 >
     {{-- Sun (shown in dark mode) --}}
     <svg x-cloak x-show="dark" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

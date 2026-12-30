@@ -1,14 +1,14 @@
 <x-app-layout>
         <div class="pb-16">
         <div class="bg-gallery-lilac">
-            <div class="page-wrap max-w-5xl py-12 text-center">
+            <div class="page-wrap max-w-5xl py-12">
                 <h1 class="section-title">Privacy Policy</h1>
-                <p class="mt-2 text-base text-gallery-charcoal">What we collect and how we use it</p>
+                <p class="mt-3 text-base text-gallery-charcoal">What we collect and how we use it</p>
             </div>
         </div>
         <div class="page-wrap max-w-5xl space-y-8 pt-10">
 
-            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 space-y-6 text-gray-700 text-sm leading-relaxed">
+            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gallery-rule space-y-6 text-gray-700 text-sm leading-relaxed">
                 
                 <div>
                     <h3 class="text-xl font-bold text-gray-900 mb-2">Privacy & Data Protection Policy</h3>

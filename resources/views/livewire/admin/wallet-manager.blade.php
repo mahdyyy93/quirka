@@ -130,7 +130,7 @@
                                         <button
                                             type="button"
                                             wire:click="openTransferModal({{ $w->id }})"
-                                            class="bg-gallery-accent hover:bg-gallery-accent-hover text-white text-xs font-medium px-3.5 py-1.5 rounded-full transition-colors shadow-sm"
+                                            class="bg-gallery-accent hover:bg-gallery-accent-hover text-white text-xs font-medium px-3.5 py-1.5 transition-colors shadow-sm"
                                         >
                                             Record Transfer
                                         </button>
@@ -266,7 +266,7 @@
                             </button>
                             <button
                                 type="submit"
-                                class="bg-gallery-accent hover:bg-gallery-accent-hover text-white px-5 py-2 rounded-full font-semibold text-sm transition-colors shadow-sm"
+                                class="bg-gallery-accent hover:bg-gallery-accent-hover text-white px-5 py-2 font-semibold text-sm transition-colors shadow-sm"
                             >
                                 Confirm Payout Transfer
                             </button>
@@ -342,7 +342,7 @@
                             </button>
                             <button
                                 type="submit"
-                                class="bg-gallery-accent hover:bg-gallery-accent-hover text-white px-5 py-2 rounded-full font-semibold text-sm transition-colors shadow-sm"
+                                class="bg-gallery-accent hover:bg-gallery-accent-hover text-white px-5 py-2 font-semibold text-sm transition-colors shadow-sm"
                             >
                                 Record Deposit
                             </button>

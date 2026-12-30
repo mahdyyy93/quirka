@@ -51,7 +51,7 @@
             </div>
 
             <div class="md:col-span-5">
-                <button type="submit" class="inline-flex items-center rounded-full bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700">
+                <button type="submit" class="inline-flex items-center bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700">
                     Create code
                 </button>
             </div>

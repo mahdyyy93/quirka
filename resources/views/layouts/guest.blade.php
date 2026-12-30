@@ -9,7 +9,7 @@
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=ubuntu:400,500,700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=inter-tight:400,500,600&display=swap" rel="stylesheet" />
 
         @include('partials.theme-init')
 
@@ -25,12 +25,12 @@
                 <x-wordmark class="text-5xl" />
             </a>
 
-            <div class="w-full sm:max-w-md bg-gallery-surface rounded-3xl shadow-xl shadow-gallery-brand/10 px-7 py-8 sm:px-9">
+            <div class="w-full sm:max-w-md bg-gallery-surface border border-gallery-rule px-7 py-8 sm:px-9">
                 @if ($attributes->get('heading'))
-                    <div class="mb-7 text-center">
-                        <h1 class="text-3xl font-bold text-gallery-charcoal">{{ $attributes->get('heading') }}</h1>
+                    <div class="mb-7">
+                        <h1 class="text-4xl font-bold leading-none tracking-tight text-gallery-charcoal">{{ $attributes->get('heading') }}</h1>
                         @if ($attributes->get('subheading'))
-                            <p class="mt-2 text-sm text-gallery-muted">{{ $attributes->get('subheading') }}</p>
+                            <p class="mt-3 text-sm text-gallery-muted">{{ $attributes->get('subheading') }}</p>
                         @endif
                     </div>
                 @endif

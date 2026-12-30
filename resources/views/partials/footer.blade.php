@@ -1,16 +1,16 @@
-<footer class="bg-gallery-cream py-14 text-gallery-charcoal">
+<footer class="border-t border-gallery-rule bg-gallery-ivory pb-8 pt-12 text-gallery-charcoal">
     <div class="page-wrap">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-gallery-border">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-gallery-rule">
             {{-- Brand Column --}}
-            <div class="md:col-span-5 space-y-4">
-                <x-wordmark class="block text-4xl" />
+            <div class="md:col-span-7 space-y-4">
+                <x-wordmark class="block text-[clamp(4rem,11vw,9rem)]" />
                 <p class="text-sm text-gallery-muted leading-relaxed max-w-sm">
                     Original art by independent artists, printed to order and delivered across Egypt.
                 </p>
             </div>
 
             {{-- Navigation Columns --}}
-            <div class="md:col-span-3 space-y-3">
+            <div class="md:col-span-2 space-y-3">
                 <h4 class="text-base font-bold text-gallery-charcoal">Shop</h4>
                 <ul class="space-y-2.5 text-sm text-gallery-muted">
                     <li><a href="{{ route('shop.index') }}" class="hover:text-gallery-charcoal transition-colors">All designs</a></li>
@@ -19,12 +19,12 @@
                     @endauth
                     <li><a href="{{ route('cart.index') }}" class="hover:text-gallery-charcoal transition-colors">Cart</a></li>
                     @if(! auth()->check() || (! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin')))
-                        <li><a href="{{ route('artists.join') }}" class="hover:text-gallery-charcoal transition-colors">Become an Artist</a></li>
+                        <li><a href="{{ route('artists.join') }}" class="hover:text-gallery-charcoal transition-colors">Sell your designs</a></li>
                     @endif
                 </ul>
             </div>
 
-            <div class="md:col-span-4 space-y-3">
+            <div class="md:col-span-3 space-y-3">
                 <h4 class="text-base font-bold text-gallery-charcoal">Help</h4>
                 <ul class="space-y-2.5 text-sm text-gallery-muted">
                     <li><a href="{{ route('contact') }}" class="hover:text-gallery-charcoal transition-colors">Contact us</a></li>

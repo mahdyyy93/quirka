@@ -10,7 +10,7 @@
             <h3 class="font-bold text-xl text-gallery-charcoal">Quirka Artist Policy &amp; Agreement</h3>
         </div>
         <div class="flex items-center gap-2 text-xs text-gallery-muted">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-gallery-cream border border-gallery-border font-mono text-[11px] text-gallery-charcoal">
+            <span class="inline-flex items-center px-2.5 py-1 bg-gallery-cream border border-gallery-border font-mono text-[11px] text-gallery-charcoal">
                 Version {{ $version }}
             </span>
             <span>Effective {{ $effectiveDate }}</span>

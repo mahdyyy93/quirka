@@ -7,7 +7,7 @@
         <img src="{{ $design->imageUrl() }}" alt="{{ $design->title }}" class="w-40 h-40 object-cover rounded bg-gray-100">
         <div class="flex-1">
             <h2 class="text-xl font-bold text-gray-900">{{ $design->title }}</h2>
-            <span class="inline-block mt-2 px-2 py-0.5 text-xs border rounded-full {{ $design->status->badgeClasses() }}">{{ $design->status->label() }}</span>
+            <span class="inline-block mt-2 px-2 py-0.5 text-xs border {{ $design->status->badgeClasses() }}">{{ $design->status->label() }}</span>
             @if ($design->isDeactivated())
                 <span class="inline-block mt-2 text-xs text-gray-500">{{ $isOwner ? 'Deactivated: not on sale' : '(deactivated by artist)' }}</span>
             @endif
@@ -17,7 +17,7 @@
             <p class="mt-2 text-xs text-gray-500">{{ $design->width }} × {{ $design->height }} px</p>
 
             @if ($submittable)
-                <button wire:click="submitForReview" class="mt-4 px-4 py-2 bg-gray-900 text-white text-sm rounded-full">Submit for review</button>
+                <button wire:click="submitForReview" class="mt-4 px-4 py-2 bg-gray-900 text-white text-sm">Submit for review</button>
                 @error('submit') <div class="text-xs text-red-600 mt-1">{{ $message }}</div> @enderror
                 @error('status') <div class="text-xs text-red-600 mt-1">{{ $message }}</div> @enderror
             @endif
@@ -50,7 +50,7 @@
                 <textarea wire:model="description" rows="3" class="mt-1 block w-full rounded-md border-gray-300 sm:text-sm"></textarea>
                 @error('description') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
             </div>
-            <button type="submit" class="px-4 py-2 bg-gray-900 text-white text-sm rounded-full">Save details</button>
+            <button type="submit" class="px-4 py-2 bg-gray-900 text-white text-sm">Save details</button>
         </form>
     @endcan
 
@@ -148,7 +148,7 @@
                             @error('profit') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
 
                             <div class="flex gap-3">
-                                <button wire:click="saveListing" class="px-4 py-2 bg-gray-900 text-white text-sm rounded-full">Save product</button>
+                                <button wire:click="saveListing" class="px-4 py-2 bg-gray-900 text-white text-sm">Save product</button>
                                 <button wire:click="cancelEdit" class="text-sm text-gray-600">Cancel</button>
                             </div>
                         </div>
@@ -196,7 +196,7 @@
                 </div>
                 @error('profit') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
 
-                <button wire:click="addListing" class="px-4 py-2 bg-gray-900 text-white text-sm rounded-full">Add product</button>
+                <button wire:click="addListing" class="px-4 py-2 bg-gray-900 text-white text-sm">Add product</button>
             @endif
         </div>
     @endif

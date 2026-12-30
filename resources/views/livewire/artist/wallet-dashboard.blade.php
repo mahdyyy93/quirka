@@ -9,7 +9,7 @@
                 <p class="text-sm text-gallery-muted mt-1">Track your art print profits, escrow clearance windows, and manual payouts from Quirka.</p>
             </div>
             <div class="flex items-center gap-2">
-                <span class="inline-flex items-center px-3 py-1 bg-gallery-cream text-gallery-charcoal text-xs font-medium rounded-full border border-gallery-border">
+                <span class="inline-flex items-center px-3 py-1 bg-gallery-cream text-gallery-charcoal text-xs font-medium border border-gallery-border">
                     Currency: EGP (Egyptian Pound)
                 </span>
             </div>
@@ -156,7 +156,7 @@
                 <div>
                     <button
                         type="submit"
-                        class="bg-gallery-accent hover:bg-gallery-accent-hover text-white text-sm font-semibold px-6 py-2.5 rounded-full shadow-sm transition-colors"
+                        class="bg-gallery-accent hover:bg-gallery-accent-hover text-white text-sm font-semibold px-6 py-2.5 shadow-sm transition-colors"
                     >
                         Save Payout Details
                     </button>

@@ -1,9 +1,9 @@
 <x-app-layout>
         <div class="pb-16">
         <div class="bg-gallery-lilac">
-            <div class="page-wrap max-w-5xl py-12 text-center">
+            <div class="page-wrap max-w-5xl py-12">
                 <h1 class="section-title">Return &amp; Replacement Policy</h1>
-                <p class="mt-2 text-base text-gallery-charcoal">What to do if something arrives damaged or wrong</p>
+                <p class="mt-3 text-base text-gallery-charcoal">What to do if something arrives damaged or wrong</p>
             </div>
         </div>
         <div class="page-wrap max-w-5xl space-y-8 pt-10">
@@ -24,7 +24,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                 <!-- 14-Day Claim Window -->
-                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-3">
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gallery-rule space-y-3">
                     <div class="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center font-bold text-lg">
                         ⏱️
                     </div>
@@ -35,7 +35,7 @@
                 </div>
 
                 <!-- Manufacturing & Transit Defects -->
-                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-3">
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gallery-rule space-y-3">
                     <div class="w-10 h-10 bg-rose-50 text-rose-600 rounded-lg flex items-center justify-center font-bold text-lg">
                         🛠️
                     </div>
@@ -48,12 +48,12 @@
             </div>
 
             <!-- How to Request a Replacement -->
-            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 space-y-6">
+            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gallery-rule space-y-6">
                 <h3 class="text-lg font-bold text-gray-900">How to Submit a Replacement Claim</h3>
 
                 <div class="space-y-4 text-sm text-gray-600">
                     <div class="flex items-start gap-4 p-4 bg-gray-50 rounded-xl">
-                        <span class="w-7 h-7 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">1</span>
+                        <span class="w-7 h-7 bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">1</span>
                         <div>
                             <strong class="text-gray-900 block font-semibold mb-0.5">Take Photos of Defect or Damage</strong>
                             Take clear photos showing the physical defect or broken frame, as well as the outer shipping box label.
@@ -61,7 +61,7 @@
                     </div>
 
                     <div class="flex items-start gap-4 p-4 bg-gray-50 rounded-xl">
-                        <span class="w-7 h-7 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">2</span>
+                        <span class="w-7 h-7 bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">2</span>
                         <div>
                             <strong class="text-gray-900 block font-semibold mb-0.5">Email Customer Support</strong>
                             Send your order number and photos to <a href="mailto:support@quirka.com" class="text-indigo-600 font-bold hover:underline">support@quirka.com</a> within the 14-day delivery window.
@@ -69,7 +69,7 @@
                     </div>
 
                     <div class="flex items-start gap-4 p-4 bg-gray-50 rounded-xl">
-                        <span class="w-7 h-7 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">3</span>
+                        <span class="w-7 h-7 bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">3</span>
                         <div>
                             <strong class="text-gray-900 block font-semibold mb-0.5">Expedited Replacement Dispatch</strong>
                             Upon verification by our team, a brand new replacement item from our catalog will be packaged and delivered to your address at no additional cost.

@@ -4,8 +4,8 @@
 @php
     [$box, $shape, $print] = match ($type) {
         'tee' => ['h-40 w-40 sm:h-48 sm:w-48', 'bg-[#16131f] [clip-path:polygon(28%_0,40%_7%,60%_7%,72%_0,100%_17%,89%_37%,77%_31%,77%_100%,23%_100%,23%_31%,11%_37%,0_17%)]', 'left-[34%] top-[26%] h-[44%] w-[32%]'],
-        'keychain' => ['h-28 w-28 sm:h-32 sm:w-32', 'rounded-full border-[6px] border-white bg-white shadow-xl', 'inset-0 h-full w-full rounded-full'],
-        default => ['h-44 w-32 sm:h-52 sm:w-40', 'border-8 border-[#16131f] bg-white shadow-xl', 'inset-0 h-full w-full'],
+        'keychain' => ['h-28 w-28 sm:h-32 sm:w-32', 'rounded-full border-[6px] border-white bg-white', 'inset-0 h-full w-full rounded-full'],
+        default => ['h-44 w-32 sm:h-52 sm:w-40', 'border-8 border-[#16131f] bg-white', 'inset-0 h-full w-full'],
     };
 @endphp
 

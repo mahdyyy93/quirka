@@ -16,10 +16,10 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
- * Public "sell your art" landing page with an earnings calculator for prospective artists.
+ * Public "sell your designs" landing page with an earnings calculator for prospective artists.
  */
 #[Layout('layouts.app')]
-class SellYourArt extends Component
+class SellYourDesigns extends Component
 {
     public const DEFAULT_PROFIT = 50.0;
 
@@ -125,7 +125,7 @@ class SellYourArt extends Component
 
     public function render(): View
     {
-        return view('livewire.sell-your-art', [
+        return view('livewire.sell-your-designs', [
             'isArtist' => Auth::user()?->isArtist() ?? false,
             'showcase' => Design::onSale()->with('user.artistProfile')->orderByDesc('is_featured')->latest()->take(3)->get(),
             'foundingSpotsOpen' => app(FoundingArtists::class)->hasOpenSpots(),

@@ -9,6 +9,7 @@
         ['slug' => 'sticker', 'name' => 'B · Sticker Studio'],
         ['slug' => 'stall', 'name' => 'C · Market Stall'],
         ['slug' => 'bands', 'name' => 'D · Colour Bands'],
+        ['slug' => 'edbands', 'name' => 'E · Editorial Bands (1 + D)'],
     ];
 
     // Marketplace-style directions, each mocked as the "Sell your art" page. All figures are sample copy.
@@ -322,6 +323,63 @@
         .t-bands .money strong { display: block; font-size: clamp(36px, 5vw, 60px); margin-top: 14px; }
 
         @media (max-width: 900px) { .t-bands .split { grid-template-columns: 1fr; gap: 40px; } .t-bands .four { grid-template-columns: 1fr 1fr; } .t-bands .search { display: none; } }
+
+        /* =========== E · EDITORIAL BANDS (1 + D) =========== */
+        .t-edbands { --ink: #1e1247; --violet: #4b2ee8; --signal: #d63a0a; --sun: #ffd166; --sand: #fbf1d8; --lilac: #eadcff; --paper: #f7f6f2; background: var(--paper); color: var(--ink); font-family: 'Inter Tight', sans-serif; }
+        .t-edbands .nav { padding: 18px 0; gap: 32px; }
+        .t-edbands .logo { font-size: 26px; letter-spacing: -.04em; }
+        .t-edbands .nav ul { font-size: 15px; font-weight: 500; }
+        .t-edbands .search { flex: 1; display: flex; justify-content: space-between; border-bottom: 1px solid var(--ink); padding: 9px 0; font-size: 15px; color: #655d85; }
+        .t-edbands .search b { color: var(--ink); font-weight: 600; }
+        .t-edbands .band { padding: 72px 0; }
+        .t-edbands h1, .t-edbands .huge { font-weight: 600; font-size: clamp(54px, 12vw, 176px); line-height: .86; letter-spacing: -.055em; }
+        .t-edbands h2 { font-weight: 600; font-size: clamp(34px, 4.6vw, 64px); line-height: .98; letter-spacing: -.04em; }
+        .t-edbands p { font-size: 17px; line-height: 1.45; }
+        .t-edbands .foot { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; margin-top: 44px; padding-top: 22px; border-top: 1px solid currentColor; }
+        .t-edbands .foot p { max-width: 460px; }
+        .t-edbands .go { display: inline-flex; gap: 14px; background: var(--signal); color: #fff; font-size: 16px; font-weight: 600; padding: 17px 26px; transition: background .2s; }
+        .t-edbands .go:hover, .t-edbands .go:focus-visible { background: var(--ink); }
+        .t-edbands .hero { background: var(--violet); color: #fff; padding: 60px 0 32px; }
+        .t-edbands .hero h1 span { color: var(--sun); }
+        .t-edbands .head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin-bottom: 28px; }
+        .t-edbands .head a { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+        .t-edbands .ruled { gap: 0; border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
+        .t-edbands .ruled > * { border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+        .t-edbands .card { padding: 14px; transition: background .2s; }
+        .t-edbands .card:hover { background: var(--lilac); }
+        .t-edbands .card .art { aspect-ratio: 3/4; }
+        .t-edbands .card small { opacity: 1; color: #655d85; }
+        .t-edbands .card .price { color: var(--violet); white-space: nowrap; }
+        .t-edbands .how { background: var(--sand); }
+        .t-edbands .four { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 48px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+        .t-edbands .four li { padding: 22px 24px 28px; border-left: 1px solid var(--ink); }
+        .t-edbands .four b { display: block; font-weight: 600; font-size: clamp(72px, 9vw, 128px); line-height: .9; letter-spacing: -.06em; color: var(--violet); margin-bottom: 28px; }
+        .t-edbands .split { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: center; }
+        .t-edbands .split p { margin: 22px 0 30px; max-width: 420px; }
+        .t-edbands .shelf4 { display: grid; grid-template-columns: 1fr 1fr; }
+        .t-edbands .shelf4 > div { display: grid; place-items: center; height: 270px; background: #fff; }
+        .t-edbands .shelf4 .p-tee { background: var(--ink); }
+        .t-edbands .shelf4 .p-round { width: 150px; height: 150px; box-shadow: 0 0 0 1px var(--ink); }
+        .t-edbands .money { background: var(--lilac); }
+        .t-edbands .money .huge { margin-top: 34px; color: var(--violet); }
+        .t-edbands .tag { opacity: .7; }
+        @media (max-width: 900px) {
+            .t-edbands .nav { flex-wrap: wrap; gap: 6px 24px; }
+            .t-edbands .search { order: 3; flex-basis: 100%; }
+            .t-edbands .band { padding: 52px 0; }
+            .t-edbands .foot, .t-edbands .split { grid-template-columns: 1fr; gap: 28px; }
+            .t-edbands .go { justify-self: start; }
+            .t-edbands .four { grid-template-columns: 1fr 1fr; }
+            .t-edbands .four li { padding: 18px 14px 28px; }
+            .t-edbands .four li:nth-child(n+3) { border-top: 1px solid var(--ink); }
+            .t-edbands .card { padding: 10px; }
+            .t-edbands .card .meta { flex-direction: column; gap: 4px; }
+            .t-edbands .shelf4 > div { height: 200px; overflow: hidden; }
+            .t-edbands .shelf4 > div > * { zoom: .72; }
+            .t-edbands .money { padding-bottom: 110px; }
+            .t-edbands .tag { display: none; }
+            .switcher { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+        }
     </style>
 </head>
 <body>
@@ -646,6 +704,80 @@
             </div>
         </div>
         <div class="tag">D · Colour Bands — full-width blocks, artist photos, four steps, product circle</div>
+    </section>
+    {{-- E · EDITORIAL BANDS: 1's oversized type and ruled grid on D's colour bands --}}
+    <section id="edbands" class="theme t-edbands">
+        <div class="wrap">
+            <nav class="nav">
+                <a class="logo" href="#edbands">quirka®</a>
+                <div class="search"><span>Search designs, artists or products</span><b>Search</b></div>
+                <ul><li>Sell your designs</li><li>Sign in</li></ul>
+                <span>Cart (0)</span>
+            </nav>
+        </div>
+
+        <div class="band hero">
+            <div class="wrap">
+                <h1>Art you love, printed <span>to order.</span></h1>
+                <div class="foot">
+                    <p>Original work from independent artists. Pick a design, choose the product it goes on, and we make it for you.</p>
+                    <a class="go" href="#edbands">Shop designs <span aria-hidden="true">→</span></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="band">
+            <div class="wrap">
+                <div class="head"><h2>New designs</h2><a href="#edbands">See all designs</a></div>
+                <div class="grid4 ruled">
+                    @foreach (array_slice($art, 0, 4) as $a)
+                        <div class="card">
+                            <div class="art" style="background: {{ $a['bg'] }}"></div>
+                            <div class="meta"><div><h3>{{ $a['title'] }}</h3><small>by {{ $a['artist'] }}</small></div><span class="price">EGP {{ $a['price'] }}</span></div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
+        <div class="band how">
+            <div class="wrap">
+                <h2>How Quirka works</h2>
+                <ol class="four" style="list-style: none; border-right: 1px solid var(--ink)">
+                    @foreach (['Artists upload their designs and choose the products.', 'You find something you love and order it.', 'We print it to order and deliver it across Egypt.', 'The artist earns on every sale.'] as $step)
+                        <li><b aria-hidden="true">{{ $loop->iteration }}</b><p>{{ $step }}</p></li>
+                    @endforeach
+                </ol>
+            </div>
+        </div>
+
+        <div class="band">
+            <div class="wrap split">
+                <div>
+                    <h2>One design, many products</h2>
+                    <p>Upload once and choose what your art appears on. Each piece is printed only when someone orders it, so nothing sits unsold.</p>
+                    <a class="go" href="#edbands">Sell your designs <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="shelf4 ruled">
+                    <div><div class="p-poster" style="background: {{ $art[0]['bg'] }}"></div></div>
+                    <div><div class="p-tee"><i style="background: {{ $art[0]['bg'] }}"></i></div></div>
+                    <div><div class="p-tote"><i style="background: {{ $art[0]['bg'] }}"></i></div></div>
+                    <div><div class="p-round" style="background: {{ $art[0]['bg'] }}"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="band money">
+            <div class="wrap">
+                <h2>What could you earn?</h2>
+                <div class="huge">EGP 1,600</div>
+                <div class="foot">
+                    <p>A month, if you make 20 sales at EGP 80 profit each. Sample figures: you set your own profit.</p>
+                    <a class="go" href="#edbands">Estimate your earnings <span aria-hidden="true">→</span></a>
+                </div>
+            </div>
+        </div>
+        <div class="tag">E · Editorial Bands — theme 1's oversized type and ruled grid, theme D's colour bands</div>
     </section>
 </body>
 </html>

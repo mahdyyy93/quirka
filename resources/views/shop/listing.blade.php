@@ -37,16 +37,16 @@
     <div class="page-wrap grid gap-8 py-8 md:grid-cols-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12 lg:py-12"
          x-data="listingPicker({ choices: {{ Js::from($choices->all()) }}, mockups: {{ $mockups->toJson() }}, design: {{ Js::from($design->imageUrl()) }} })">
         <div class="self-start md:sticky md:top-24">
-            <div class="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-gallery-cream">
+            <div class="flex aspect-square items-center justify-center overflow-hidden border border-gallery-rule bg-gallery-cream">
                 <img src="{{ $mockups->get($choices->first()['id']) ?? $design->imageUrl() }}" x-bind:src="image" alt="{{ $design->title }} on {{ $product->name }}" class="h-full w-full object-contain">
             </div>
         </div>
 
         <div>
-            <h1 class="text-2xl font-bold leading-snug tracking-tight text-gallery-charcoal sm:text-3xl"><a href="{{ route('shop.design', $design) }}" class="hover:underline">{{ $design->title }}</a> {{ $product->name }}</h1>
-            <p class="mt-2 text-gallery-muted">Designed and sold by @if($design->user)<a href="{{ $design->user->publicProfileUrl() }}" class="font-bold text-gallery-charcoal hover:underline">{{ $design->user->name }}</a>@if($design->user->isFoundingArtist()) <x-founding-artist-badge class="ml-1" />@endif @else Quirka Studio @endif</p>
+            <h1 class="text-4xl font-bold leading-none tracking-tight text-gallery-charcoal sm:text-5xl"><a href="{{ route('shop.design', $design) }}" class="hover:underline">{{ $design->title }}</a> {{ $product->name }}</h1>
+            <p class="mt-4 text-gallery-muted">Designed and sold by @if($design->user)<a href="{{ $design->user->publicProfileUrl() }}" class="font-bold text-gallery-charcoal hover:underline">{{ $design->user->name }}</a>@if($design->user->isFoundingArtist()) <x-founding-artist-badge class="ml-1" />@endif @else Quirka Studio @endif</p>
 
-            <p class="mt-5 text-3xl font-bold text-gallery-brand-text" aria-live="polite">EGP <span x-text="selected.price.toFixed(2)">{{ number_format($choices->first()['price'], 2, '.', '') }}</span></p>
+            <p class="mt-6 border-t border-gallery-rule pt-5 text-4xl font-bold tracking-tight text-gallery-brand-text" aria-live="polite">EGP <span x-text="selected.price.toFixed(2)">{{ number_format($choices->first()['price'], 2, '.', '') }}</span></p>
 
             @if(session('error'))
                 <div class="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ session('error') }}</div>
@@ -88,7 +88,7 @@
                 @if($product->requires_phone_model)
                     <div>
                         <label for="phone_model" class="{{ $label }}">Phone model</label>
-                        <select id="phone_model" name="phone_model" required class="w-full rounded-lg border-2 border-gallery-border bg-white px-3 py-2.5 text-sm focus:border-gallery-brand focus:ring-gallery-brand">
+                        <select id="phone_model" name="phone_model" required class="w-full border border-gallery-rule bg-white px-3 py-2.5 text-sm focus:border-gallery-brand focus:ring-gallery-brand">
                             <option value="">Select your phone</option>
                             @foreach($product->phone_models ?? [] as $model)
                                 <option value="{{ $model }}">{{ $model }}</option>
@@ -99,7 +99,7 @@
 
                 <div>
                     <label for="quantity" class="{{ $label }}">Quantity</label>
-                    <input id="quantity" type="number" name="quantity" value="1" min="1" max="99" class="w-24 rounded-lg border-2 border-gallery-border bg-white px-3 py-2.5 text-sm focus:border-gallery-brand focus:ring-gallery-brand">
+                    <input id="quantity" type="number" name="quantity" value="1" min="1" max="99" class="w-24 border border-gallery-rule bg-white px-3 py-2.5 text-sm focus:border-gallery-brand focus:ring-gallery-brand">
                 </div>
 
                 <div class="space-y-3">
@@ -111,7 +111,7 @@
                 </div>
             </form>
 
-            <div class="mt-6 flex items-start gap-4 border-t border-gallery-border pt-6 text-sm">
+            <div class="mt-6 flex items-start gap-4 border-t border-gallery-rule pt-6 text-sm">
                 <svg class="h-7 w-7 shrink-0 text-gallery-brand-text" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h11v10H3V6Zm11 4h4l3 3v3h-7v-6ZM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" /></svg>
                 <div>
                     <p class="font-bold text-gallery-charcoal">Delivery across Egypt</p>
@@ -123,14 +123,14 @@
             </div>
 
             @if($product->description)
-                <div class="mt-6 border-t border-gallery-border pt-6">
+                <div class="mt-6 border-t border-gallery-rule pt-6">
                     <h2 class="font-bold text-gallery-charcoal">About this product</h2>
                     <p class="mt-2 text-sm leading-relaxed text-gallery-charcoal">{{ $product->description }}</p>
                 </div>
             @endif
 
             @if($siblings->isNotEmpty())
-                <div class="mt-6 border-t border-gallery-border pt-6">
+                <div class="mt-6 border-t border-gallery-rule pt-6">
                     <h2 class="font-bold text-gallery-charcoal">Also available on</h2>
                     <ul class="mt-3 flex flex-wrap gap-2">
                         @foreach($siblings as $sibling)

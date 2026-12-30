@@ -3,8 +3,8 @@
         <div class="page-wrap">
 
             <div class="mb-8">
-                <h1 class="text-3xl font-bold text-gray-900 tracking-tight">Shopping Cart</h1>
-                <p class="text-sm text-gray-500 mt-1">Review your items before checkout.</p>
+                <h1 class="section-title">Shopping Cart</h1>
+                <p class="text-sm text-gray-500 mt-3">Review your items before checkout.</p>
             </div>
 
             @if(session('success'))
@@ -22,14 +22,14 @@
             @php $cartItems = $items; @endphp
 
             @if(count($cartItems) === 0)
-                <div class="bg-white rounded-2xl p-12 text-center border border-gray-100 shadow-sm space-y-4 max-w-xl mx-auto my-12">
+                <div class="bg-white rounded-2xl p-12 text-center border border-gallery-rule shadow-sm space-y-4 max-w-xl mx-auto my-12">
                     <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto text-3xl">
                         🛒
                     </div>
                     <h3 class="text-xl font-bold text-gray-900">Your cart is empty</h3>
                     <p class="text-gray-500 text-sm">Find a design you love and add it here.</p>
                     <div>
-                        <a href="{{ route('shop.index') }}" class="inline-flex items-center gap-2 bg-gallery-accent hover:bg-gallery-accent-hover text-white font-semibold px-6 py-3 rounded-full text-sm transition-all shadow-sm">
+                        <a href="{{ route('shop.index') }}" class="inline-flex items-center gap-2 bg-gallery-accent hover:bg-gallery-accent-hover text-white font-semibold px-6 py-3 text-sm transition-all shadow-sm">
                             <span>Explore Shop</span> &rarr;
                         </a>
                     </div>
@@ -38,7 +38,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <!-- Left: Cart Items List -->
                     <div class="lg:col-span-2 space-y-4">
-                        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden divide-y divide-gray-100">
+                        <div class="bg-white rounded-2xl border border-gallery-rule shadow-sm overflow-hidden divide-y divide-gray-100">
                             @foreach($cartItems as $item)
                                 @php
                                     $qty = $item['quantity'];
@@ -70,7 +70,7 @@
                                             </button>
                                         </form>
 
-                                        <div class="text-right min-w-[80px]">
+                                        <div class="text-right min-w-[80px] whitespace-nowrap">
                                             <span class="font-bold text-gray-900 text-base">EGP {{ number_format($item['line_total'], 2) }}</span>
                                         </div>
 
@@ -95,7 +95,7 @@
 
                     <!-- Right: Order Summary Sidebar -->
                     <div class="space-y-6">
-                        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-6">
+                        <div class="bg-white rounded-2xl border border-gallery-rule shadow-sm p-6 space-y-6">
                             <h3 class="text-lg font-bold text-gray-900">Order Summary</h3>
 
                             <div class="space-y-3 text-sm">
@@ -123,7 +123,7 @@
                             </div>
 
                             <div>
-                                <a href="{{ route('checkout.show') }}" class="w-full flex items-center justify-center gap-2 bg-gallery-accent hover:bg-gallery-accent-hover text-white font-bold py-3.5 px-4 rounded-full shadow-md transition-all text-sm">
+                                <a href="{{ route('checkout.show') }}" class="w-full flex items-center justify-center gap-2 bg-gallery-accent hover:bg-gallery-accent-hover text-white font-bold py-3.5 px-4 shadow-md transition-all text-sm">
                                     <span>Proceed to Checkout</span> &rarr;
                                 </a>
                             </div>

@@ -15,7 +15,7 @@
                 <div class="lg:col-span-2 space-y-6">
 
                     {{-- Delivery details --}}
-                    <div x-data="{ city: '{{ old('city_id', 'city_cairo') }}' }" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <div x-data="{ city: '{{ old('city_id', 'city_cairo') }}' }" class="bg-white rounded-2xl shadow-sm border border-gallery-rule p-6">
                         <h3 class="font-semibold text-gray-800 text-lg mb-4">Delivery Details</h3>
 
                         @auth
@@ -98,7 +98,7 @@
                     </div>
 
                     {{-- Payment method section --}}
-                    <div x-data="{ paymentMethod: '{{ old('payment_method', 'cod') }}' }" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <div x-data="{ paymentMethod: '{{ old('payment_method', 'cod') }}' }" class="bg-white rounded-2xl shadow-sm border border-gallery-rule p-6">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="font-semibold text-gray-800 text-lg">Payment Method</h3>
                             <span class="text-xs text-gray-400 font-medium">Select payment option</span>
@@ -136,7 +136,7 @@
                                         <span class="font-semibold text-gray-900 text-sm flex items-center gap-1.5">
                                             ⚡ Instapay Direct Transfer
                                         </span>
-                                        <span class="text-[11px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">Zero Extra Fees</span>
+                                        <span class="text-[11px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5">Zero Extra Fees</span>
                                     </div>
                                     <p class="text-xs text-gray-500 mt-1">Instant electronic transfer via Instapay app using payment link or QR code.</p>
                                 </div>
@@ -159,7 +159,7 @@
 
                 {{-- Right column: order summary --}}
                 <div class="lg:col-span-1">
-                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sticky top-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gallery-rule p-6 sticky top-6">
                         <h3 class="font-semibold text-gray-800 text-lg mb-4">Order Summary</h3>
 
                         <div class="space-y-3 mb-4">
@@ -223,7 +223,7 @@
                         </div>
 
                         <button type="submit"
-                            class="w-full bg-gallery-accent text-white font-semibold py-3 rounded-full hover:bg-gallery-accent-hover transition-colors">
+                            class="w-full bg-gallery-accent text-white font-semibold py-3 hover:bg-gallery-accent-hover transition-colors">
                             Place Order
                         </button>
                     </div>

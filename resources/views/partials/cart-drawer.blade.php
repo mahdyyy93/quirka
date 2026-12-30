@@ -57,7 +57,7 @@
                         </div>
                         <button
                             @click="isOpen = false"
-                            class="text-gallery-muted hover:text-gallery-charcoal p-2 rounded-full hover:bg-gallery-cream transition-colors"
+                            class="text-gallery-muted hover:text-gallery-charcoal p-2 hover:bg-gallery-cream transition-colors"
                             aria-label="Close bag"
                         >
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -112,7 +112,7 @@
                     <div class="p-6 border-t border-gallery-border bg-white space-y-3">
                         <a
                             href="{{ route('cart.index') }}"
-                            class="block w-full text-center bg-gallery-accent hover:bg-gallery-accent-hover text-white text-sm font-semibold py-3.5 rounded-full transition-colors shadow-sm"
+                            class="block w-full text-center bg-gallery-accent hover:bg-gallery-accent-hover text-white text-sm font-semibold py-3.5 transition-colors shadow-sm"
                         >
                             View Cart &amp; Checkout
                         </a>

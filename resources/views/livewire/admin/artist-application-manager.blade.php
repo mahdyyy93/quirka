@@ -55,7 +55,7 @@
                     <button
                         type="button"
                         wire:click="$set('statusFilter', '{{ $key }}')"
-                        class="px-3.5 py-2 rounded-full text-xs font-medium border transition-colors {{ $statusFilter === $key ? 'bg-gallery-accent text-white border-gallery-accent' : 'bg-white text-gallery-charcoal border-gallery-border hover:bg-gallery-cream' }}"
+                        class="px-3.5 py-2 text-xs font-medium border transition-colors {{ $statusFilter === $key ? 'bg-gallery-accent text-white border-gallery-accent' : 'bg-white text-gallery-charcoal border-gallery-border hover:bg-gallery-cream' }}"
                     >
                         {{ $label }} ({{ $counts[$key] ?? 0 }})
                     </button>
@@ -105,7 +105,7 @@
                                     {{ $application->policy_version }}
                                 </td>
                                 <td class="px-6 py-4">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border {{ $application->status->badgeClasses() }}">
+                                    <span class="inline-flex items-center px-2.5 py-1 text-[11px] font-semibold border {{ $application->status->badgeClasses() }}">
                                         {{ $application->status->label() }}
                                     </span>
                                 </td>
@@ -153,7 +153,7 @@
                             </p>
                         </div>
                         <div class="flex items-center gap-3">
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border {{ $selectedApplication->status->badgeClasses() }}">
+                            <span class="inline-flex items-center px-3 py-1 text-xs font-semibold border {{ $selectedApplication->status->badgeClasses() }}">
                                 {{ $selectedApplication->status->label() }}
                             </span>
                             <button type="button" wire:click="closeInspection" class="text-gallery-muted hover:text-gallery-charcoal text-xl leading-none">&times;</button>
@@ -171,7 +171,7 @@
                             <h3 class="text-xs font-semibold text-gallery-muted mb-1.5">Artistic Styles</h3>
                             <div class="flex flex-wrap gap-1.5">
                                 @foreach($selectedApplication->artistic_styles ?? [] as $style)
-                                    <span class="px-2.5 py-1 rounded-full bg-gallery-cream border border-gallery-border text-xs text-gallery-charcoal">
+                                    <span class="px-2.5 py-1 bg-gallery-cream border border-gallery-border text-xs text-gallery-charcoal">
                                         {{ $style }}
                                     </span>
                                 @endforeach
@@ -290,7 +290,7 @@
                                     <button
                                         type="button"
                                         wire:click="approve({{ $selectedApplication->id }})"
-                                        class="px-5 py-2 rounded-full bg-gallery-accent hover:bg-gallery-accent-hover text-white font-semibold shadow-sm"
+                                        class="px-5 py-2 bg-gallery-accent hover:bg-gallery-accent-hover text-white font-semibold shadow-sm"
                                     >
                                         Approve &amp; Grant Artist Access
                                     </button>
