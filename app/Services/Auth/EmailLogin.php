@@ -6,6 +6,7 @@ use App\Mail\LoginCode;
 use App\Models\OneTimeCode;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -15,6 +16,7 @@ use Illuminate\Support\Str;
  * Passwordless sign-in: a six-digit code emailed to the account's address, or a signed single-use link
  * (sent with an order to accounts created at checkout). Requests for unknown addresses behave the same as
  * for known ones, so the form never reveals who has an account.
+ * Send limits are not enforced in the local environment.
  */
 class EmailLogin
 {
@@ -45,7 +47,7 @@ class EmailLogin
         $ipKey = 'login-code-ip:'.($ip ?? 'unknown');
 
         foreach ([[$emailKey, self::SENDS_PER_EMAIL], [$ipKey, self::SENDS_PER_IP]] as [$key, $max]) {
-            if (RateLimiter::tooManyAttempts($key, $max)) {
+            if (! app()->isLocal() && RateLimiter::tooManyAttempts($key, $max)) {
                 throw new CodeThrottledException(RateLimiter::availableIn($key));
             }
         }
@@ -60,6 +62,17 @@ class EmailLogin
         }
 
         $code = $this->codes->issue(OneTimeCode::PURPOSE_LOGIN, OneTimeCode::CHANNEL_EMAIL, $email);
+
+        // Local development with the log mailer: one short line instead of the whole email.
+        if (app()->isLocal() && config('mail.default') === 'log') {
+            Log::info('Sign-in code', [
+                'email' => $user->email,
+                'operation' => $user->email_verified_at === null ? 'signup' : 'login',
+                'code' => $code,
+            ]);
+
+            return;
+        }
 
         Mail::to($user->email)->send(new LoginCode($user, $code));
     }

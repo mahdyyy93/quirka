@@ -5,8 +5,8 @@ namespace Tests\Feature\Auth;
 use App\Mail\LoginCode;
 use App\Models\User;
 use App\Services\Auth\EmailLogin;
-use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -32,18 +32,6 @@ class AuthenticationTest extends TestCase
         });
 
         return (string) $code;
-    }
-
-    public function test_local_environment_signs_in_without_a_code(): void
-    {
-        $this->app['env'] = 'local';
-        $this->withoutMiddleware(PreventRequestForgery::class);
-        $user = User::factory()->create();
-
-        $this->post('/login', ['email' => $user->email])->assertRedirect();
-
-        $this->assertAuthenticatedAs($user);
-        Mail::assertNothingSent();
     }
 
     public function test_login_screen_has_no_password_field(): void
@@ -109,6 +97,34 @@ class AuthenticationTest extends TestCase
         }
 
         $this->post('/login', ['email' => $user->email])->assertSessionHasErrors('email');
+    }
+
+    public function test_code_requests_are_not_throttled_locally(): void
+    {
+        $this->app['env'] = 'local';
+        $user = User::factory()->create();
+
+        for ($i = 0; $i <= EmailLogin::SENDS_PER_EMAIL; $i++) {
+            app(EmailLogin::class)->sendCode($user->email, '127.0.0.1');
+        }
+
+        Mail::assertSent(LoginCode::class, EmailLogin::SENDS_PER_EMAIL + 1);
+    }
+
+    public function test_local_log_mailer_logs_only_email_operation_and_code(): void
+    {
+        $this->app['env'] = 'local';
+        config(['mail.default' => 'log']);
+        Log::spy();
+        $user = User::factory()->create();
+
+        app(EmailLogin::class)->sendCode($user->email, '127.0.0.1');
+
+        Log::shouldHaveReceived('info')->once()->withArgs(fn (string $message, array $context): bool => $message === 'Sign-in code'
+            && array_keys($context) === ['email', 'operation', 'code']
+            && $context['email'] === $user->email
+            && $context['operation'] === 'login');
+        Mail::assertNothingSent();
     }
 
     public function test_a_signed_login_link_works_once(): void
