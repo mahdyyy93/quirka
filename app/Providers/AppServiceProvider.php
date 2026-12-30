@@ -109,8 +109,8 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('checkout', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->id ?: $request->ip()));
         // Sign-in requests and code guesses (each code also locks after a few wrong guesses).
-        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
-        RateLimiter::for('register', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('login', fn (Request $request) => app()->isLocal() ? Limit::none() : Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('register', fn (Request $request) => app()->isLocal() ? Limit::none() : Limit::perMinute(10)->by($request->ip()));
         // Generous on purpose: many mobile customers share one IP address.
         RateLimiter::for('cart', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
     }
