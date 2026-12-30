@@ -51,6 +51,15 @@ class AuthenticatedSessionController extends Controller
             'email' => ['required', 'string', 'email', 'max:255'],
         ]);
 
+        // Local development only: skip the emailed code for existing accounts.
+        if (app()->environment('local')) {
+            $user = User::where('email', EmailLogin::normalizeEmail($validated['email']))->first();
+
+            if ($user !== null) {
+                return $this->signIn($request, $user, $request->boolean('remember'));
+            }
+        }
+
         return $this->sendCodeTo($request, $validated['email'], $request->boolean('remember'));
     }
 
