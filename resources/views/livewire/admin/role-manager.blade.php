@@ -63,29 +63,29 @@
 
         {{-- ==================== TAB 1: ROLES LIST ==================== --}}
         @if($activeTab === 'roles')
-            <div class="bg-white rounded-none border border-stone-300 shadow-sm p-6 sm:p-8">
+            <div class="bg-white rounded-lg border border-stone-300 shadow-sm p-6 sm:p-8">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                     <div class="w-full sm:max-w-md">
                         <input
                             type="text"
                             wire:model.live.debounce.300ms="roleSearch"
                             placeholder="Search roles by name..."
-                            class="border border-stone-300 rounded-none px-4 py-2.5 text-sm w-full focus:ring-1 focus:ring-stone-800 focus:border-stone-800 focus:outline-none"
+                            class="border border-stone-300 rounded-lg px-4 py-2.5 text-sm w-full focus:ring-1 focus:ring-stone-800 focus:border-stone-800 focus:outline-none"
                         >
                     </div>
 
                     <button
                         wire:click="openCreateRoleModal"
-                        class="bg-[#222522] hover:bg-[#753D45] text-white text-sm font-semibold px-4 py-2.5 rounded-none shadow-sm transition-all shrink-0 inline-flex items-center gap-2"
+                        class="bg-gray-900 hover:bg-gray-700 text-white text-sm font-semibold px-4 py-2.5 rounded-full shadow-sm transition-all shrink-0 inline-flex items-center gap-2"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                         <span>Add New Role</span>
                     </button>
                 </div>
 
-                <div class="overflow-x-auto border border-stone-300 rounded-none">
+                <div class="overflow-x-auto border border-stone-300 rounded-lg">
                     <table class="w-full text-left border-collapse">
-                        <thead class="bg-stone-100 text-stone-700 uppercase text-xs tracking-wider border-b border-stone-300">
+                        <thead class="bg-stone-100 text-stone-700 text-xs border-b border-stone-300">
                             <tr>
                                 <th class="px-6 py-3.5 font-semibold">Role Name</th>
                                 <th class="px-6 py-3.5 font-semibold">Assigned Users</th>
@@ -171,7 +171,7 @@
                                 <button
                                     type="button"
                                     wire:click="selectRoleForMatrix({{ $role->id }})"
-                                    class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all {{ $selectedRoleId === $role->id ? 'bg-gray-900 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
+                                    class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {{ $selectedRoleId === $role->id ? 'bg-gray-900 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
                                 >
                                     {{ ucfirst($role->name) }}
                                 </button>
@@ -203,7 +203,7 @@
 
                             <button
                                 wire:click="saveRolePermissions"
-                                class="bg-gray-900 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-sm hover:bg-gray-800 transition-all inline-flex items-center gap-1.5"
+                                class="bg-gray-900 text-white text-sm font-semibold px-4 py-2 rounded-full shadow-sm hover:bg-gray-800 transition-all inline-flex items-center gap-1.5"
                             >
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                                 <span>Save Changes</span>
@@ -308,7 +308,7 @@
 
                         <button
                             wire:click="openCreatePermissionModal"
-                            class="bg-[#222522] hover:bg-[#753D45] text-white text-sm font-semibold px-4 py-2.5 rounded-none shadow-sm transition-all shrink-0 inline-flex items-center gap-2"
+                            class="bg-gray-900 hover:bg-gray-700 text-white text-sm font-semibold px-4 py-2.5 rounded-full shadow-sm transition-all shrink-0 inline-flex items-center gap-2"
                         >
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                             <span>Add New Permission</span>
@@ -316,9 +316,9 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto border border-stone-300 rounded-none">
+                <div class="overflow-x-auto border border-stone-300 rounded-lg">
                     <table class="w-full text-left border-collapse">
-                        <thead class="bg-stone-100 text-stone-700 uppercase text-xs tracking-wider border-b border-stone-300">
+                        <thead class="bg-stone-100 text-stone-700 text-xs border-b border-stone-300">
                             <tr>
                                 <th class="px-6 py-3.5 font-semibold">Permission Key</th>
                                 <th class="px-6 py-3.5 font-semibold">Group / Module</th>
@@ -377,19 +377,19 @@
 
         {{-- ==================== TAB 4: USER ROLES ASSIGNMENT ==================== --}}
         @if($activeTab === 'users')
-            <div class="bg-white rounded-none border border-stone-300 shadow-sm p-6 sm:p-8">
+            <div class="bg-white rounded-lg border border-stone-300 shadow-sm p-6 sm:p-8">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:max-w-xl">
                         <input
                             type="text"
                             wire:model.live.debounce.300ms="userSearch"
                             placeholder="Search users by name or email..."
-                            class="border border-stone-300 rounded-none px-4 py-2.5 text-sm w-full focus:ring-1 focus:ring-stone-800 focus:border-stone-800 focus:outline-none"
+                            class="border border-stone-300 rounded-lg px-4 py-2.5 text-sm w-full focus:ring-1 focus:ring-stone-800 focus:border-stone-800 focus:outline-none"
                         >
 
                         <select
                             wire:model.live="userRoleFilter"
-                            class="border border-stone-300 rounded-none px-4 py-2.5 text-sm bg-white focus:ring-1 focus:ring-stone-800 focus:outline-none"
+                            class="border border-stone-300 rounded-lg px-4 py-2.5 text-sm bg-white focus:ring-1 focus:ring-stone-800 focus:outline-none"
                         >
                             <option value="">All Roles</option>
                             @foreach($allRoles as $r)
@@ -402,9 +402,9 @@
                     <p class="text-xs text-gray-500">Each user has exactly one primary role (Spatie role).</p>
                 </div>
 
-                <div class="overflow-x-auto border border-stone-300 rounded-none">
+                <div class="overflow-x-auto border border-stone-300 rounded-lg">
                     <table class="w-full text-left border-collapse">
-                        <thead class="bg-stone-100 text-stone-700 uppercase text-xs tracking-wider border-b border-stone-300">
+                        <thead class="bg-stone-100 text-stone-700 text-xs border-b border-stone-300">
                             <tr>
                                 <th class="px-6 py-3.5 font-semibold">User</th>
                                 <th class="px-6 py-3.5 font-semibold">Email</th>
@@ -479,7 +479,7 @@
 
                 <form wire:submit="saveRole" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">Role Name</label>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Role Name</label>
                         <input
                             type="text"
                             wire:model="roleName"
@@ -502,7 +502,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="bg-gray-900 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-gray-800 transition-colors shadow-sm"
+                            class="bg-gray-900 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-gray-800 transition-colors shadow-sm"
                         >
                             {{ $roleIdBeingEdited ? 'Update Role' : 'Create Role' }}
                         </button>
@@ -523,7 +523,7 @@
 
                 <form wire:submit="savePermission" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">Permission Key</label>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Permission Key</label>
                         <input
                             type="text"
                             wire:model="permissionName"
@@ -538,7 +538,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">Group / Module (Optional)</label>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Group / Module (Optional)</label>
                         <input
                             type="text"
                             wire:model="permissionGroup"
@@ -560,7 +560,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="bg-gray-900 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-gray-800 transition-colors shadow-sm"
+                            class="bg-gray-900 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-gray-800 transition-colors shadow-sm"
                         >
                             Save Permission
                         </button>

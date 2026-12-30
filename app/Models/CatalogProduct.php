@@ -94,4 +94,15 @@ class CatalogProduct extends Model
     {
         return $query->where('is_enabled', true)->where('status', 'active');
     }
+
+    /**
+     * Sellable products that have at least one live listing, so a shopper who picks one finds something.
+     *
+     * @param  Builder<CatalogProduct>  $query
+     * @return Builder<CatalogProduct>
+     */
+    public function scopeInStorefront($query)
+    {
+        return $query->sellable()->whereIn('id', Listing::query()->live()->select('catalog_product_id'));
+    }
 }

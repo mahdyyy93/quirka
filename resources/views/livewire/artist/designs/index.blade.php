@@ -2,7 +2,7 @@
     <div class="flex items-center justify-between mb-6">
         <h2 class="text-xl font-bold text-gray-900">My Designs</h2>
         @can('designs.create')
-            <a href="{{ route('artist.designs.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-900 text-white text-sm rounded-md">Upload design</a>
+            <a href="{{ route('artist.designs.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-900 text-white text-sm rounded-full">Upload design</a>
         @endcan
     </div>
 

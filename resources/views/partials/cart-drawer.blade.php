@@ -52,8 +52,8 @@
                     {{-- Drawer Header --}}
                     <div class="p-6 border-b border-gallery-border flex items-center justify-between bg-white">
                         <div class="space-y-0.5">
-                            <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold">Selection Updated</span>
-                            <h2 class="font-serif text-xl font-normal text-gallery-charcoal">Your Collection Bag</h2>
+                            <span class="text-xs text-gallery-muted font-semibold">Selection Updated</span>
+                            <h2 class="text-xl font-bold text-gallery-charcoal">Your Collection Bag</h2>
                         </div>
                         <button
                             @click="isOpen = false"
@@ -69,7 +69,7 @@
                     {{-- Drawer Body --}}
                     <div class="p-6 flex-1 overflow-y-auto space-y-4 bg-white">
                         <template x-if="lastItem">
-                            <div class="bg-[#F9F9F8] p-4 rounded-lg border border-gallery-border flex gap-4">
+                            <div class="bg-gallery-cream p-4 rounded-lg border border-gallery-border flex gap-4">
                                 <div class="w-20 h-24 bg-white rounded-md shrink-0 border border-gallery-border overflow-hidden flex items-center justify-center p-1">
                                     <template x-if="lastItem.image_url">
                                         <img :src="lastItem.image_url" :alt="lastItem.title" class="w-full h-full object-contain">
@@ -85,10 +85,10 @@
                                         <h4 class="font-medium text-sm text-gallery-charcoal truncate" x-text="lastItem.title"></h4>
                                         <div class="flex flex-wrap gap-1.5 mt-1.5">
                                             <template x-if="lastItem.size">
-                                                <span class="inline-flex items-center px-2 py-0.5 text-[10px] uppercase tracking-wider bg-white border border-gallery-border rounded text-gallery-charcoal font-medium" x-text="lastItem.size"></span>
+                                                <span class="inline-flex items-center px-2 py-0.5 text-[10px] bg-white border border-gallery-border rounded text-gallery-charcoal font-medium" x-text="lastItem.size"></span>
                                             </template>
                                             <template x-if="lastItem.color">
-                                                <span class="inline-flex items-center px-2 py-0.5 text-[10px] uppercase tracking-wider bg-white border border-gallery-border rounded text-gallery-charcoal font-medium" x-text="lastItem.color"></span>
+                                                <span class="inline-flex items-center px-2 py-0.5 text-[10px] bg-white border border-gallery-border rounded text-gallery-charcoal font-medium" x-text="lastItem.color"></span>
                                             </template>
                                         </div>
                                     </div>
@@ -104,7 +104,7 @@
                         </template>
 
                         <div class="p-4 bg-gallery-cream/60 rounded-lg border border-gallery-border text-xs text-gallery-muted leading-relaxed">
-                            <strong class="font-semibold text-gallery-charcoal">Museum-Grade Standards:</strong> Archival pigment printing on acid-free cotton paper. Solid wood framing with protective glazing.
+                            <strong class="font-semibold text-gallery-charcoal">Made to order:</strong> we print each item after you order it and deliver across Egypt.
                         </div>
                     </div>
 
@@ -112,7 +112,7 @@
                     <div class="p-6 border-t border-gallery-border bg-white space-y-3">
                         <a
                             href="{{ route('cart.index') }}"
-                            class="block w-full text-center bg-gallery-accent hover:bg-gallery-accent-hover text-white text-xs uppercase tracking-wider font-semibold py-3.5 rounded-md transition-colors shadow-sm"
+                            class="block w-full text-center bg-gallery-accent hover:bg-gallery-accent-hover text-white text-sm font-semibold py-3.5 rounded-full transition-colors shadow-sm"
                         >
                             View Cart &amp; Checkout
                         </a>

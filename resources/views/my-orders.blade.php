@@ -1,9 +1,9 @@
 <x-app-layout>
     <div class="py-8">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="page-wrap space-y-6">
             <div class="mb-4">
-                <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">My Orders</h1>
-                <p class="text-sm text-gray-500 mt-1">Track and manage your recent framed poster orders.</p>
+                <h1 class="text-3xl font-bold text-gray-900 tracking-tight">My Orders</h1>
+                <p class="text-sm text-gray-500 mt-1">Track and manage your recent orders.</p>
             </div>
 
             {{-- Status filter --}}
@@ -66,7 +66,7 @@
             const c = STATUS_COLORS[status] ?? { bg: 'bg-gray-100', text: 'text-gray-700' };
             const icon = STATUS_ICONS[status] ?? '•';
             return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${c.bg} ${c.text}">
-                        ${icon} ${status.charAt(0).toUpperCase() + status.slice(1)}
+                        ${icon} ${(status.charAt(0).toUpperCase() + status.slice(1)).replaceAll('_', ' ')}
                     </span>`;
         }
 
@@ -84,7 +84,7 @@
                         <div class="text-6xl mb-4">📦</div>
                         <p class="text-gray-500 text-lg font-medium mb-1">No orders found</p>
                         <p class="text-gray-400 text-sm mb-6">Looks like you haven't placed any orders yet.</p>
-                        <a href="${'{{ route("shop.index") }}'}" class="inline-block bg-gray-900 text-white font-semibold px-6 py-2.5 rounded-xl hover:bg-gray-700 transition-colors">
+                        <a href="${'{{ route("shop.index") }}'}" class="inline-block bg-gallery-accent text-white font-semibold px-6 py-2.5 rounded-full hover:bg-gallery-accent-hover transition-colors">
                             Start Shopping
                         </a>
                     </div>`;
@@ -113,7 +113,7 @@
                             </div>
 
                             <div class="flex items-center gap-6 shrink-0">
-                                <span class="text-lg font-bold text-gray-900">$${parseFloat(order.total_price).toFixed(2)}</span>
+                                <span class="text-lg font-bold text-gray-900">EGP ${parseFloat(order.total_price).toFixed(2)}</span>
                                 <a href="/my-orders/${order.id}"
                                    class="text-sm font-medium text-gray-700 border border-gray-200 px-4 py-1.5 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-colors">
                                     View Details →

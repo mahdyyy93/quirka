@@ -1,29 +1,23 @@
-<footer class="bg-gallery-ivory border-t border-gallery-charcoal mt-20 sm:mt-28 py-16 text-gallery-charcoal">
-    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-gallery-charcoal">
+<footer class="bg-gallery-cream py-14 text-gallery-charcoal">
+    <div class="page-wrap">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-gallery-border">
             {{-- Brand Column --}}
             <div class="md:col-span-5 space-y-4">
-                <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold">Contemporary Art Editions</span>
                 <x-wordmark class="block text-4xl" />
                 <p class="text-sm text-gallery-muted leading-relaxed max-w-sm">
-                    Connecting collectors with curated, on-demand museum-grade prints by independent artists. Handcrafted solid wood framing and archival pigment printing.
+                    Original art by independent artists, printed to order and delivered across Egypt.
                 </p>
-                <div class="pt-1">
-                    <span class="inline-block px-3 py-1 text-gallery-charcoal text-xs font-medium uppercase tracking-wider border border-gallery-charcoal">
-                        Archival Fine Art Standards
-                    </span>
-                </div>
             </div>
 
             {{-- Navigation Columns --}}
             <div class="md:col-span-3 space-y-3">
-                <h4 class="text-xs uppercase tracking-wider font-semibold text-gallery-charcoal">Collection</h4>
+                <h4 class="text-base font-bold text-gallery-charcoal">Shop</h4>
                 <ul class="space-y-2.5 text-sm text-gallery-muted">
-                    <li><a href="{{ route('shop.index') }}" class="hover:text-gallery-charcoal transition-colors">The Art Collection</a></li>
+                    <li><a href="{{ route('shop.index') }}" class="hover:text-gallery-charcoal transition-colors">All designs</a></li>
                     @auth
                         <li><a href="{{ route('my-orders.index') }}" class="hover:text-gallery-charcoal transition-colors">My Orders</a></li>
                     @endauth
-                    <li><a href="{{ route('cart.index') }}" class="hover:text-gallery-charcoal transition-colors">Shopping Bag</a></li>
+                    <li><a href="{{ route('cart.index') }}" class="hover:text-gallery-charcoal transition-colors">Cart</a></li>
                     @if(! auth()->check() || (! auth()->user()->isArtist() && ! auth()->user()->hasRole('admin')))
                         <li><a href="{{ route('artists.join') }}" class="hover:text-gallery-charcoal transition-colors">Become an Artist</a></li>
                     @endif
@@ -31,7 +25,7 @@
             </div>
 
             <div class="md:col-span-4 space-y-3">
-                <h4 class="text-xs uppercase tracking-wider font-semibold text-gallery-charcoal">Collectors' Care</h4>
+                <h4 class="text-base font-bold text-gallery-charcoal">Help</h4>
                 <ul class="space-y-2.5 text-sm text-gallery-muted">
                     <li><a href="{{ route('contact') }}" class="hover:text-gallery-charcoal transition-colors">Contact us</a></li>
                     <li><a href="{{ route('legal.shipping') }}" class="hover:text-gallery-charcoal transition-colors">Shipping &amp; Packaging</a></li>
@@ -48,7 +42,7 @@
                 &copy; {{ date('Y') }} Quirka. Works copyrighted by their respective artists.
             </div>
             <div class="text-xs font-medium text-gallery-muted">
-                Cairo &middot; On-Demand Fine Art
+                Made to order in Egypt
             </div>
         </div>
     </div>

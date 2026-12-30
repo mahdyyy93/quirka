@@ -76,7 +76,7 @@
                 </div>
 
                 <div class="md:col-span-4">
-                    <button type="submit" class="inline-flex items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700">
+                    <button type="submit" class="inline-flex items-center rounded-full bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700">
                         Create platform code
                     </button>
                 </div>
@@ -90,7 +90,7 @@
                 @foreach (['all' => 'All', 'platform' => 'Platform codes', 'artist' => 'Artist codes'] as $value => $label)
                     <button type="button" wire:key="owner-{{ $value }}" wire:click="$set('owner', '{{ $value }}')"
                         aria-pressed="{{ $owner === $value ? 'true' : 'false' }}"
-                        class="rounded px-3 py-1.5 font-medium {{ $owner === $value ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50' }}">
+                        class="rounded-full px-3 py-1.5 font-medium {{ $owner === $value ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50' }}">
                         {{ $label }}
                     </button>
                 @endforeach
@@ -99,7 +99,7 @@
                 class="block w-full max-w-xs rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
         </div>
         <table class="min-w-full divide-y divide-gray-200 text-sm">
-            <thead class="bg-gray-50 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+            <thead class="bg-gray-50 text-left text-xs font-medium text-gray-500">
                 <tr>
                     <th class="px-4 py-3">Code</th>
                     <th class="px-4 py-3">Paid for by</th>

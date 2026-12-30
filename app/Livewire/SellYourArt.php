@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\CatalogProduct;
+use App\Models\Design;
 use App\Models\PricingSetting;
 use App\Services\Artists\FoundingArtists;
 use App\Services\Pricing\PriceBreakdown;
@@ -126,6 +127,7 @@ class SellYourArt extends Component
     {
         return view('livewire.sell-your-art', [
             'isArtist' => Auth::user()?->isArtist() ?? false,
+            'showcase' => Design::onSale()->with('user.artistProfile')->orderByDesc('is_featured')->latest()->take(3)->get(),
             'foundingSpotsOpen' => app(FoundingArtists::class)->hasOpenSpots(),
         ]);
     }

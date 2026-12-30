@@ -1,35 +1,23 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white px-6 py-4 rounded-2xl border border-gray-100 shadow-sm">
-            <div class="flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-                    🚚
-                </div>
-                <div>
-                    <h2 class="font-extrabold text-xl text-gray-900 leading-tight">Shipping & Delivery Policy</h2>
-                    <p class="text-xs text-gray-400 mt-0.5">Pre-Designed Catalog Order Fulfillment</p>
-                </div>
+        <div class="pb-16">
+        <div class="bg-gallery-lilac">
+            <div class="page-wrap max-w-5xl py-12 text-center">
+                <h1 class="section-title">Shipping &amp; Delivery Policy</h1>
+                <p class="mt-2 text-base text-gallery-charcoal">How long your order takes to reach you</p>
             </div>
-            <span class="inline-flex items-center gap-1.5 text-xs bg-indigo-50 text-indigo-800 font-semibold px-3.5 py-1.5 rounded-full border border-indigo-100 self-start sm:self-center">
-                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-                Official Store Policy
-            </span>
         </div>
-    </x-slot>
-
-    <div class="pb-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8 padding-y-12">
+        <div class="page-wrap max-w-5xl space-y-8 pt-10">
 
             <!-- Hero Notice Card -->
-            <div x-data="{ city: '{{ request('city_id', 'city_cairo') }}' }" class="bg-gradient-to-r from-gray-100 to-indigo-450 text-black rounded-2xl p-8 shadow-xl relative overflow-hidden">
+            <div x-data="{ city: '{{ request('city_id', 'city_cairo') }}' }" class="bg-gallery-sand text-gallery-charcoal rounded-2xl p-6 sm:p-8">
                 <div class="relative z-10">
                     <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
                         <div>
                             <h3 class="text-xl font-bold mb-2">Estimated Delivery Window</h3>
-                            <p class="text-black text-sm max-w-2xl leading-relaxed">
-                                Our framed posters are pre-designed catalog items crafted for fast, premium fulfillment.
+                            <p class="text-sm max-w-2xl leading-relaxed">
+                                We print each order after you place it.
                                 Usually orders are fulfilled and delivered within
-                                <strong class="text-black underline decoration-indigo-400" x-text="['city_cairo', 'city_giza', 'city_qalyubia'].includes(city) ? '3-5 working days' : '4-8 working days'"></strong>
+                                <strong class="font-bold" x-text="['city_cairo', 'city_giza', 'city_qalyubia'].includes(city) ? '3-5 working days' : '4-8 working days'"></strong>
                                 based on your selected city.
                             </p>
                         </div>
@@ -42,9 +30,6 @@
                             </select>
                         </label>
                     </div>
-                </div>
-                <div class="absolute -right-6 -bottom-6 text-indigo-950/40 text-9xl font-black select-none pointer-events-none">
-                    1-5d
                 </div>
             </div>
 

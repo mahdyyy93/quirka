@@ -4,8 +4,8 @@
         {{-- Header --}}
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-gallery-border pb-6">
             <div>
-                <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold block mb-1">Artist Financial Hub</span>
-                <h1 class="font-serif text-3xl font-normal text-gallery-charcoal tracking-tight">Artist Earnings &amp; Wallet</h1>
+                <span class="text-xs text-gallery-muted font-semibold block mb-1">Artist Financial Hub</span>
+                <h1 class="text-3xl font-bold text-gallery-charcoal tracking-tight">Artist Earnings &amp; Wallet</h1>
                 <p class="text-sm text-gallery-muted mt-1">Track your art print profits, escrow clearance windows, and manual payouts from Quirka.</p>
             </div>
             <div class="flex items-center gap-2">
@@ -20,7 +20,7 @@
             {{-- Pending Balance Card --}}
             <div class="bg-white rounded-xl border border-gallery-border p-6 shadow-sm">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold">Pending Balance</span>
+                    <span class="text-xs text-gallery-muted font-semibold">Pending Balance</span>
                     <span class="p-2 bg-amber-50 rounded-md text-amber-700">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </span>
@@ -39,7 +39,7 @@
             {{-- Eligible for Payout Card --}}
             <div class="bg-white rounded-xl border border-gallery-border p-6 shadow-sm">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold">Eligible for Payout</span>
+                    <span class="text-xs text-gallery-muted font-semibold">Eligible for Payout</span>
                     <span class="p-2 bg-emerald-50 rounded-md text-emerald-700">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </span>
@@ -58,7 +58,7 @@
             {{-- Lifetime Paid Out Card --}}
             <div class="bg-white rounded-xl border border-gallery-border p-6 shadow-sm">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold">Total Paid Out</span>
+                    <span class="text-xs text-gallery-muted font-semibold">Total Paid Out</span>
                     <span class="p-2 bg-gallery-cream rounded-md text-gallery-charcoal">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                     </span>
@@ -94,7 +94,7 @@
 
             <form wire:submit.prevent="savePayoutDetails" class="space-y-6">
                 <div>
-                    <label class="block text-xs uppercase tracking-wider font-semibold text-gallery-charcoal mb-2">Preferred Transfer Method</label>
+                    <label class="block text-xs font-semibold text-gallery-charcoal mb-2">Preferred Transfer Method</label>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <label class="flex items-center gap-3 p-3.5 rounded-lg border cursor-pointer transition-colors {{ $payout_method === 'instapay' ? 'border-gallery-accent bg-gallery-cream/40 font-medium' : 'border-gallery-border hover:bg-gallery-cream/20' }}">
                             <input type="radio" wire:model.live="payout_method" value="instapay" class="text-gallery-accent focus:ring-gallery-accent">
@@ -113,7 +113,7 @@
 
                 @if($payout_method === 'instapay')
                     <div class="space-y-1">
-                        <label class="block text-xs uppercase tracking-wider font-semibold text-gallery-charcoal mb-1">Instapay Username / Address / Mobile</label>
+                        <label class="block text-xs font-semibold text-gallery-charcoal mb-1">Instapay Username / Address / Mobile</label>
                         <input
                             type="text"
                             wire:model="instapay_handle"
@@ -124,7 +124,7 @@
                     </div>
                 @elseif($payout_method === 'vodafone_cash')
                     <div class="space-y-1">
-                        <label class="block text-xs uppercase tracking-wider font-semibold text-gallery-charcoal mb-1">Vodafone Cash Mobile Number</label>
+                        <label class="block text-xs font-semibold text-gallery-charcoal mb-1">Vodafone Cash Mobile Number</label>
                         <input
                             type="text"
                             wire:model="phone"
@@ -136,17 +136,17 @@
                 @elseif($payout_method === 'bank_transfer')
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div class="space-y-1">
-                            <label class="block text-xs uppercase tracking-wider font-semibold text-gallery-charcoal mb-1">Bank Name</label>
+                            <label class="block text-xs font-semibold text-gallery-charcoal mb-1">Bank Name</label>
                             <input type="text" wire:model="bank_name" placeholder="e.g. CIB, NBE, QNB" class="w-full bg-white border border-gallery-border rounded-md text-sm text-gallery-charcoal px-3.5 py-2.5 focus:border-gallery-accent focus:ring-1 focus:ring-gallery-accent">
                             @error('bank_name') <span class="text-xs text-red-600 block mt-1">{{ $message }}</span> @enderror
                         </div>
                         <div class="space-y-1">
-                            <label class="block text-xs uppercase tracking-wider font-semibold text-gallery-charcoal mb-1">Account Holder Full Name</label>
+                            <label class="block text-xs font-semibold text-gallery-charcoal mb-1">Account Holder Full Name</label>
                             <input type="text" wire:model="account_holder" class="w-full bg-white border border-gallery-border rounded-md text-sm text-gallery-charcoal px-3.5 py-2.5 focus:border-gallery-accent focus:ring-1 focus:ring-gallery-accent">
                             @error('account_holder') <span class="text-xs text-red-600 block mt-1">{{ $message }}</span> @enderror
                         </div>
                         <div class="space-y-1">
-                            <label class="block text-xs uppercase tracking-wider font-semibold text-gallery-charcoal mb-1">IBAN</label>
+                            <label class="block text-xs font-semibold text-gallery-charcoal mb-1">IBAN</label>
                             <input type="text" wire:model="iban" placeholder="EG..." class="w-full bg-white border border-gallery-border rounded-md text-sm text-gallery-charcoal px-3.5 py-2.5 focus:border-gallery-accent focus:ring-1 focus:ring-gallery-accent">
                             @error('iban') <span class="text-xs text-red-600 block mt-1">{{ $message }}</span> @enderror
                         </div>
@@ -156,7 +156,7 @@
                 <div>
                     <button
                         type="submit"
-                        class="bg-gallery-accent hover:bg-gallery-accent-hover text-white text-xs uppercase tracking-wider font-semibold px-6 py-2.5 rounded-md shadow-sm transition-colors"
+                        class="bg-gallery-accent hover:bg-gallery-accent-hover text-white text-sm font-semibold px-6 py-2.5 rounded-full shadow-sm transition-colors"
                     >
                         Save Payout Details
                     </button>
@@ -185,7 +185,7 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-gallery-cream text-gallery-charcoal uppercase tracking-wider font-semibold text-[11px] border-b border-gallery-border">
+                    <thead class="bg-gallery-cream text-gallery-charcoal font-semibold text-[11px] border-b border-gallery-border">
                         <tr>
                             <th class="px-6 py-3.5">Date</th>
                             <th class="px-6 py-3.5">Type &amp; Description</th>

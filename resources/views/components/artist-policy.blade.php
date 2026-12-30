@@ -6,8 +6,8 @@
 <div class="rounded-xl border border-gallery-border bg-gallery-cream/40 overflow-hidden">
     <div class="px-6 py-4 bg-white border-b border-gallery-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-            <span class="text-[11px] uppercase tracking-wider font-semibold text-gallery-accent block">Official Marketplace Agreement</span>
-            <h3 class="font-serif text-xl text-gallery-charcoal">Quirka Artist Policy &amp; Agreement</h3>
+            <span class="text-[11px] font-semibold text-gallery-accent block">Official Marketplace Agreement</span>
+            <h3 class="font-bold text-xl text-gallery-charcoal">Quirka Artist Policy &amp; Agreement</h3>
         </div>
         <div class="flex items-center gap-2 text-xs text-gallery-muted">
             <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-gallery-cream border border-gallery-border font-mono text-[11px] text-gallery-charcoal">
@@ -20,8 +20,8 @@
     <div class="p-6 sm:p-8 space-y-7 text-sm text-gallery-charcoal leading-relaxed bg-white/80 max-h-[34rem] overflow-y-auto">
         {{-- A. About Quirka --}}
         <section class="space-y-2.5">
-            <h4 class="font-serif text-lg text-gallery-charcoal flex items-baseline gap-2">
-                <span class="text-xs font-sans uppercase tracking-wider font-semibold text-gallery-accent">A.</span>
+            <h4 class="font-bold text-lg text-gallery-charcoal flex items-baseline gap-2">
+                <span class="text-xs font-sans font-semibold text-gallery-accent">A.</span>
                 <span>About Quirka</span>
             </h4>
             <p class="text-gallery-muted">
@@ -36,8 +36,8 @@
 
         {{-- B. How Quirka Uses Artist Artwork --}}
         <section class="space-y-2.5">
-            <h4 class="font-serif text-lg text-gallery-charcoal flex items-baseline gap-2">
-                <span class="text-xs font-sans uppercase tracking-wider font-semibold text-gallery-accent">B.</span>
+            <h4 class="font-bold text-lg text-gallery-charcoal flex items-baseline gap-2">
+                <span class="text-xs font-sans font-semibold text-gallery-accent">B.</span>
                 <span>How Quirka Uses Artist Artwork</span>
             </h4>
             <p class="text-gallery-muted">
@@ -55,8 +55,8 @@
 
         {{-- C. Product Pricing & Artist Earnings --}}
         <section class="space-y-2.5">
-            <h4 class="font-serif text-lg text-gallery-charcoal flex items-baseline gap-2">
-                <span class="text-xs font-sans uppercase tracking-wider font-semibold text-gallery-accent">C.</span>
+            <h4 class="font-bold text-lg text-gallery-charcoal flex items-baseline gap-2">
+                <span class="text-xs font-sans font-semibold text-gallery-accent">C.</span>
                 <span>Product Pricing &amp; Artist Earnings</span>
             </h4>
             <p class="text-gallery-muted">
@@ -74,8 +74,8 @@
 
         {{-- D. Artist Wallet & Financial Transfers --}}
         <section class="space-y-2.5">
-            <h4 class="font-serif text-lg text-gallery-charcoal flex items-baseline gap-2">
-                <span class="text-xs font-sans uppercase tracking-wider font-semibold text-gallery-accent">D.</span>
+            <h4 class="font-bold text-lg text-gallery-charcoal flex items-baseline gap-2">
+                <span class="text-xs font-sans font-semibold text-gallery-accent">D.</span>
                 <span>Artist Wallet &amp; Financial Transfers</span>
             </h4>
             <p class="text-gallery-muted">
@@ -93,8 +93,8 @@
 
         {{-- E. Artist Responsibilities --}}
         <section class="space-y-2.5">
-            <h4 class="font-serif text-lg text-gallery-charcoal flex items-baseline gap-2">
-                <span class="text-xs font-sans uppercase tracking-wider font-semibold text-gallery-accent">E.</span>
+            <h4 class="font-bold text-lg text-gallery-charcoal flex items-baseline gap-2">
+                <span class="text-xs font-sans font-semibold text-gallery-accent">E.</span>
                 <span>Artist Responsibilities</span>
             </h4>
             <ul class="list-disc list-inside space-y-1.5 text-gallery-muted">
@@ -111,8 +111,8 @@
 
         {{-- F. Application Review & Artist Status --}}
         <section class="space-y-2.5">
-            <h4 class="font-serif text-lg text-gallery-charcoal flex items-baseline gap-2">
-                <span class="text-xs font-sans uppercase tracking-wider font-semibold text-gallery-accent">F.</span>
+            <h4 class="font-bold text-lg text-gallery-charcoal flex items-baseline gap-2">
+                <span class="text-xs font-sans font-semibold text-gallery-accent">F.</span>
                 <span>Application Review &amp; Artist Status</span>
             </h4>
             <p class="text-gallery-muted">

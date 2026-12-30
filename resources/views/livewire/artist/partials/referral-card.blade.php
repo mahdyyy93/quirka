@@ -28,18 +28,18 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-6">
         <div>
-            <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold">Orders from your link</span>
+            <span class="text-xs text-gallery-muted font-semibold">Orders from your link</span>
             <div class="text-2xl font-semibold text-gallery-charcoal mt-1">{{ $referrals['orders'] }}</div>
         </div>
         <div>
-            <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold">Sales from your link</span>
+            <span class="text-xs text-gallery-muted font-semibold">Sales from your link</span>
             <div class="text-2xl font-semibold text-gallery-charcoal mt-1">
                 <span class="text-xs font-normal text-gallery-muted uppercase">EGP</span>
                 {{ number_format($referrals['revenue'], 2) }}
             </div>
         </div>
         <div>
-            <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold">Delivered, last {{ $referrals['window_days'] }} days</span>
+            <span class="text-xs text-gallery-muted font-semibold">Delivered, last {{ $referrals['window_days'] }} days</span>
             <div class="text-2xl font-semibold text-gallery-accent mt-1">{{ $progress['count'] }}</div>
         </div>
     </div>

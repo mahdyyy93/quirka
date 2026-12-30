@@ -1,24 +1,12 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white px-6 py-4 rounded-2xl border border-gray-100 shadow-sm">
-            <div class="flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-                    🔒
-                </div>
-                <div>
-                    <h2 class="font-extrabold text-xl text-gray-900 leading-tight">Privacy Policy</h2>
-                    <p class="text-xs text-gray-400 mt-0.5">Data Protection & Privacy Terms</p>
-                </div>
+        <div class="pb-16">
+        <div class="bg-gallery-lilac">
+            <div class="page-wrap max-w-5xl py-12 text-center">
+                <h1 class="section-title">Privacy Policy</h1>
+                <p class="mt-2 text-base text-gallery-charcoal">What we collect and how we use it</p>
             </div>
-            <span class="inline-flex items-center gap-1.5 text-xs bg-emerald-50 text-emerald-900 font-semibold px-3.5 py-1.5 rounded-full border border-emerald-200 self-start sm:self-center">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                Official Store Policy
-            </span>
         </div>
-    </x-slot>
-
-    <div class="pb-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
+        <div class="page-wrap max-w-5xl space-y-8 pt-10">
 
             <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 space-y-6 text-gray-700 text-sm leading-relaxed">
                 

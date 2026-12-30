@@ -9,7 +9,7 @@
         </div>
     </div>
     <input type="number" step="0.01" wire:model="costs.{{ $variant->id }}" aria-label="Cost for {{ $variant->listing->design->title }}, {{ $variant->catalogVariant->label }}" class="w-28 rounded-md border-gray-300 text-sm">
-    <button wire:click="save({{ $variant->id }})" class="px-3 py-1.5 bg-gray-900 text-white text-xs rounded-md">{{ $override ? 'Save' : 'Override' }}</button>
+    <button wire:click="save({{ $variant->id }})" class="px-3 py-1.5 bg-gray-900 text-white text-xs rounded-full">{{ $override ? 'Save' : 'Override' }}</button>
     @if ($override)
         <button wire:click="useCatalogCost({{ $variant->id }})" wire:confirm="Remove this override and use the catalog cost?" class="text-xs text-gray-700 underline">Use catalog cost</button>
     @endif

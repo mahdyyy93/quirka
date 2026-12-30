@@ -13,7 +13,7 @@
                 @foreach (['open' => 'Open', 'handled' => 'Handled', 'all' => 'All'] as $value => $label)
                     <button type="button" wire:key="status-{{ $value }}" wire:click="$set('status', '{{ $value }}')"
                         aria-pressed="{{ $status === $value ? 'true' : 'false' }}"
-                        class="rounded px-3 py-1.5 font-medium {{ $status === $value ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50' }}">
+                        class="rounded-full px-3 py-1.5 font-medium {{ $status === $value ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50' }}">
                         {{ $label }}
                     </button>
                 @endforeach
@@ -48,7 +48,7 @@
 
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                         <a href="{{ $contactMessage->replyUrl() }}" target="_blank" rel="noopener noreferrer"
-                            class="inline-flex items-center rounded-md bg-gray-900 px-4 py-2 font-semibold text-white hover:bg-gray-700">
+                            class="inline-flex items-center rounded-full bg-gray-900 px-4 py-2 font-semibold text-white hover:bg-gray-700">
                             Reply by {{ $contactMessage->preferred_channel->label() }}
                         </a>
                         @can('contact-messages.manage')

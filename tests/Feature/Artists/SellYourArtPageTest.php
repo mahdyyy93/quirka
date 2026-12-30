@@ -33,7 +33,7 @@ class SellYourArtPageTest extends TestCase
 
         $this->get(route('artists.join'))
             ->assertOk()
-            ->assertSee('Sell your art on posters, apparel &amp; more', false)
+            ->assertSee('We sell your designs', false)
             ->assertSee('href="'.route('artist-applications.create').'"', false)
             ->assertSee('Apply to sell');
     }

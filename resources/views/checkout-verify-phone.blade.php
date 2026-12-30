@@ -23,7 +23,7 @@
                         <p class="text-red-500 text-xs mt-1">{{ $message }} <a href="{{ route('login') }}" class="underline">Sign in</a></p>
                     @enderror
 
-                    <button type="submit" class="mt-5 w-full bg-gray-900 text-white font-semibold py-3 rounded-xl hover:bg-gray-700 transition-colors">
+                    <button type="submit" class="mt-5 w-full bg-gallery-accent text-white font-semibold py-3 rounded-full hover:bg-gallery-accent-hover transition-colors">
                         Confirm and place order
                     </button>
                 </form>

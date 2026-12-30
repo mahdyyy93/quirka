@@ -58,7 +58,7 @@
             </div>
 
             <div>
-                <button type="submit" class="inline-flex justify-center py-2 px-5 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-gallery-accent hover:bg-gallery-accent-hover focus:outline-none transition-colors">
+                <button type="submit" class="inline-flex justify-center py-2 px-5 border border-transparent shadow-sm text-sm font-medium rounded-full text-white bg-gallery-accent hover:bg-gallery-accent-hover focus:outline-none transition-colors">
                     Update Settings &amp; Reprice
                 </button>
             </div>

@@ -5,7 +5,7 @@
     @endphp
 
     <div class="py-8">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="page-wrap">
             <form method="POST" action="{{ $formAction ?? route('checkout.store') }}" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 @csrf
                 <input type="hidden" name="submit_token" value="{{ $submitToken }}">
@@ -223,7 +223,7 @@
                         </div>
 
                         <button type="submit"
-                            class="w-full bg-gray-900 text-white font-semibold py-3 rounded-xl hover:bg-gray-700 transition-colors">
+                            class="w-full bg-gallery-accent text-white font-semibold py-3 rounded-full hover:bg-gallery-accent-hover transition-colors">
                             Place Order
                         </button>
                     </div>

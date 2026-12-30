@@ -1,10 +1,10 @@
 <x-app-layout>
     <div class="py-8">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="page-wrap">
 
             <div class="mb-8">
-                <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Shopping Cart</h1>
-                <p class="text-sm text-gray-500 mt-1">Review your selected framed poster prints before checkout.</p>
+                <h1 class="text-3xl font-bold text-gray-900 tracking-tight">Shopping Cart</h1>
+                <p class="text-sm text-gray-500 mt-1">Review your items before checkout.</p>
             </div>
 
             @if(session('success'))
@@ -27,9 +27,9 @@
                         🛒
                     </div>
                     <h3 class="text-xl font-bold text-gray-900">Your cart is empty</h3>
-                    <p class="text-gray-500 text-sm">Looks like you haven't added any custom framed posters yet.</p>
+                    <p class="text-gray-500 text-sm">Find a design you love and add it here.</p>
                     <div>
-                        <a href="{{ route('shop.index') }}" class="inline-flex items-center gap-2 bg-gray-900 hover:bg-gray-800 text-white font-semibold px-6 py-3 rounded-xl text-sm transition-all shadow-sm">
+                        <a href="{{ route('shop.index') }}" class="inline-flex items-center gap-2 bg-gallery-accent hover:bg-gallery-accent-hover text-white font-semibold px-6 py-3 rounded-full text-sm transition-all shadow-sm">
                             <span>Explore Shop</span> &rarr;
                         </a>
                     </div>
@@ -118,12 +118,12 @@
                             </div>
 
                             <div class="p-4 bg-gray-50 rounded-xl text-xs text-gray-500 space-y-1">
-                                <p class="font-semibold text-gray-700">⚡ Printlet Fulfillment Integration</p>
-                                <p>Shipping costs & live quotes will be calculated instantly during checkout.</p>
+                                <p class="font-semibold text-gray-700">Made to order</p>
+                                <p>We print each item after you order. Shipping is added at checkout.</p>
                             </div>
 
                             <div>
-                                <a href="{{ route('checkout.show') }}" class="w-full flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition-all text-sm">
+                                <a href="{{ route('checkout.show') }}" class="w-full flex items-center justify-center gap-2 bg-gallery-accent hover:bg-gallery-accent-hover text-white font-bold py-3.5 px-4 rounded-full shadow-md transition-all text-sm">
                                     <span>Proceed to Checkout</span> &rarr;
                                 </a>
                             </div>

@@ -1,14 +1,14 @@
 <div class="py-8 lg:py-14">
-    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-10 lg:gap-16">
+    <div class="page-wrap grid lg:grid-cols-2 gap-10 lg:gap-16">
         <div>
-            <h1 class="font-sans font-semibold text-5xl sm:text-6xl lg:text-7xl leading-[0.92] tracking-[-0.045em] text-gallery-charcoal">Contact us</h1>
+            <h1 class="text-4xl font-bold tracking-tight text-gallery-charcoal sm:text-5xl">Contact us</h1>
             <p class="mt-6 max-w-md text-[17px] leading-snug text-gallery-charcoal">
                 Have a question about an order, a design or selling your art? Send us a message and we'll reply by email or WhatsApp, whichever you prefer.
             </p>
             <p class="mt-4 max-w-md text-sm leading-relaxed text-gallery-muted">Asking about an order? Include its number so we can find it quickly.</p>
         </div>
 
-        <div class="border-t border-gallery-charcoal pt-6">
+        <div class="rounded-2xl border border-gallery-border bg-white p-6 sm:p-8">
             @if ($sent)
                 <div role="status" data-test="contact-sent">
                     <h2 class="text-2xl font-semibold tracking-tight text-gallery-charcoal">Message sent</h2>
@@ -16,7 +16,7 @@
                         Thanks, {{ $name }}. We'll reply {{ $channel === 'whatsapp' ? 'on WhatsApp at' : 'by email to' }}
                         <span class="font-semibold break-words" dir="ltr">{{ $channel === 'whatsapp' ? $phone : $email }}</span>.
                     </p>
-                    <a href="{{ route('shop.index') }}" class="btn-solid mt-6">Back to the collection</a>
+                    <a href="{{ route('shop.index') }}" class="btn-solid mt-6">Back to the shop</a>
                 </div>
             @else
                 <form wire:submit="send" class="space-y-6" novalidate>
@@ -31,7 +31,7 @@
                         <div class="mt-2 flex flex-wrap gap-x-8 gap-y-2">
                             @foreach ($channels as $option)
                                 <label wire:key="channel-{{ $option->value }}" class="inline-flex items-center gap-2 py-1 text-gallery-charcoal cursor-pointer">
-                                    <input type="radio" name="channel" value="{{ $option->value }}" wire:model.live="channel" class="border-gallery-border text-gallery-accent focus:ring-gallery-accent">
+                                    <input type="radio" name="channel" value="{{ $option->value }}" wire:model.live="channel" class="border-gallery-muted text-gallery-accent focus:ring-gallery-accent">
                                     {{ $option->label() }}
                                 </label>
                             @endforeach
