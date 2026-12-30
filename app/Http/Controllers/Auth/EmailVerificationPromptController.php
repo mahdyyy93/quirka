@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Services\Auth\CodeThrottledException;
 use App\Services\Auth\EmailLogin;
+use App\Support\BackOfficeMenu;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -18,7 +19,7 @@ class EmailVerificationPromptController extends Controller
     public function show(Request $request): RedirectResponse|View
     {
         return $request->user()->hasVerifiedEmail()
-                    ? redirect()->intended(route('designs.index', absolute: false))
+                    ? redirect()->intended(BackOfficeMenu::homeUrl($request->user()) ?? route('shop.index'))
                     : view('auth.verify-email');
     }
 

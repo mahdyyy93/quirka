@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Mail\LoginCode;
 use App\Models\User;
 use App\Services\Auth\EmailLogin;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -48,7 +49,16 @@ class AuthenticationTest extends TestCase
         $response = $this->post('/login/code', ['code' => $code]);
 
         $this->assertAuthenticatedAs($user);
-        $response->assertRedirect(route('designs.index', absolute: false));
+        $response->assertRedirect(route('shop.index'));
+    }
+
+    public function test_artists_land_on_their_designs_after_signing_in(): void
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+        $artist = User::factory()->artist()->create();
+
+        $this->post('/login/code', ['code' => $this->requestCodeFor($artist->email)])
+            ->assertRedirect(route('designs.index'));
     }
 
     public function test_a_wrong_code_does_not_sign_in(): void
@@ -132,7 +142,7 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->unverified()->create();
         $link = app(EmailLogin::class)->linkFor($user);
 
-        $this->get($link)->assertRedirect(route('designs.index', absolute: false));
+        $this->get($link)->assertRedirect(route('shop.index'));
         $this->assertAuthenticatedAs($user);
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
 

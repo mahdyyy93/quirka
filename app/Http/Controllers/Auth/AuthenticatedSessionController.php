@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\Auth\CodeThrottledException;
 use App\Services\Auth\EmailLogin;
+use App\Support\BackOfficeMenu;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -167,6 +168,6 @@ class AuthenticatedSessionController extends Controller
         // Reaching the inbox proves the address.
         $user->markEmailAsVerified();
 
-        return redirect()->intended(route('designs.index', absolute: false));
+        return redirect()->intended(BackOfficeMenu::homeUrl($user) ?? route('shop.index'));
     }
 }

@@ -54,7 +54,7 @@ class RegistrationTest extends TestCase
             return true;
         });
 
-        $this->post('/login/code', ['code' => $code]);
+        $this->post('/login/code', ['code' => $code])->assertRedirect(route('shop.index'));
 
         $this->assertAuthenticatedAs($user);
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
