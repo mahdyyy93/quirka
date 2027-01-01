@@ -50,7 +50,7 @@ class ShareMetaTest extends TestCase
     {
         $this->get(route('artists.join'))
             ->assertOk()
-            ->assertSee('<meta property="og:title" content="Sell your art on Quirka">', false);
+            ->assertSee('<meta property="og:title" content="Sell your designs on Quirka">', false);
     }
 
     public function test_preview_values_are_escaped(): void

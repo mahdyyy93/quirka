@@ -45,20 +45,20 @@
             </div>
 
             <!-- Artist Payouts Table -->
-            <div class="bg-white overflow-hidden shadow-sm rounded-none border border-stone-300 p-6">
+            <div class="bg-white overflow-hidden shadow-sm rounded-lg border border-stone-300 p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900">Artist Payout Breakdown</h3>
                     <a href="{{ route('wallets.index') }}" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800">
                         Open Wallets &amp; Execute Payouts &rarr;
                     </a>
                 </div>
-                <div class="overflow-x-auto border border-stone-300 rounded-none">
+                <div class="overflow-x-auto border border-stone-300 rounded-lg">
                     <table class="min-w-full divide-y divide-stone-300">
                         <thead class="bg-stone-100">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-stone-700 uppercase tracking-wider">Artist</th>
-                                <th class="px-6 py-3 text-right text-xs font-semibold text-stone-700 uppercase tracking-wider">Items Sold</th>
-                                <th class="px-6 py-3 text-right text-xs font-semibold text-stone-700 uppercase tracking-wider">Total Profit Due</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-stone-700">Artist</th>
+                                <th class="px-6 py-3 text-right text-xs font-semibold text-stone-700">Items Sold</th>
+                                <th class="px-6 py-3 text-right text-xs font-semibold text-stone-700">Total Profit Due</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-stone-200">

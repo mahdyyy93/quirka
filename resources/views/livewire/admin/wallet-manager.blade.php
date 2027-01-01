@@ -11,8 +11,8 @@
         {{-- Header --}}
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-gallery-border pb-6">
             <div>
-                <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold block mb-1">Treasury &amp; Settlement Control</span>
-                <h1 class="font-serif text-3xl font-normal text-gallery-charcoal tracking-tight">Wallets &amp; Artist Payouts</h1>
+                <span class="text-xs text-gallery-muted font-semibold block mb-1">Treasury &amp; Settlement Control</span>
+                <h1 class="text-3xl font-bold text-gallery-charcoal tracking-tight">Wallets &amp; Artist Payouts</h1>
                 <p class="text-sm text-gallery-muted mt-1">Manage artist pending balances, manual transfers via Instapay, and Printlet COD remittances.</p>
             </div>
             <div class="flex items-center gap-3">
@@ -37,7 +37,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {{-- Quirka Platform Realized Revenue --}}
             <div class="bg-white rounded-xl border border-gallery-border p-5 shadow-sm">
-                <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold block">Quirka Platform Profit</span>
+                <span class="text-xs text-gallery-muted font-semibold block">Quirka Platform Profit</span>
                 <div class="mt-2 text-2xl font-semibold text-gallery-accent">
                     <span class="text-xs font-normal text-gallery-muted uppercase">EGP</span>
                     {{ number_format($platformWallet->balance ?? 0.00, 2) }}
@@ -47,7 +47,7 @@
 
             {{-- Total Escrowed Artist Funds --}}
             <div class="bg-white rounded-xl border border-gallery-border p-5 shadow-sm">
-                <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold block">Total Artist Pending</span>
+                <span class="text-xs text-gallery-muted font-semibold block">Total Artist Pending</span>
                 <div class="mt-2 text-2xl font-semibold text-gallery-charcoal">
                     <span class="text-xs font-normal text-gallery-muted uppercase">EGP</span>
                     {{ number_format($totalPendingArtistFunds, 2) }}
@@ -57,7 +57,7 @@
 
             {{-- Eligible for Manual Payout --}}
             <div class="bg-white rounded-xl border border-gallery-border p-5 shadow-sm">
-                <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold block">Eligible for Transfer</span>
+                <span class="text-xs text-gallery-muted font-semibold block">Eligible for Transfer</span>
                 <div class="mt-2 text-2xl font-semibold text-amber-700">
                     <span class="text-xs font-normal text-gallery-muted uppercase">EGP</span>
                     {{ number_format($totalEligibleForPayout, 2) }}
@@ -67,7 +67,7 @@
 
             {{-- Printlet COD Remittances Received --}}
             <div class="bg-white rounded-xl border border-gallery-border p-5 shadow-sm">
-                <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold block">Printlet Remittances</span>
+                <span class="text-xs text-gallery-muted font-semibold block">Printlet Remittances</span>
                 <div class="mt-2 text-2xl font-semibold text-gallery-charcoal">
                     <span class="text-xs font-normal text-gallery-muted uppercase">EGP</span>
                     {{ number_format($totalPrintletRemittances, 2) }}
@@ -85,7 +85,7 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-gallery-cream text-gallery-charcoal uppercase tracking-wider font-semibold text-[11px] border-b border-gallery-border">
+                    <thead class="bg-gallery-cream text-gallery-charcoal font-semibold text-[11px] border-b border-gallery-border">
                         <tr>
                             <th class="px-6 py-3.5">Artist</th>
                             <th class="px-6 py-3.5">Payout Method &amp; Account</th>
@@ -130,7 +130,7 @@
                                         <button
                                             type="button"
                                             wire:click="openTransferModal({{ $w->id }})"
-                                            class="bg-gallery-accent hover:bg-gallery-accent-hover text-white text-xs font-medium px-3.5 py-1.5 rounded-md transition-colors shadow-sm"
+                                            class="bg-gallery-accent hover:bg-gallery-accent-hover text-white text-xs font-medium px-3.5 py-1.5 transition-colors shadow-sm"
                                         >
                                             Record Transfer
                                         </button>
@@ -166,7 +166,7 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-gallery-cream text-gallery-charcoal uppercase tracking-wider font-semibold text-[11px] border-b border-gallery-border">
+                    <thead class="bg-gallery-cream text-gallery-charcoal font-semibold text-[11px] border-b border-gallery-border">
                         <tr>
                             <th class="px-6 py-3.5">Remittance Date</th>
                             <th class="px-6 py-3.5">Printlet Reference / Deposit ID</th>
@@ -212,8 +212,8 @@
                 <div class="bg-white rounded-xl border border-gallery-border shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-6">
                     <div class="flex items-center justify-between border-b border-gallery-border pb-4">
                         <div>
-                            <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold">Execute Payout</span>
-                            <h3 class="font-serif text-xl text-gallery-charcoal">Record Transfer to {{ $selectedArtistName }}</h3>
+                            <span class="text-xs text-gallery-muted font-semibold">Execute Payout</span>
+                            <h3 class="font-bold text-xl text-gallery-charcoal">Record Transfer to {{ $selectedArtistName }}</h3>
                         </div>
                         <button type="button" wire:click="$set('showTransferModal', false)" class="text-gallery-muted hover:text-gallery-charcoal text-xl">&times;</button>
                     </div>
@@ -225,7 +225,7 @@
                         </div>
 
                         <div>
-                            <label class="block uppercase tracking-wider font-semibold text-gallery-charcoal mb-1">Transfer Amount (EGP)</label>
+                            <label class="block font-semibold text-gallery-charcoal mb-1">Transfer Amount (EGP)</label>
                             <input
                                 type="number"
                                 step="0.01"
@@ -236,7 +236,7 @@
                         </div>
 
                         <div>
-                            <label class="block uppercase tracking-wider font-semibold text-gallery-charcoal mb-1">Transfer Reference (e.g. Instapay Ref / Receipt #)</label>
+                            <label class="block font-semibold text-gallery-charcoal mb-1">Transfer Reference (e.g. Instapay Ref / Receipt #)</label>
                             <input
                                 type="text"
                                 wire:model="transferReference"
@@ -247,7 +247,7 @@
                         </div>
 
                         <div>
-                            <label class="block uppercase tracking-wider font-semibold text-gallery-charcoal mb-1">Internal Notes (Optional)</label>
+                            <label class="block font-semibold text-gallery-charcoal mb-1">Internal Notes (Optional)</label>
                             <textarea
                                 wire:model="transferNotes"
                                 rows="2"
@@ -266,7 +266,7 @@
                             </button>
                             <button
                                 type="submit"
-                                class="bg-gallery-accent hover:bg-gallery-accent-hover text-white px-5 py-2 rounded-md font-semibold text-xs uppercase tracking-wider transition-colors shadow-sm"
+                                class="bg-gallery-accent hover:bg-gallery-accent-hover text-white px-5 py-2 font-semibold text-sm transition-colors shadow-sm"
                             >
                                 Confirm Payout Transfer
                             </button>
@@ -282,15 +282,15 @@
                 <div class="bg-white rounded-xl border border-gallery-border shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-6">
                     <div class="flex items-center justify-between border-b border-gallery-border pb-4">
                         <div>
-                            <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold">Printlet COD Remittance</span>
-                            <h3 class="font-serif text-xl text-gallery-charcoal">Record Deposit from Printlet</h3>
+                            <span class="text-xs text-gallery-muted font-semibold">Printlet COD Remittance</span>
+                            <h3 class="font-bold text-xl text-gallery-charcoal">Record Deposit from Printlet</h3>
                         </div>
                         <button type="button" wire:click="$set('showRemittanceModal', false)" class="text-gallery-muted hover:text-gallery-charcoal text-xl">&times;</button>
                     </div>
 
                     <form wire:submit.prevent="submitPrintletRemittance" class="space-y-4 text-xs">
                         <div>
-                            <label class="block uppercase tracking-wider font-semibold text-gallery-charcoal mb-1">Remittance Amount (EGP)</label>
+                            <label class="block font-semibold text-gallery-charcoal mb-1">Remittance Amount (EGP)</label>
                             <input
                                 type="number"
                                 step="0.01"
@@ -302,7 +302,7 @@
                         </div>
 
                         <div>
-                            <label class="block uppercase tracking-wider font-semibold text-gallery-charcoal mb-1">Deposit Date</label>
+                            <label class="block font-semibold text-gallery-charcoal mb-1">Deposit Date</label>
                             <input
                                 type="date"
                                 wire:model="remittanceDate"
@@ -312,7 +312,7 @@
                         </div>
 
                         <div>
-                            <label class="block uppercase tracking-wider font-semibold text-gallery-charcoal mb-1">Printlet Settlement Ref / Bank Deposit #</label>
+                            <label class="block font-semibold text-gallery-charcoal mb-1">Printlet Settlement Ref / Bank Deposit #</label>
                             <input
                                 type="text"
                                 wire:model="remittanceReference"
@@ -323,7 +323,7 @@
                         </div>
 
                         <div>
-                            <label class="block uppercase tracking-wider font-semibold text-gallery-charcoal mb-1">Notes (Optional)</label>
+                            <label class="block font-semibold text-gallery-charcoal mb-1">Notes (Optional)</label>
                             <textarea
                                 wire:model="remittanceNotes"
                                 rows="2"
@@ -342,7 +342,7 @@
                             </button>
                             <button
                                 type="submit"
-                                class="bg-gallery-accent hover:bg-gallery-accent-hover text-white px-5 py-2 rounded-md font-semibold text-xs uppercase tracking-wider transition-colors shadow-sm"
+                                class="bg-gallery-accent hover:bg-gallery-accent-hover text-white px-5 py-2 font-semibold text-sm transition-colors shadow-sm"
                             >
                                 Record Deposit
                             </button>

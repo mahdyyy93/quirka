@@ -13,7 +13,7 @@
             @endphp
 
             @if(! $user->hasRole('admin'))
-                <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg border border-gallery-border">
+                <div class="p-4 sm:p-8 bg-white border border-gallery-rule">
                     <div class="max-w-xl space-y-3">
                         <header>
                             <h3 class="text-lg font-medium text-gallery-charcoal">
@@ -26,15 +26,15 @@
                                     {{ __('Your artist application is currently:') }}
                                     <span class="font-semibold text-gallery-charcoal">{{ $latestApp->status->label() }}</span>.
                                 @elseif($latestApp && $latestApp->status === \App\Enums\ArtistApplicationStatus::REJECTED)
-                                    {{ __('Your previous application was not approved. View curatorial feedback or submit a new application.') }}
+                                    {{ __('Your previous application was not approved. View our feedback or submit a new application.') }}
                                 @else
-                                    {{ __('Apply to sell your original artwork as curated museum-grade prints on Quirka.') }}
+                                    {{ __('Apply to sell your original artwork on Quirka.') }}
                                 @endif
                             </p>
                         </header>
 
                         <div>
-                            <a href="{{ route('artist-applications.create') }}" class="inline-flex items-center px-4 py-2 rounded-md bg-gallery-accent hover:bg-gallery-accent-hover text-white text-xs uppercase tracking-wider font-semibold transition-colors">
+                            <a href="{{ route('artist-applications.create') }}" class="inline-flex items-center px-4 py-2 bg-gallery-accent hover:bg-gallery-accent-hover text-white text-sm font-semibold transition-colors">
                                 @if($user->isArtist())
                                     {{ __('View Artist Status') }}
                                 @elseif($latestApp && $latestApp->isActive())
@@ -48,13 +48,13 @@
                 </div>
             @endif
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
+            <div class="p-4 sm:p-8 bg-white border border-gallery-rule">
                 <div class="max-w-xl">
                     @include('profile.partials.update-profile-information-form')
                 </div>
             </div>
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
+            <div class="p-4 sm:p-8 bg-white border border-gallery-rule">
                 <div class="max-w-xl">
                     @include('profile.partials.delete-user-form')
                 </div>

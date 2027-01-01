@@ -40,7 +40,7 @@
 
         <div class="mt-8 border-t border-stone-300 pt-6">
             <h3 class="text-lg font-medium text-gray-900 mb-4">Live Price Preview by Size</h3>
-            <div class="overflow-x-auto border border-stone-300 rounded-none">
+            <div class="overflow-x-auto border border-stone-300 rounded-lg">
                 <table class="min-w-full divide-y divide-stone-300 text-sm">
                     <thead class="bg-stone-100 text-stone-700">
                         <tr>

@@ -3,8 +3,8 @@
         {{-- Header --}}
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-gallery-border pb-6">
             <div>
-                <span class="text-xs uppercase tracking-wider text-gallery-accent font-semibold block mb-1">Curatorial Operations</span>
-                <h1 class="font-serif text-3xl font-normal text-gallery-charcoal tracking-tight">Artist Applications</h1>
+                <span class="text-xs text-gallery-accent font-semibold block mb-1">Curatorial Operations</span>
+                <h1 class="text-3xl font-bold text-gallery-charcoal tracking-tight">Artist Applications</h1>
                 <p class="text-sm text-gallery-muted mt-1">Review applicant portfolios, verify policy consent, and approve or decline artist access.</p>
             </div>
         </div>
@@ -55,7 +55,7 @@
                     <button
                         type="button"
                         wire:click="$set('statusFilter', '{{ $key }}')"
-                        class="px-3.5 py-2 rounded-full text-xs font-medium border transition-colors {{ $statusFilter === $key ? 'bg-gallery-accent text-white border-gallery-accent' : 'bg-white text-gallery-charcoal border-gallery-border hover:bg-gallery-cream' }}"
+                        class="px-3.5 py-2 text-xs font-medium border transition-colors {{ $statusFilter === $key ? 'bg-gallery-accent text-white border-gallery-accent' : 'bg-white text-gallery-charcoal border-gallery-border hover:bg-gallery-cream' }}"
                     >
                         {{ $label }} ({{ $counts[$key] ?? 0 }})
                     </button>
@@ -76,7 +76,7 @@
         <div class="bg-white rounded-xl border border-gallery-border overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-gallery-cream text-gallery-charcoal uppercase tracking-wider font-semibold text-[11px] border-b border-gallery-border">
+                    <thead class="bg-gallery-cream text-gallery-charcoal font-semibold text-[11px] border-b border-gallery-border">
                         <tr>
                             <th class="px-6 py-3.5">Applicant</th>
                             <th class="px-6 py-3.5">Display Name &amp; Styles</th>
@@ -105,7 +105,7 @@
                                     {{ $application->policy_version }}
                                 </td>
                                 <td class="px-6 py-4">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border {{ $application->status->badgeClasses() }}">
+                                    <span class="inline-flex items-center px-2.5 py-1 text-[11px] font-semibold border {{ $application->status->badgeClasses() }}">
                                         {{ $application->status->label() }}
                                     </span>
                                 </td>
@@ -146,14 +146,14 @@
                 <div class="bg-white rounded-2xl border border-gallery-border shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
                     <div class="flex items-start justify-between gap-4 border-b border-gallery-border pb-4">
                         <div>
-                            <span class="text-xs uppercase tracking-wider text-gallery-accent font-semibold">Application #{{ $selectedApplication->id }}</span>
-                            <h2 class="font-serif text-2xl text-gallery-charcoal mt-0.5">{{ $selectedApplication->artist_display_name }}</h2>
+                            <span class="text-xs text-gallery-accent font-semibold">Application #{{ $selectedApplication->id }}</span>
+                            <h2 class="font-bold text-2xl text-gallery-charcoal mt-0.5">{{ $selectedApplication->artist_display_name }}</h2>
                             <p class="text-xs text-gallery-muted mt-1">
                                 Applicant: {{ $selectedApplication->user?->name }} ({{ $selectedApplication->user?->email }})
                             </p>
                         </div>
                         <div class="flex items-center gap-3">
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border {{ $selectedApplication->status->badgeClasses() }}">
+                            <span class="inline-flex items-center px-3 py-1 text-xs font-semibold border {{ $selectedApplication->status->badgeClasses() }}">
                                 {{ $selectedApplication->status->label() }}
                             </span>
                             <button type="button" wire:click="closeInspection" class="text-gallery-muted hover:text-gallery-charcoal text-xl leading-none">&times;</button>
@@ -163,15 +163,15 @@
                     {{-- Artist Bio & Styles --}}
                     <div class="space-y-3 text-sm">
                         <div>
-                            <h3 class="text-xs uppercase tracking-wider font-semibold text-gallery-muted mb-1">Short Biography</h3>
+                            <h3 class="text-xs font-semibold text-gallery-muted mb-1">Short Biography</h3>
                             <p class="text-gallery-charcoal leading-relaxed whitespace-pre-line">{{ $selectedApplication->short_bio }}</p>
                         </div>
 
                         <div>
-                            <h3 class="text-xs uppercase tracking-wider font-semibold text-gallery-muted mb-1.5">Artistic Styles</h3>
+                            <h3 class="text-xs font-semibold text-gallery-muted mb-1.5">Artistic Styles</h3>
                             <div class="flex flex-wrap gap-1.5">
                                 @foreach($selectedApplication->artistic_styles ?? [] as $style)
-                                    <span class="px-2.5 py-1 rounded-full bg-gallery-cream border border-gallery-border text-xs text-gallery-charcoal">
+                                    <span class="px-2.5 py-1 bg-gallery-cream border border-gallery-border text-xs text-gallery-charcoal">
                                         {{ $style }}
                                     </span>
                                 @endforeach
@@ -181,7 +181,7 @@
 
                     {{-- Portfolio Links --}}
                     <div class="space-y-2">
-                        <h3 class="text-xs uppercase tracking-wider font-semibold text-gallery-muted">External Social Media &amp; Portfolio Links</h3>
+                        <h3 class="text-xs font-semibold text-gallery-muted">External Social Media &amp; Portfolio Links</h3>
                         <div class="space-y-2">
                             @foreach($selectedApplication->portfolio_links ?? [] as $link)
                                 <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-gallery-cream/40 border border-gallery-border text-xs">
@@ -202,11 +202,11 @@
                     {{-- Marketplace Expectations --}}
                     <div class="space-y-3 text-xs bg-gallery-cream/30 p-4 rounded-xl border border-gallery-border">
                         <div>
-                            <span class="uppercase tracking-wider font-semibold text-gallery-muted block mb-1">Why Join Quirka</span>
+                            <span class=" font-semibold text-gallery-muted block mb-1">Why Join Quirka</span>
                             <p class="text-sm text-gallery-charcoal leading-relaxed">{{ $selectedApplication->why_join_quirka }}</p>
                         </div>
                         <div>
-                            <span class="uppercase tracking-wider font-semibold text-gallery-muted block mb-1">Sold Artwork Online Before?</span>
+                            <span class=" font-semibold text-gallery-muted block mb-1">Sold Artwork Online Before?</span>
                             <p class="text-sm text-gallery-charcoal">
                                 {{ $selectedApplication->sold_online_before ? 'Yes' : 'No' }}
                                 @if($selectedApplication->sold_online_before && $selectedApplication->previous_sales_channels)
@@ -215,7 +215,7 @@
                             </p>
                         </div>
                         <div>
-                            <span class="uppercase tracking-wider font-semibold text-gallery-muted block mb-1">Expectations From Quirka</span>
+                            <span class=" font-semibold text-gallery-muted block mb-1">Expectations From Quirka</span>
                             <p class="text-sm text-gallery-charcoal leading-relaxed">{{ $selectedApplication->marketplace_expectations }}</p>
                         </div>
                     </div>
@@ -223,15 +223,15 @@
                     {{-- Policy Consent Record --}}
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                         <div class="p-3 rounded-lg border border-gallery-border">
-                            <span class="text-gallery-muted uppercase tracking-wider font-semibold block">Policy Version</span>
+                            <span class="text-gallery-muted font-semibold block">Policy Version</span>
                             <span class="font-mono text-gallery-charcoal mt-1 block">{{ $selectedApplication->policy_version }}</span>
                         </div>
                         <div class="p-3 rounded-lg border border-gallery-border">
-                            <span class="text-gallery-muted uppercase tracking-wider font-semibold block">Policy Accepted</span>
+                            <span class="text-gallery-muted font-semibold block">Policy Accepted</span>
                             <span class="text-gallery-charcoal mt-1 block">{{ $selectedApplication->policy_accepted_at->format('M j, Y · g:i A') }}</span>
                         </div>
                         <div class="p-3 rounded-lg border border-gallery-border">
-                            <span class="text-gallery-muted uppercase tracking-wider font-semibold block">Accuracy Confirmed</span>
+                            <span class="text-gallery-muted font-semibold block">Accuracy Confirmed</span>
                             <span class="text-gallery-charcoal mt-1 block">{{ $selectedApplication->accuracy_confirmed_at->format('M j, Y · g:i A') }}</span>
                         </div>
                     </div>
@@ -240,7 +240,7 @@
                     @if($selectedApplication->isActive())
                         <div class="border-t border-gallery-border pt-5 space-y-4 text-xs">
                             <div>
-                                <label class="block uppercase tracking-wider font-semibold text-gallery-charcoal mb-1">Internal Review Notes (Optional)</label>
+                                <label class="block font-semibold text-gallery-charcoal mb-1">Internal Review Notes (Optional)</label>
                                 <textarea
                                     wire:model="reviewNotes"
                                     rows="2"
@@ -252,7 +252,7 @@
 
                             @can('reject', $selectedApplication)
                                 <div>
-                                    <label class="block uppercase tracking-wider font-semibold text-gallery-charcoal mb-1">Rejection Reason (Required if rejecting)</label>
+                                    <label class="block font-semibold text-gallery-charcoal mb-1">Rejection Reason (Required if rejecting)</label>
                                     <textarea
                                         wire:model="rejectionReason"
                                         rows="2"
@@ -290,7 +290,7 @@
                                     <button
                                         type="button"
                                         wire:click="approve({{ $selectedApplication->id }})"
-                                        class="px-5 py-2 rounded-md bg-gallery-accent hover:bg-gallery-accent-hover text-white font-semibold shadow-sm"
+                                        class="px-5 py-2 bg-gallery-accent hover:bg-gallery-accent-hover text-white font-semibold shadow-sm"
                                     >
                                         Approve &amp; Grant Artist Access
                                     </button>
@@ -302,7 +302,7 @@
                     {{-- Audit History --}}
                     @if($selectedApplication->histories->isNotEmpty())
                         <div class="border-t border-gallery-border pt-4 space-y-2 text-xs">
-                            <h3 class="uppercase tracking-wider font-semibold text-gallery-muted">Review History</h3>
+                            <h3 class=" font-semibold text-gallery-muted">Review History</h3>
                             <div class="space-y-1.5">
                                 @foreach($selectedApplication->histories as $entry)
                                     <div class="flex flex-wrap items-baseline justify-between gap-2 py-1.5 border-b border-gallery-border/50 last:border-0">

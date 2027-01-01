@@ -9,14 +9,14 @@
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=inter-tight:400,500,600,700|instrument-serif:400,400i&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=inter-tight:400,500,600&display=swap" rel="stylesheet" />
 
         @include('partials.theme-init')
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-gallery-canvas text-gallery-charcoal selection:bg-gallery-accent/30 min-h-screen">
+    <body class="font-sans antialiased bg-gallery-lilac text-gallery-charcoal selection:bg-gallery-accent/30 min-h-screen">
 
         <div class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-10">
             <x-theme-toggle class="absolute top-4 right-4" />
@@ -25,12 +25,12 @@
                 <x-wordmark class="text-5xl" />
             </a>
 
-            <div class="w-full sm:max-w-md bg-gallery-surface border border-gallery-border rounded-2xl shadow-2xl shadow-black/30 px-7 py-8 sm:px-9">
+            <div class="w-full sm:max-w-md bg-gallery-surface border border-gallery-rule px-7 py-8 sm:px-9">
                 @if ($attributes->get('heading'))
-                    <div class="mb-7 text-center">
-                        <h1 class="font-serif text-3xl font-medium text-gallery-charcoal">{{ $attributes->get('heading') }}</h1>
+                    <div class="mb-7">
+                        <h1 class="text-4xl font-bold leading-none tracking-tight text-gallery-charcoal">{{ $attributes->get('heading') }}</h1>
                         @if ($attributes->get('subheading'))
-                            <p class="mt-2 text-sm text-gallery-muted">{{ $attributes->get('subheading') }}</p>
+                            <p class="mt-3 text-sm text-gallery-muted">{{ $attributes->get('subheading') }}</p>
                         @endif
                     </div>
                 @endif
@@ -38,7 +38,7 @@
                 {{ $slot }}
             </div>
 
-            <p class="mt-8 text-xs text-gallery-muted">&copy; {{ date('Y') }} Quirka · Contemporary art editions</p>
+            <p class="mt-8 text-xs text-gallery-muted">&copy; {{ date('Y') }} Quirka · Original art, printed to order</p>
         </div>
         @livewireScriptConfig
     </body>

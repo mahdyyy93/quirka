@@ -1,26 +1,14 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white px-6 py-4 rounded-2xl border border-gray-100 shadow-sm">
-            <div class="flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-gray-900 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-                    📜
-                </div>
-                <div>
-                    <h2 class="font-extrabold text-xl text-gray-900 leading-tight">Terms of Service</h2>
-                    <p class="text-xs text-gray-400 mt-0.5">Legal Agreement & Store Terms</p>
-                </div>
+        <div class="pb-16">
+        <div class="bg-gallery-lilac">
+            <div class="page-wrap max-w-5xl py-12">
+                <h1 class="section-title">Terms of Service</h1>
+                <p class="mt-3 text-base text-gallery-charcoal">The terms you agree to when you use Quirka</p>
             </div>
-            <span class="inline-flex items-center gap-1.5 text-xs bg-gray-100 text-gray-700 font-semibold px-3.5 py-1.5 rounded-full border border-gray-200 self-start sm:self-center">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                Official Store Policy
-            </span>
         </div>
-    </x-slot>
+        <div class="page-wrap max-w-5xl space-y-8 pt-10">
 
-    <div class="pb-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
-
-            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 space-y-6 text-gray-700 text-sm leading-relaxed">
+            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gallery-rule space-y-6 text-gray-700 text-sm leading-relaxed">
                 
                 <div>
                     <h3 class="text-xl font-bold text-gray-900 mb-2">Terms of Service Overview</h3>

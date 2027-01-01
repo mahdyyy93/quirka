@@ -47,7 +47,7 @@
             </label>
             @error('rights_attested') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
 
-            <button type="submit" class="px-4 py-2 bg-gray-900 text-white text-sm rounded-md" wire:loading.attr="disabled">Upload</button>
+            <button type="submit" class="px-4 py-2 bg-gray-900 text-white text-sm" wire:loading.attr="disabled">Upload</button>
         </form>
     </div>
 </div>

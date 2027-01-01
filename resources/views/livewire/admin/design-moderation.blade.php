@@ -59,7 +59,7 @@
                     </div>
                 @else
                     <div class="mt-3 flex gap-2">
-                        <button wire:click="approve({{ $design->id }})" class="px-3 py-1.5 bg-emerald-600 text-white text-sm rounded-md">Approve</button>
+                        <button wire:click="approve({{ $design->id }})" class="px-3 py-1.5 bg-emerald-600 text-white text-sm">Approve</button>
                         <button wire:click="startReject({{ $design->id }})" class="px-3 py-1.5 border text-sm rounded-md">Reject</button>
                     </div>
                 @endif
