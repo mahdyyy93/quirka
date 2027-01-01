@@ -51,7 +51,7 @@
             </div>
 
             <div class="md:col-span-5">
-                <button type="submit" class="inline-flex items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700">
+                <button type="submit" class="inline-flex items-center bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700">
                     Create code
                 </button>
             </div>
@@ -60,7 +60,7 @@
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
         <table class="min-w-full divide-y divide-gray-200 text-sm">
-            <thead class="bg-gray-50 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+            <thead class="bg-gray-50 text-left text-xs font-medium text-gray-500">
                 <tr>
                     <th class="px-4 py-3">Code</th>
                     <th class="px-4 py-3">Share link</th>

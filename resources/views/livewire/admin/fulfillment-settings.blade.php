@@ -21,7 +21,7 @@
                 <input type="checkbox" wire:model="autoCommitCod" class="mt-1 rounded border-gray-300">
                 <span><strong>Cash on delivery:</strong> pay Printlet from the wallet right after the order is verified. Unverified COD orders are never committed.</span>
             </label>
-            <button type="submit" class="px-4 py-2 bg-gray-900 text-white text-sm rounded-md">Save</button>
+            <button type="submit" class="px-4 py-2 bg-gray-900 text-white text-sm">Save</button>
         </form>
     </div>
 </div>

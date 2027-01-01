@@ -3,7 +3,7 @@
 namespace Tests\Feature\Artists;
 
 use App\Livewire\Admin\ArtistApplicationManager;
-use App\Livewire\SellYourArt;
+use App\Livewire\SellYourDesigns;
 use App\Models\ArtistApplication;
 use App\Models\ArtistProgramSetting;
 use App\Models\Permission;
@@ -163,7 +163,7 @@ class FoundingArtistTest extends TestCase
 
     public function test_the_sell_page_lists_the_tools_artists_get(): void
     {
-        Livewire::test(SellYourArt::class)
+        Livewire::test(SellYourDesigns::class)
             ->assertSee('Tools you get')
             ->assertSee('Your own discount codes')
             ->assertSee('Wallet & Instapay payouts');

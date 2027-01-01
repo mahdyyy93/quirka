@@ -43,7 +43,7 @@
                     </div>
                     @if ($canManage)
                         <x-production-mark />
-                        <button wire:click.stop="toggleEnabled({{ $product->id }})" class="shrink-0 text-xs px-2 py-0.5 rounded-full border {{ $product->is_enabled ? 'bg-emerald-50 text-emerald-800' : 'text-gray-600' }}">
+                        <button wire:click.stop="toggleEnabled({{ $product->id }})" class="shrink-0 text-xs px-2 py-0.5 border {{ $product->is_enabled ? 'bg-emerald-50 text-emerald-800' : 'text-gray-600' }}">
                             {{ $product->is_enabled ? 'Enabled' : 'Disabled' }}
                         </button>
                     @endif
@@ -61,7 +61,7 @@
                 @if ($requiresPhoneModel)
                     <input type="text" wire:model="phoneModels" placeholder="Comma-separated phone models" class="w-full rounded-md border-gray-300 text-sm">
                 @endif
-                <button class="px-3 py-1.5 bg-gray-900 text-white text-sm rounded-md">Add product</button>
+                <button class="px-3 py-1.5 bg-gray-900 text-white text-sm">Add product</button>
             </form>
         @endif
     </div>
@@ -95,7 +95,7 @@
                     <form wire:submit.prevent="addVariant" class="flex gap-2">
                         <input type="text" wire:model="variantPrintletId" placeholder="Printlet variant id" class="flex-1 rounded-md border-gray-300 text-sm">
                         <input type="text" wire:model="variantLabel" placeholder="Label (e.g. A3 / Black)" class="flex-1 rounded-md border-gray-300 text-sm">
-                        <button class="px-3 py-1.5 bg-gray-900 text-white text-sm rounded-md">Add</button>
+                        <button class="px-3 py-1.5 bg-gray-900 text-white text-sm">Add</button>
                     </form>
                     @error('variantPrintletId') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
                     @error('variantLabel') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
@@ -132,7 +132,7 @@
                         <input type="text" wire:model="areaPrintletId" placeholder="Printlet area id" class="flex-1 rounded-md border-gray-300 text-sm">
                         <input type="text" wire:model="areaKey" placeholder="key" class="w-24 rounded-md border-gray-300 text-sm">
                         <input type="text" wire:model="areaName" placeholder="Name" class="flex-1 rounded-md border-gray-300 text-sm">
-                        <button class="px-3 py-1.5 bg-gray-900 text-white text-sm rounded-md">Add area</button>
+                        <button class="px-3 py-1.5 bg-gray-900 text-white text-sm">Add area</button>
                     </form>
 
                     <form wire:submit.prevent="addTechnique" class="space-y-2 border-t pt-3">
@@ -147,7 +147,7 @@
                                 <label class="flex items-center gap-1"><input type="checkbox" wire:model="presets" value="{{ $preset }}"> {{ $preset }}</label>
                             @endforeach
                         </div>
-                        <button class="px-3 py-1.5 bg-gray-900 text-white text-sm rounded-md">Add technique</button>
+                        <button class="px-3 py-1.5 bg-gray-900 text-white text-sm">Add technique</button>
                     </form>
                 @endif
             </div>

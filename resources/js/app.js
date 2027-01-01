@@ -57,4 +57,29 @@ Alpine.data('storefrontNav', (sections = []) => ({
     },
 }));
 
+/**
+ * Colour and size choice on a listing page. Every choice is one listing variant; picking a colour
+ * keeps the size when that colour has it, else moves to the colour's first size.
+ */
+Alpine.data('listingPicker', ({ choices, mockups, design }) => ({
+    selected: choices[0],
+
+    get image() {
+        return mockups[this.selected.id] ?? design;
+    },
+
+    pickColor(color) {
+        const inColor = choices.filter((choice) => choice.color === color);
+        this.selected = inColor.find((choice) => choice.size === this.selected.size) ?? inColor[0];
+    },
+
+    offers(size) {
+        return choices.some((choice) => choice.color === this.selected.color && choice.size === size);
+    },
+
+    pickSize(size) {
+        this.selected = choices.find((choice) => choice.color === this.selected.color && choice.size === size) ?? this.selected;
+    },
+}));
+
 Livewire.start();

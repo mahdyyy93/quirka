@@ -1,14 +1,14 @@
 <x-back-office-layout>
     <div class="py-8">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white rounded-none border border-stone-300 shadow-sm p-6 sm:p-8">
+            <div class="bg-white rounded-lg border border-stone-300 shadow-sm p-6 sm:p-8">
 
                     @if(auth()->user()?->can('orders.view'))
                     {{-- ───────────────── ADMIN / ARTIST ORDERS VIEW ───────────────── --}}
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                        <input type="text" id="searchInput" placeholder="Search customer name, email, or order ID..." class="border border-stone-300 rounded-none px-4 py-2.5 text-sm w-full max-w-md focus:ring-1 focus:ring-stone-800 focus:border-stone-800 focus:outline-none">
+                        <input type="text" id="searchInput" placeholder="Search customer name, email, or order ID..." class="border border-stone-300 rounded-lg px-4 py-2.5 text-sm w-full max-w-md focus:ring-1 focus:ring-stone-800 focus:border-stone-800 focus:outline-none">
                         <div class="flex items-center gap-3 shrink-0">
-                            <select id="statusFilter" class="border border-stone-300 rounded-none px-4 py-2.5 text-sm font-medium text-stone-700 bg-white focus:ring-1 focus:ring-stone-800 focus:outline-none">
+                            <select id="statusFilter" class="border border-stone-300 rounded-lg px-4 py-2.5 text-sm font-medium text-stone-700 bg-white focus:ring-1 focus:ring-stone-800 focus:outline-none">
                                 <option value="">All Statuses</option>
                                 <option value="pending">Pending</option>
                                 <option value="pending_payment">Pending Payment</option>
@@ -24,9 +24,9 @@
                         </div>
                     </div>
 
-                    <div class="overflow-x-auto border border-stone-300 rounded-none">
+                    <div class="overflow-x-auto border border-stone-300 rounded-lg">
                         <table id="ordersTable" class="w-full text-left border-collapse">
-                            <thead class="bg-stone-100 text-stone-700 uppercase text-xs tracking-wider border-b border-stone-300">
+                            <thead class="bg-stone-100 text-stone-700 text-xs border-b border-stone-300">
                                 <tr>
                                     <th class="px-6 py-3.5 font-semibold">#</th>
                                     <th class="px-6 py-3.5 font-semibold">Customer</th>
@@ -86,7 +86,7 @@
                                     <span class="font-bold block">⚡ Awaiting Instapay Verification</span>
                                     <span>Sender / Ref: <strong id="bannerInstapayRef" class="font-mono font-bold"></strong></span>
                                 </div>
-                                <button onclick="verifyInstapay()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-3 py-1.5 rounded text-xs transition-colors shadow-sm">
+                                <button onclick="verifyInstapay()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-3 py-1.5 text-xs transition-colors shadow-sm">
                                     ✓ Verify Instapay Payment
                                 </button>
                             </div>
@@ -122,20 +122,20 @@
                                         <input id="trackingNumber" maxlength="100" placeholder="Tracking number" class="border border-stone-300 px-2 py-1.5 text-sm">
                                         <input id="trackingUrl" maxlength="500" placeholder="https://… tracking link" class="sm:col-span-2 border border-stone-300 px-2 py-1.5 text-sm">
                                     </div>
-                                    <button onclick="saveTracking()" class="bg-gray-900 text-white px-3 py-1.5 rounded text-xs hover:bg-gray-700">Save tracking</button>
+                                    <button onclick="saveTracking()" class="bg-gray-900 text-white px-3 py-1.5 text-xs hover:bg-gray-700">Save tracking</button>
                                 @else
                                     <span id="trackingReadOnly" class="text-gray-700"></span>
                                 @endcan
                             </div>
 
-                            <div class="overflow-x-auto border border-stone-300 rounded-none mb-4">
+                            <div class="overflow-x-auto border border-stone-300 rounded-lg mb-4">
                                 <table class="min-w-full divide-y divide-stone-300 text-sm">
                                     <thead class="bg-stone-100 text-stone-700">
                                         <tr>
-                                            <th class="px-3 py-2 text-left text-xs font-semibold uppercase">Product</th>
-                                            <th class="px-3 py-2 text-left text-xs font-semibold uppercase">Qty</th>
-                                            <th class="px-3 py-2 text-left text-xs font-semibold uppercase">Unit Price</th>
-                                            <th class="px-3 py-2 text-left text-xs font-semibold uppercase">Subtotal</th>
+                                            <th class="px-3 py-2 text-left text-xs font-semibold">Product</th>
+                                            <th class="px-3 py-2 text-left text-xs font-semibold">Qty</th>
+                                            <th class="px-3 py-2 text-left text-xs font-semibold">Unit Price</th>
+                                            <th class="px-3 py-2 text-left text-xs font-semibold">Subtotal</th>
                                         </tr>
                                     </thead>
                                     <tbody id="modalItems" class="divide-y divide-stone-200 bg-white"></tbody>
@@ -159,9 +159,9 @@
                                             <option value="on_hold">On Hold</option>
                                             <option value="cancelled">Cancelled</option>
                                         </select>
-                                        <button onclick="saveStatus()" class="bg-gray-900 text-white px-3 py-1.5 rounded text-sm hover:bg-gray-700">Save</button>
+                                        <button onclick="saveStatus()" class="bg-gray-900 text-white px-3 py-1.5 text-sm hover:bg-gray-700">Save</button>
                                     @else
-                                        <span id="readOnlyStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800"></span>
+                                        <span id="readOnlyStatusBadge" class="px-2.5 py-1 text-xs font-semibold bg-gray-100 text-gray-800"></span>
                                     @endcan
                                 </div>
                             </div>
@@ -218,15 +218,15 @@
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#${order.id}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${customerName}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${itemCount} item(s)</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$${parseFloat(order.total_price).toFixed(2)}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">EGP ${parseFloat(order.total_price).toFixed(2)}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 uppercase">${order.payment_method ?? '—'}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${color}">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold ${color}">
                                             ${order.status}
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${printletColor}">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold ${printletColor}">
                                             ${order.printlet_status ?? '—'}
                                         </span>
                                     </td>
@@ -281,7 +281,7 @@
                             }
                             if (document.getElementById('readOnlyStatusBadge')) {
                                 document.getElementById('readOnlyStatusBadge').textContent = order.status;
-                                document.getElementById('readOnlyStatusBadge').className = 'px-2.5 py-1 rounded-full text-xs font-semibold ' + (statusColors[order.status] ?? 'bg-gray-100 text-gray-800');
+                                document.getElementById('readOnlyStatusBadge').className = 'px-2.5 py-1 text-xs font-semibold ' + (statusColors[order.status] ?? 'bg-gray-100 text-gray-800');
                             }
 
                             // Display payment reference if present
@@ -351,8 +351,8 @@
                                 tr.innerHTML = `
                                     <td class="px-3 py-2 text-gray-900">${name}</td>
                                     <td class="px-3 py-2 text-gray-600">${item.quantity}</td>
-                                    <td class="px-3 py-2 text-gray-600">$${parseFloat(item.unit_price).toFixed(2)}</td>
-                                    <td class="px-3 py-2 text-gray-900">$${subtotal}</td>
+                                    <td class="px-3 py-2 text-gray-600">EGP ${parseFloat(item.unit_price).toFixed(2)}</td>
+                                    <td class="px-3 py-2 text-gray-900">EGP ${subtotal}</td>
                                 `;
                                 if (parseFloat(item.referral_bonus ?? 0) > 0) {
                                     const bonus = document.createElement('div');
@@ -519,17 +519,17 @@
                         </select>
                     </div>
 
-                    <div class="overflow-x-auto border border-stone-300 rounded-none">
+                    <div class="overflow-x-auto border border-stone-300 rounded-lg">
                         <table class="min-w-full divide-y divide-stone-300">
                             <thead class="bg-stone-100 text-stone-700">
                                 <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">#</th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Items</th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Total</th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Payment</th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Status</th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Date</th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider"></th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold">#</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold">Items</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold">Total</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold">Payment</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold">Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold"></th>
                                 </tr>
                             </thead>
                             <tbody id="myOrdersBody" class="bg-white divide-y divide-stone-200"></tbody>
@@ -586,10 +586,10 @@
                                 tr.innerHTML = `
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#${order.id}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${itemCount} item(s)</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$${parseFloat(order.total_price).toFixed(2)}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">EGP ${parseFloat(order.total_price).toFixed(2)}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">${payment}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${color}">${order.status}</span>
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold ${color}">${order.status}</span>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${date}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">

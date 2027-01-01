@@ -1,14 +1,14 @@
 <x-back-office-layout>
     <div class="py-8">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white rounded-none border border-stone-300 shadow-sm p-6 sm:p-8">
+            <div class="bg-white rounded-lg border border-stone-300 shadow-sm p-6 sm:p-8">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                    <input type="text" id="searchInput" placeholder="Search customer by name or email..." class="border border-stone-300 rounded-none px-4 py-2.5 text-sm w-full max-w-md focus:ring-1 focus:ring-stone-800 focus:border-stone-800 focus:outline-none">
+                    <input type="text" id="searchInput" placeholder="Search customer by name or email..." class="border border-stone-300 rounded-lg px-4 py-2.5 text-sm w-full max-w-md focus:ring-1 focus:ring-stone-800 focus:border-stone-800 focus:outline-none">
                 </div>
 
-                <div class="overflow-x-auto border border-stone-300 rounded-none">
+                <div class="overflow-x-auto border border-stone-300 rounded-lg">
                     <table class="w-full text-left border-collapse">
-                        <thead class="bg-stone-100 text-stone-700 uppercase text-xs tracking-wider border-b border-stone-300">
+                        <thead class="bg-stone-100 text-stone-700 text-xs border-b border-stone-300">
                             <tr>
                                 <th class="px-6 py-3.5 font-semibold">Name</th>
                                 <th class="px-6 py-3.5 font-semibold">Email</th>
@@ -56,7 +56,7 @@
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${customer.email}</td>
                     <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">${customer.address ?? '—'}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${customer.orders_count}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">$${total}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">EGP ${total}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">${date}</td>
                 `;
                 tbody.appendChild(tr);

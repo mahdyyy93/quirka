@@ -70,6 +70,44 @@ class StorefrontTest extends TestCase
         $this->assertSame([$mug->design_id], $filtered->pluck('id')->all());
     }
 
+    public function test_search_finds_designs_by_title_artist_and_product_and_hides_the_rest(): void
+    {
+        [$cat] = $this->makeLiveListing(product: CatalogProduct::factory()->create(['name' => 'Ceramic mug']));
+        [$tree] = $this->makeLiveListing(product: CatalogProduct::factory()->create(['name' => 'Framed poster']));
+        $cat->design->update(['title' => 'Midnight Cat', 'description' => null]);
+        $tree->design->update(['title' => 'Palm Tree', 'description' => null]);
+        $cat->design->user->update(['name' => 'Salma Youssef']);
+        $tree->design->user->update(['name' => 'Omar Fathy']);
+
+        foreach (['midnight', 'salma', 'mug'] as $term) {
+            $designs = $this->get(route('shop.index', ['q' => $term]))->assertOk()->viewData('designs');
+
+            $this->assertSame([$cat->design_id], $designs->pluck('id')->all(), $term);
+        }
+
+        $this->get(route('shop.index', ['q' => 'midnight', 'product' => $tree->catalog_product_id]))
+            ->assertOk()
+            ->assertSee('Nothing matches yet');
+        $this->get('/?q[]=broken')->assertOk();
+    }
+
+    public function test_listing_page_offers_each_colour_and_size_once(): void
+    {
+        [$listing, $variants] = $this->makeLiveListing([['Black / M', 100, 155], ['Black / L', 100, 160], ['White / M', 100, 155]]);
+        foreach ([['Black', 'M'], ['Black', 'L'], ['White', 'M']] as $i => [$color, $size]) {
+            $variants[$i]->catalogVariant->update(['options' => [
+                ['name' => 'Color', 'value' => $color, 'color_hex' => '#123456'],
+                ['name' => 'Size', 'value' => $size, 'color_hex' => null],
+            ]]);
+        }
+
+        $content = $this->get(route('shop.listing', $listing))->assertOk()->getContent();
+
+        $this->assertSame(2, substr_count($content, 'pickColor('));
+        $this->assertSame(2, substr_count($content, 'pickSize('));
+        $this->assertStringContainsString('name="listing_variant_id" value="'.$variants[0]->id.'"', $content);
+    }
+
     public function test_shop_pagination_keeps_the_product_filter_and_returns_to_the_design_grid(): void
     {
         $product = CatalogProduct::factory()->create();
@@ -143,6 +181,16 @@ class StorefrontTest extends TestCase
             ->assertSee($artist->name)
             ->assertSee($listing->design->title)
             ->assertDontSee('Someone Elses Work');
+    }
+
+    public function test_product_shortcuts_show_on_the_shop_but_not_on_artist_pages(): void
+    {
+        [$listing] = $this->makeLiveListing();
+        $artist = $listing->design->user;
+        $artist->assignSingleRole('artist');
+
+        $this->get(route('shop.index'))->assertOk()->assertSee('aria-label="Shop by product"', false);
+        $this->get(route('shop.artist', $artist))->assertOk()->assertDontSee('aria-label="Shop by product"', false);
     }
 
     public function test_artist_page_is_not_found_for_non_artists(): void

@@ -10,10 +10,11 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // Printlet reconciliation runs only once an API key is configured (cron must call `schedule:run`).
+// Hourly, and in the same minute, so the app can sleep between runs; webhooks deliver updates promptly.
 $printletConfigured = fn () => app(PrintletConfig::class)->isConfigured();
 
-Schedule::command('printlet:sync-events')->everyMinute()->withoutOverlapping()->when($printletConfigured);
-Schedule::command('printlet:sync-catalog --changes')->everyFifteenMinutes()->withoutOverlapping()->when($printletConfigured);
+Schedule::command('printlet:sync-events')->hourly()->withoutOverlapping()->when($printletConfigured);
+Schedule::command('printlet:sync-catalog --changes')->hourly()->withoutOverlapping()->when($printletConfigured);
 Schedule::command('printlet:sync-catalog')->dailyAt('03:00')->withoutOverlapping()->when($printletConfigured);
 
 // Artists hear about their first sale at once; later sales arrive in one evening summary (Cairo time).

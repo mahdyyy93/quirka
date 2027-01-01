@@ -33,7 +33,7 @@ use App\Livewire\Artist\PricingSettings as ArtistPricingSettings;
 use App\Livewire\Artist\PublicProfile as ArtistPublicProfile;
 use App\Livewire\Artist\WalletDashboard;
 use App\Livewire\ContactUs;
-use App\Livewire\SellYourArt;
+use App\Livewire\SellYourDesigns;
 use Illuminate\Support\Facades\Route;
 
 // Public storefront
@@ -43,7 +43,8 @@ Route::get('/artists/{artist}', [ShopController::class, 'artist'])->name('shop.a
 Route::get('/listings/{listing:slug}', [ShopController::class, 'listing'])->name('shop.listing');
 
 // Public artist landing page
-Route::get('/sell-your-art', SellYourArt::class)->name('artists.join');
+Route::get('/sell-your-designs', SellYourDesigns::class)->name('artists.join');
+Route::permanentRedirect('/sell-your-art', '/sell-your-designs'); // the page's old address
 
 // Public contact form
 Route::get('/contact', ContactUs::class)->name('contact');

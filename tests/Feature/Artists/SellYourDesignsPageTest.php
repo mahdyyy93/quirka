@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Artists;
 
-use App\Livewire\SellYourArt;
+use App\Livewire\SellYourDesigns;
 use App\Models\CatalogProduct;
 use App\Models\CatalogVariant;
 use App\Models\PricingSetting;
@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class SellYourArtPageTest extends TestCase
+class SellYourDesignsPageTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -27,13 +27,18 @@ class SellYourArtPageTest extends TestCase
         return $product;
     }
 
+    public function test_the_old_sell_your_art_address_redirects_to_the_page(): void
+    {
+        $this->get('/sell-your-art')->assertStatus(301)->assertRedirect(route('artists.join'));
+    }
+
     public function test_a_guest_can_open_the_page_and_the_apply_link_targets_the_application_form(): void
     {
         $this->costedProduct('Framed Poster', [80.00]);
 
         $this->get(route('artists.join'))
             ->assertOk()
-            ->assertSee('Sell your art on posters, apparel &amp; more', false)
+            ->assertSee('We sell your designs', false)
             ->assertSee('href="'.route('artist-applications.create').'"', false)
             ->assertSee('Apply to sell');
     }
@@ -76,7 +81,7 @@ class SellYourArtPageTest extends TestCase
             (float) $settings->rounding_step,
         )[0];
 
-        Livewire::test(SellYourArt::class)
+        Livewire::test(SellYourDesigns::class)
             ->set('productId', $tee->id)
             ->set('profit', 60)
             ->set('salesPerMonth', 12)
@@ -91,15 +96,15 @@ class SellYourArtPageTest extends TestCase
         $this->costedProduct('Framed Poster', [100.00]);
         $settings = PricingSetting::current();
 
-        Livewire::test(SellYourArt::class)
+        Livewire::test(SellYourDesigns::class)
             ->set('profit', 1)
             ->assertSet('profit', (float) $settings->artist_profit_floor)
             ->set('profit', 100000)
             ->assertSet('profit', (float) $settings->artist_profit_ceiling)
             ->set('salesPerMonth', 0)
-            ->assertSet('salesPerMonth', SellYourArt::MIN_SALES_PER_MONTH)
+            ->assertSet('salesPerMonth', SellYourDesigns::MIN_SALES_PER_MONTH)
             ->set('salesPerMonth', 9999)
-            ->assertSet('salesPerMonth', SellYourArt::MAX_SALES_PER_MONTH);
+            ->assertSet('salesPerMonth', SellYourDesigns::MAX_SALES_PER_MONTH);
     }
 
     public function test_page_shows_coming_soon_without_costed_products(): void

@@ -28,7 +28,7 @@
                 <div class="mt-1 flex rounded-md shadow-sm">
                     <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 text-xs text-gray-500 max-w-[55%] truncate">{{ $addressPrefix }}</span>
                     <input id="handle" type="text" wire:model.live.debounce.300ms="handle" maxlength="30" autocomplete="off"
-                        class="block w-full min-w-0 rounded-none rounded-r-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm lowercase">
+                        class="block w-full min-w-0 rounded-lg rounded-r-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm lowercase">
                 </div>
                 <p class="mt-1 text-xs text-gray-500">Lowercase letters, numbers and dashes. Old links to your page keep working.</p>
                 @error('handle') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
@@ -90,7 +90,7 @@
             </div>
 
             <div class="flex justify-end">
-                <button type="submit" class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" wire:loading.attr="disabled">Save profile</button>
+                <button type="submit" class="inline-flex items-center bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" wire:loading.attr="disabled">Save profile</button>
             </div>
         </form>
     </div>

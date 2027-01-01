@@ -10,38 +10,38 @@
         {{-- 1. Editorial Page Introduction --}}
         <header class="border-b border-gallery-border pb-8 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <span class="text-xs uppercase tracking-widest text-gallery-accent font-semibold">
+                <span class="text-xs text-gallery-accent font-semibold">
                     Quirka Curated Artist Community
                 </span>
-                <span class="inline-flex items-center px-3 py-1 rounded-full bg-white border border-gallery-border text-xs text-gallery-muted">
+                <span class="inline-flex items-center px-3 py-1 bg-white border border-gallery-border text-xs text-gallery-muted">
                     Egypt-First Print-on-Demand
                 </span>
             </div>
 
-            <h1 class="font-serif text-4xl sm:text-5xl font-normal text-gallery-charcoal tracking-tight leading-tight">
+            <h1 class="section-title">
                 Become a Quirka Artist
             </h1>
 
             <p class="text-base text-gallery-muted leading-relaxed max-w-2xl">
-                Share your original visual work with art collectors across Egypt. Tell us about your practice, link your existing portfolio, and review our artist agreement so our curatorial team can get to know your work.
+                Share your original visual work with art collectors across Egypt. Tell us about your practice, link your existing portfolio, and review our artist agreement so our team can get to know your work.
             </p>
 
             {{-- 2. Application & Approval Process Overview --}}
             <div class="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white/90 rounded-lg border border-gallery-border p-4 space-y-1">
-                    <span class="text-[11px] uppercase tracking-wider font-semibold text-gallery-accent">01 &middot; Apply</span>
+                <div class="bg-gallery-surface rounded-lg border border-gallery-border p-4 space-y-1">
+                    <span class="text-[11px] font-semibold text-gallery-accent">01 &middot; Apply</span>
                     <p class="text-sm font-semibold text-gallery-charcoal">Share Your Portfolio</p>
                     <p class="text-xs text-gallery-muted leading-relaxed">Tell us your artist identity, creative styles, and where we can view your existing artwork online.</p>
                 </div>
-                <div class="bg-white/90 rounded-lg border border-gallery-border p-4 space-y-1">
-                    <span class="text-[11px] uppercase tracking-wider font-semibold text-gallery-accent">02 &middot; Review</span>
-                    <p class="text-sm font-semibold text-gallery-charcoal">Curatorial Evaluation</p>
+                <div class="bg-gallery-surface rounded-lg border border-gallery-border p-4 space-y-1">
+                    <span class="text-[11px] font-semibold text-gallery-accent">02 &middot; Review</span>
+                    <p class="text-sm font-semibold text-gallery-charcoal">We review it</p>
                     <p class="text-xs text-gallery-muted leading-relaxed">Our operations team reviews every application manually to ensure quality and marketplace fit.</p>
                 </div>
-                <div class="bg-white/90 rounded-lg border border-gallery-border p-4 space-y-1">
-                    <span class="text-[11px] uppercase tracking-wider font-semibold text-gallery-accent">03 &middot; Join</span>
+                <div class="bg-gallery-surface rounded-lg border border-gallery-border p-4 space-y-1">
+                    <span class="text-[11px] font-semibold text-gallery-accent">03 &middot; Join</span>
                     <p class="text-sm font-semibold text-gallery-charcoal">Artist Access Unlocked</p>
-                    <p class="text-xs text-gallery-muted leading-relaxed">Approved artists gain access to artist tools while Quirka handles printing, framing, and delivery.</p>
+                    <p class="text-xs text-gallery-muted leading-relaxed">Approved artists gain access to artist tools while Quirka handles printing and delivery.</p>
                 </div>
             </div>
         </header>
@@ -65,7 +65,7 @@
         @if($isArtist || ($latest && $latest->status === \App\Enums\ArtistApplicationStatus::APPROVED))
             <section class="bg-white rounded-2xl border border-gallery-border shadow-sm p-8 space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border bg-emerald-50 text-emerald-800 border-emerald-200">
+                    <span class="inline-flex items-center px-3 py-1 text-xs font-semibold border bg-emerald-50 text-emerald-800 border-emerald-200">
                         Approved Quirka Artist
                     </span>
                     @if($latest?->reviewed_at)
@@ -74,17 +74,17 @@
                 </div>
 
                 <div class="space-y-2">
-                    <h2 class="font-serif text-2xl text-gallery-charcoal">Welcome to the Quirka Artist Roster</h2>
+                    <h2 class="font-bold text-2xl text-gallery-charcoal">Welcome to the Quirka Artist Roster</h2>
                     <p class="text-sm text-gallery-muted leading-relaxed">
                         Your account already has approved artist access{{ $latest?->artist_display_name ? ' as ' . $latest->artist_display_name : '' }}. No further application is needed.
                     </p>
                 </div>
 
                 <div class="pt-2 flex flex-wrap gap-3">
-                    <a href="{{ route('designs.index') }}" class="inline-flex items-center px-5 py-2.5 rounded-md bg-gallery-accent hover:bg-gallery-accent-hover text-white text-xs uppercase tracking-wider font-semibold transition-colors">
+                    <a href="{{ route('designs.index') }}" class="inline-flex items-center px-5 py-2.5 bg-gallery-accent hover:bg-gallery-accent-hover text-white text-sm font-semibold transition-colors">
                         Go to Artist Studio
                     </a>
-                    <a href="{{ route('shop.index') }}" class="inline-flex items-center px-5 py-2.5 rounded-md border border-gallery-border bg-white hover:bg-gallery-cream text-gallery-charcoal text-xs uppercase tracking-wider font-semibold transition-colors">
+                    <a href="{{ route('shop.index') }}" class="inline-flex items-center px-5 py-2.5 rounded-md border border-gallery-border bg-white hover:bg-gallery-cream text-gallery-charcoal text-xs font-semibold transition-colors">
                         Browse Gallery
                     </a>
                 </div>
@@ -95,33 +95,33 @@
             <section class="bg-white rounded-2xl border border-gallery-border shadow-sm p-8 space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gallery-border pb-5">
                     <div>
-                        <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold block">Application Status</span>
-                        <h2 class="font-serif text-2xl text-gallery-charcoal mt-1">{{ $active->artist_display_name }}</h2>
+                        <span class="text-xs text-gallery-muted font-semibold block">Application Status</span>
+                        <h2 class="font-bold text-2xl text-gallery-charcoal mt-1">{{ $active->artist_display_name }}</h2>
                     </div>
-                    <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold border {{ $active->status->badgeClasses() }}">
+                    <span class="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold border {{ $active->status->badgeClasses() }}">
                         {{ $active->status->label() }}
                     </span>
                 </div>
 
                 <p class="text-sm text-gallery-muted leading-relaxed">
                     @if($active->status === \App\Enums\ArtistApplicationStatus::PENDING)
-                        Thank you for applying to Quirka. Your application is queued for review by our curatorial operations team. You cannot submit a duplicate application while this request is active.
+                        Thank you for applying to Quirka. Your application is queued for review by our team. You cannot submit a duplicate application while this request is active.
                     @else
-                        Our curatorial operations team is currently reviewing your portfolio and profile details. We will update your status once our review is complete.
+                        Our team is currently reviewing your portfolio and profile details. We will update your status once our review is complete.
                     @endif
                 </p>
 
                 <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 text-xs">
                     <div class="p-3.5 rounded-lg bg-gallery-cream/60 border border-gallery-border">
-                        <dt class="text-gallery-muted uppercase tracking-wider font-semibold">Submitted On</dt>
+                        <dt class="text-gallery-muted font-semibold">Submitted On</dt>
                         <dd class="text-gallery-charcoal font-medium mt-1">{{ $active->submitted_at->format('M j, Y · g:i A') }}</dd>
                     </div>
                     <div class="p-3.5 rounded-lg bg-gallery-cream/60 border border-gallery-border">
-                        <dt class="text-gallery-muted uppercase tracking-wider font-semibold">Policy Accepted</dt>
+                        <dt class="text-gallery-muted font-semibold">Policy Accepted</dt>
                         <dd class="text-gallery-charcoal font-medium mt-1 font-mono">{{ $active->policy_version }}</dd>
                     </div>
                     <div class="p-3.5 rounded-lg bg-gallery-cream/60 border border-gallery-border">
-                        <dt class="text-gallery-muted uppercase tracking-wider font-semibold">Artistic Styles</dt>
+                        <dt class="text-gallery-muted font-semibold">Artistic Styles</dt>
                         <dd class="text-gallery-charcoal font-medium mt-1">{{ implode(', ', $active->artistic_styles ?? []) }}</dd>
                     </div>
                 </dl>
@@ -130,7 +130,7 @@
         {{-- Non-Customer Non-Artist Account Guard --}}
         @elseif(! $canApply && ! $latest)
             <section class="bg-white rounded-2xl border border-gallery-border shadow-sm p-8 space-y-3">
-                <h2 class="font-serif text-2xl text-gallery-charcoal">Customer Account Required</h2>
+                <h2 class="font-bold text-2xl text-gallery-charcoal">Customer Account Required</h2>
                 <p class="text-sm text-gallery-muted">{{ $eligibility['reason'] }}</p>
             </section>
 
@@ -139,23 +139,23 @@
             <section class="bg-white rounded-2xl border border-gallery-border shadow-sm p-8 space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gallery-border pb-4">
                     <div>
-                        <span class="text-xs uppercase tracking-wider text-gallery-muted font-semibold block">Previous Application Decision</span>
-                        <h2 class="font-serif text-2xl text-gallery-charcoal mt-1">{{ $latest->artist_display_name }}</h2>
+                        <span class="text-xs text-gallery-muted font-semibold block">Previous Application Decision</span>
+                        <h2 class="font-bold text-2xl text-gallery-charcoal mt-1">{{ $latest->artist_display_name }}</h2>
                     </div>
-                    <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold border {{ $latest->status->badgeClasses() }}">
+                    <span class="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold border {{ $latest->status->badgeClasses() }}">
                         {{ $latest->status->label() }}
                     </span>
                 </div>
 
                 @if($latest->rejection_reason)
                     <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200 text-sm text-rose-950 space-y-1">
-                        <span class="text-xs uppercase tracking-wider font-semibold text-rose-800 block">Curatorial Feedback</span>
+                        <span class="text-xs font-semibold text-rose-800 block">Our feedback</span>
                         <p>{{ $latest->rejection_reason }}</p>
                     </div>
                 @endif
 
                 <p class="text-sm text-gallery-muted leading-relaxed">
-                    Your regular Quirka collector account remains fully active for browsing and ordering art prints.
+                    Your regular Quirka account still works for browsing and ordering.
                     @if($canApply)
                         You are eligible to submit a new artist application whenever you are ready.
                     @else
@@ -168,7 +168,7 @@
                         <button
                             type="button"
                             wire:click="startReapplication"
-                            class="inline-flex items-center px-6 py-3 rounded-md bg-gallery-accent hover:bg-gallery-accent-hover text-white text-xs uppercase tracking-wider font-semibold transition-colors shadow-sm"
+                            class="inline-flex items-center px-6 py-3 bg-gallery-accent hover:bg-gallery-accent-hover text-white text-sm font-semibold transition-colors shadow-sm"
                         >
                             Submit a New Application
                         </button>
@@ -184,8 +184,8 @@
                 {{-- 3. Artist Information --}}
                 <section class="bg-white rounded-2xl border border-gallery-border shadow-sm p-6 sm:p-8 space-y-6">
                     <div class="border-b border-gallery-border pb-4">
-                        <span class="text-xs uppercase tracking-wider text-gallery-accent font-semibold">Section 01</span>
-                        <h2 class="font-serif text-2xl text-gallery-charcoal mt-1">Artist Information</h2>
+                        <span class="text-xs text-gallery-accent font-semibold">Section 01</span>
+                        <h2 class="font-bold text-2xl text-gallery-charcoal mt-1">Artist Information</h2>
                         <p class="text-xs text-gallery-muted mt-1">Tell collectors who you are and what inspires your work.</p>
                     </div>
 
@@ -240,8 +240,8 @@
                 {{-- 4. Artistic Style --}}
                 <section class="bg-white rounded-2xl border border-gallery-border shadow-sm p-6 sm:p-8 space-y-6">
                     <div class="border-b border-gallery-border pb-4">
-                        <span class="text-xs uppercase tracking-wider text-gallery-accent font-semibold">Section 02</span>
-                        <h2 class="font-serif text-2xl text-gallery-charcoal mt-1">Artistic Style</h2>
+                        <span class="text-xs text-gallery-accent font-semibold">Section 02</span>
+                        <h2 class="font-bold text-2xl text-gallery-charcoal mt-1">Artistic Style</h2>
                         <p class="text-xs text-gallery-muted mt-1">Select all styles that reflect your work, or add your own custom tags.</p>
                     </div>
 
@@ -255,7 +255,7 @@
                                 wire:key="suggested-style-{{ $loop->index }}"
                                 wire:click="toggleStyle(@js($style))"
                                 aria-pressed="{{ $isSelected ? 'true' : 'false' }}"
-                                class="px-3.5 py-2 rounded-full text-xs font-medium border transition-all {{ $isSelected ? 'bg-gallery-accent text-white border-gallery-accent shadow-xs' : 'bg-gallery-cream/60 text-gallery-charcoal border-gallery-border hover:border-gallery-charcoal' }}"
+                                class="px-3.5 py-2 text-xs font-medium border transition-all {{ $isSelected ? 'bg-gallery-accent text-white border-gallery-accent shadow-xs' : 'bg-gallery-cream/60 text-gallery-charcoal border-gallery-border hover:border-gallery-charcoal' }}"
                             >
                                 {{ $style }}
                             </button>
@@ -264,7 +264,7 @@
 
                     {{-- Custom Style Adder --}}
                     <div class="space-y-2">
-                        <label for="custom_style_input" class="block text-xs uppercase tracking-wider font-semibold text-gallery-charcoal">
+                        <label for="custom_style_input" class="block text-xs font-semibold text-gallery-charcoal">
                             Add Custom Style Tag
                         </label>
                         <div class="flex flex-col sm:flex-row gap-2.5">
@@ -280,7 +280,7 @@
                             <button
                                 type="button"
                                 wire:click="addCustomStyle"
-                                class="px-4 py-2.5 rounded-lg border border-gallery-charcoal bg-white hover:bg-gallery-cream text-gallery-charcoal text-xs uppercase tracking-wider font-semibold transition-colors"
+                                class="px-4 py-2.5 rounded-lg border border-gallery-charcoal bg-white hover:bg-gallery-cream text-gallery-charcoal text-xs font-semibold transition-colors"
                             >
                                 + Add Style
                             </button>
@@ -296,7 +296,7 @@
                             <span class="text-xs font-semibold text-gallery-charcoal block">Selected Styles ({{ count($selected_styles) }})</span>
                             <div class="flex flex-wrap gap-2">
                                 @foreach($selected_styles as $index => $selectedStyle)
-                                    <span wire:key="selected-style-{{ $index }}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-gallery-border text-xs font-medium text-gallery-charcoal">
+                                    <span wire:key="selected-style-{{ $index }}" class="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-gallery-border text-xs font-medium text-gallery-charcoal">
                                         <span>{{ $selectedStyle }}</span>
                                         <button
                                             type="button"
@@ -321,10 +321,10 @@
                 <section class="bg-white rounded-2xl border border-gallery-border shadow-sm p-6 sm:p-8 space-y-6">
                     <div class="border-b border-gallery-border pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                         <div>
-                            <span class="text-xs uppercase tracking-wider text-gallery-accent font-semibold">Section 03</span>
-                            <h2 class="font-serif text-2xl text-gallery-charcoal mt-1">Social Media &amp; Portfolio Profiles</h2>
+                            <span class="text-xs text-gallery-accent font-semibold">Section 03</span>
+                            <h2 class="font-bold text-2xl text-gallery-charcoal mt-1">Social Media &amp; Portfolio Profiles</h2>
                             <p class="text-xs text-gallery-muted mt-1">
-                                Share at least one external profile or portfolio link so our curatorial team can review your existing artwork.
+                                Share at least one external profile or portfolio link so our team can review your existing artwork.
                             </p>
                         </div>
                         <button
@@ -340,7 +340,7 @@
                         @foreach($portfolio_links as $index => $row)
                             <div wire:key="portfolio-link-{{ $index }}" class="p-4 rounded-xl border border-gallery-border bg-gallery-cream/30 space-y-3">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-xs uppercase tracking-wider font-semibold text-gallery-muted">Profile #{{ $index + 1 }}</span>
+                                    <span class="text-xs font-semibold text-gallery-muted">Profile #{{ $index + 1 }}</span>
                                     @if(count($portfolio_links) > 1)
                                         <button
                                             type="button"
@@ -418,8 +418,8 @@
                 {{-- 6. Marketplace Expectations --}}
                 <section class="bg-white rounded-2xl border border-gallery-border shadow-sm p-6 sm:p-8 space-y-6">
                     <div class="border-b border-gallery-border pb-4">
-                        <span class="text-xs uppercase tracking-wider text-gallery-accent font-semibold">Section 04</span>
-                        <h2 class="font-serif text-2xl text-gallery-charcoal mt-1">Marketplace Expectations</h2>
+                        <span class="text-xs text-gallery-accent font-semibold">Section 04</span>
+                        <h2 class="font-bold text-2xl text-gallery-charcoal mt-1">Marketplace Expectations</h2>
                         <p class="text-xs text-gallery-muted mt-1">Help us understand your goals and experience as a creator.</p>
                     </div>
 
@@ -498,7 +498,7 @@
                             rows="3"
                             wire:model.live.debounce.250ms="marketplace_expectations"
                             maxlength="2000"
-                            placeholder="Tell us what support, audience reach, or curatorial standards matter most to you..."
+                            placeholder="Tell us what support, audience reach, or standards matter most to you..."
                             class="w-full rounded-lg border-gallery-border bg-white text-sm text-gallery-charcoal focus:border-gallery-accent focus:ring-gallery-accent"
                             required
                         ></textarea>
@@ -563,7 +563,7 @@
                             type="submit"
                             @disabled(! $this->isSubmittable)
                             wire:loading.attr="disabled"
-                            class="shrink-0 inline-flex items-center justify-center px-7 py-3.5 rounded-md text-xs uppercase tracking-wider font-semibold transition-all shadow-sm bg-gallery-accent text-white hover:bg-gallery-accent-hover disabled:opacity-40 disabled:cursor-not-allowed"
+                            class="shrink-0 inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold transition-all shadow-sm bg-gallery-accent text-white hover:bg-gallery-accent-hover disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                             <span wire:loading.remove wire:target="submit">Submit Artist Application</span>
                             <span wire:loading wire:target="submit">Submitting Application...</span>
@@ -577,7 +577,7 @@
         {{-- Past Application History (when user has multiple/previous submissions) --}}
         @if($history->count() > 0)
             <section class="bg-white rounded-2xl border border-gallery-border shadow-sm p-6 sm:p-8 space-y-4">
-                <h3 class="font-serif text-xl text-gallery-charcoal">Your Application History</h3>
+                <h3 class="font-bold text-xl text-gallery-charcoal">Your Application History</h3>
                 <div class="divide-y divide-gallery-border text-xs">
                     @foreach($history as $item)
                         <div wire:key="app-history-{{ $item->id }}" class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -587,7 +587,7 @@
                                     Submitted {{ $item->submitted_at->format('M j, Y') }} &middot; Policy {{ $item->policy_version }}
                                 </div>
                             </div>
-                            <span class="self-start sm:self-center inline-flex items-center px-3 py-1 rounded-full font-semibold border {{ $item->status->badgeClasses() }}">
+                            <span class="self-start sm:self-center inline-flex items-center px-3 py-1 font-semibold border {{ $item->status->badgeClasses() }}">
                                 {{ $item->status->label() }}
                             </span>
                         </div>

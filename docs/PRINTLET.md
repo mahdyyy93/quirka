@@ -52,7 +52,7 @@ stored in `printlet_operations`; a retry of the same operation with the same pay
    verifies the transfer. A quote above the price snapshot puts the order on hold for review.
 4. Printlet is paid from the wallet (manually, or automatically per **Fulfillment** settings). Card payment is
    done in the Printlet dashboard.
-5. Status comes back through `/webhooks/printlet` and `printlet:sync-events` (scheduled every minute; run
+5. Status comes back through `/webhooks/printlet` and `printlet:sync-events` (scheduled hourly as a backup; run
    `php artisan schedule:run` from cron and keep a queue worker running).
 
 ## Tests

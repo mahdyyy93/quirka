@@ -19,6 +19,7 @@ class ShopController extends Controller
         $withPricing = ['user.artistProfile', 'listings' => fn ($q) => $q->live(), 'listings.variants.catalogVariant'];
 
         $selectedProductId = $request->integer('product') ?: null;
+        $search = is_string($request->query('q')) ? mb_substr(trim($request->query('q')), 0, 100) : '';
 
         $onSaleFeaturedFirst = Design::onSale()
             ->with($withPricing)
@@ -33,6 +34,13 @@ class ShopController extends Controller
                 'id',
                 Listing::query()->live()->where('catalog_product_id', $selectedProductId)->select('design_id')
             ))
+            ->when($search !== '', fn ($query) => $query->where(fn ($match) => $match
+                ->whereLike('title', "%{$search}%")
+                ->orWhereLike('description', "%{$search}%")
+                ->orWhereHas('user', fn ($user) => $user->whereLike('name', "%{$search}%"))
+                ->orWhereIn('id', Listing::query()->live()
+                    ->whereHas('catalogProduct', fn ($product) => $product->whereLike('name', "%{$search}%"))
+                    ->select('design_id'))))
             ->paginate(12)
             ->withQueryString()
             ->fragment('collection-grid');
@@ -44,12 +52,9 @@ class ShopController extends Controller
             ->take(8)
             ->get();
 
-        $productTypes = CatalogProduct::sellable()
-            ->whereIn('id', Listing::query()->live()->select('catalog_product_id'))
-            ->orderBy('name')
-            ->get();
+        $productTypes = CatalogProduct::inStorefront()->orderBy('name')->get();
 
-        return view('shop', compact('heroDesign', 'designs', 'artists', 'productTypes', 'selectedProductId'));
+        return view('shop', compact('heroDesign', 'designs', 'artists', 'productTypes', 'selectedProductId', 'search'));
     }
 
     public function design(Design $design): View
@@ -61,6 +66,7 @@ class ShopController extends Controller
             'listings' => fn ($q) => $q->live(),
             'listings.catalogProduct',
             'listings.variants.catalogVariant',
+            'listings.variants.preview',
         ]);
 
         abort_if($design->listings->isEmpty(), 404);
