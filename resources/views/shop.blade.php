@@ -7,14 +7,14 @@
 
     {{-- 1. Hero band (search results go straight to the grid) --}}
     @if($search === '')
-        <section class="bg-gallery-brand text-white">
+        <section class="bg-gallery-lilac text-gallery-charcoal">
             <div class="page-wrap pb-8 pt-10 lg:pt-16">
-                <h1 class="headline">Art you love, printed <em>to order.</em></h1>
+                <h1 class="headline text-gallery-brand-text">Art you love, printed <em class="!text-gallery-charcoal">to order.</em></h1>
                 <div class="foot">
                     <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-10">
                         <p class="max-w-md text-[17px] leading-snug">Original work from independent artists. Pick a design, choose the product it goes on, and we make it for you.</p>
                         @if($heroDesign)
-                            <a href="{{ route('shop.design', $heroDesign) }}" data-test="hero-design" class="group flex min-w-0 items-center gap-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                            <a href="{{ route('shop.design', $heroDesign) }}" data-test="hero-design" class="group flex min-w-0 items-center gap-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-gallery-brand">
                                 <img src="{{ $heroDesign->imageUrl() }}" alt="" fetchpriority="high" class="h-24 w-[4.5rem] shrink-0 object-cover">
                                 <span class="min-w-0 text-sm leading-snug">
                                     <span class="block truncate text-base font-bold group-hover:underline">{{ $heroDesign->title }}</span>
@@ -26,7 +26,7 @@
                     <div class="flex flex-wrap gap-3">
                         <a href="#collection-grid" class="btn-solid btn-arrow">Shop designs</a>
                         @if($canSell)
-                            <a href="{{ route('artists.join') }}" class="btn-light">Sell your designs</a>
+                            <a href="{{ route('artists.join') }}" class="btn-outline hover:bg-gallery-surface">Sell your designs</a>
                         @endif
                     </div>
                 </div>
@@ -131,9 +131,9 @@
 
         {{-- 5. Invitation to sell --}}
         @if($canSell)
-            <section class="bg-gallery-lilac py-12 text-gallery-charcoal lg:py-[4.5rem]" @if($artists->isEmpty()) id="explore-artists" @endif>
+            <section class="bg-gallery-brand py-12 text-white lg:py-[4.5rem]" @if($artists->isEmpty()) id="explore-artists" @endif>
                 <div class="page-wrap">
-                    <h2 class="headline text-gallery-brand-text">Are you an artist?</h2>
+                    <h2 class="headline">Are you an artist?</h2>
                     <div class="foot">
                         <p class="max-w-md text-[17px] leading-snug">Upload your designs and we print and ship them on a range of products. You earn on every sale.</p>
                         <a href="{{ route('artists.join') }}" class="btn-solid btn-arrow justify-self-start">Sell your designs</a>

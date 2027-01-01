@@ -210,8 +210,8 @@
     </template>
 </nav>
 
-{{-- Product shortcuts, below the sticky bar --}}
-@if($productLinks->isNotEmpty() && request()->routeIs('shop.*'))
+{{-- Product shortcuts, below the sticky bar. Left off artist profiles, which show one artist's work. --}}
+@if($productLinks->isNotEmpty() && request()->routeIs('shop.*') && ! request()->routeIs('shop.artist'))
     <div class="border-b border-gallery-rule bg-gallery-ivory">
         <ul class="page-wrap flex items-stretch overflow-x-auto" style="scrollbar-width: none" aria-label="Shop by product">
             <li class="shrink-0 border-r border-gallery-border first:border-l">

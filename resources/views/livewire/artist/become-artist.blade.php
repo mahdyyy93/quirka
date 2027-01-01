@@ -28,17 +28,17 @@
 
             {{-- 2. Application & Approval Process Overview --}}
             <div class="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white/90 rounded-lg border border-gallery-border p-4 space-y-1">
+                <div class="bg-gallery-surface rounded-lg border border-gallery-border p-4 space-y-1">
                     <span class="text-[11px] font-semibold text-gallery-accent">01 &middot; Apply</span>
                     <p class="text-sm font-semibold text-gallery-charcoal">Share Your Portfolio</p>
                     <p class="text-xs text-gallery-muted leading-relaxed">Tell us your artist identity, creative styles, and where we can view your existing artwork online.</p>
                 </div>
-                <div class="bg-white/90 rounded-lg border border-gallery-border p-4 space-y-1">
+                <div class="bg-gallery-surface rounded-lg border border-gallery-border p-4 space-y-1">
                     <span class="text-[11px] font-semibold text-gallery-accent">02 &middot; Review</span>
                     <p class="text-sm font-semibold text-gallery-charcoal">We review it</p>
                     <p class="text-xs text-gallery-muted leading-relaxed">Our operations team reviews every application manually to ensure quality and marketplace fit.</p>
                 </div>
-                <div class="bg-white/90 rounded-lg border border-gallery-border p-4 space-y-1">
+                <div class="bg-gallery-surface rounded-lg border border-gallery-border p-4 space-y-1">
                     <span class="text-[11px] font-semibold text-gallery-accent">03 &middot; Join</span>
                     <p class="text-sm font-semibold text-gallery-charcoal">Artist Access Unlocked</p>
                     <p class="text-xs text-gallery-muted leading-relaxed">Approved artists gain access to artist tools while Quirka handles printing and delivery.</p>

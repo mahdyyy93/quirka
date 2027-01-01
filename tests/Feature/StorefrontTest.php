@@ -183,6 +183,16 @@ class StorefrontTest extends TestCase
             ->assertDontSee('Someone Elses Work');
     }
 
+    public function test_product_shortcuts_show_on_the_shop_but_not_on_artist_pages(): void
+    {
+        [$listing] = $this->makeLiveListing();
+        $artist = $listing->design->user;
+        $artist->assignSingleRole('artist');
+
+        $this->get(route('shop.index'))->assertOk()->assertSee('aria-label="Shop by product"', false);
+        $this->get(route('shop.artist', $artist))->assertOk()->assertDontSee('aria-label="Shop by product"', false);
+    }
+
     public function test_artist_page_is_not_found_for_non_artists(): void
     {
         $customer = User::factory()->customer()->create();

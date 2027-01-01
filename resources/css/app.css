@@ -49,7 +49,7 @@
     .btn-arrow::after { content: "\2192"; content: "\2192" / ""; }
 
     /* Oversized headline of a violet hero band */
-    .headline { @apply font-bold; font-size: clamp(3.375rem, 11.5vw, 11rem); line-height: 0.88; letter-spacing: -0.055em; text-wrap: balance; }
+    .headline { @apply font-bold; font-size: clamp(2.75rem, 7.5vw, 7rem); line-height: 0.92; letter-spacing: -0.055em; text-wrap: balance; }
     .headline em { font-style: normal; color: var(--color-gallery-sun); }
     .section-title { @apply font-bold text-gallery-charcoal; font-size: clamp(2.125rem, 4.6vw, 4rem); line-height: 1; letter-spacing: -0.04em; }
 
@@ -100,6 +100,10 @@
 /* Hard-coded Tailwind neutrals remapped to the dark palette */
 .theme-charcoal .bg-white { background-color: #1a1238; }
 .theme-charcoal .bg-white\/95 { background-color: rgb(18 12 43 / 0.92); }
+.theme-charcoal .bg-white\/60, .theme-charcoal .bg-white\/80, .theme-charcoal .bg-white\/90 { background-color: #1a1238; }
+.theme-charcoal .bg-gray-50\/70, .theme-charcoal .bg-gray-50\/80 { background-color: #1d1540; }
+.theme-charcoal .hover\:bg-gray-50\/60:hover { background-color: #251b4d; }
+.theme-charcoal .hover\:bg-white:hover { background-color: #251b4d; }
 .theme-charcoal .bg-gray-50, .theme-charcoal .bg-stone-50, .theme-charcoal .bg-zinc-50 { background-color: #1d1540; }
 .theme-charcoal .bg-gray-100, .theme-charcoal .bg-stone-100, .theme-charcoal .bg-zinc-100, .theme-charcoal .bg-neutral-100 { background-color: #251b4d; }
 .theme-charcoal .bg-gray-200, .theme-charcoal .bg-stone-200 { background-color: #372d60; }
@@ -165,6 +169,13 @@
 .theme-charcoal .bg-green-50 { background-color: #1f3029; }
 .theme-charcoal .border-green-200 { border-color: #35574a; }
 .theme-charcoal .text-green-800, .theme-charcoal .text-green-700 { color: #9fd9c1; }
+.theme-charcoal .bg-rose-50, .theme-charcoal .bg-rose-50\/70 { background-color: #3a2420; }
+.theme-charcoal .hover\:bg-rose-100:hover { background-color: #5c3a34; }
+.theme-charcoal .border-rose-200, .theme-charcoal .border-rose-300 { border-color: #5c3a34; }
+.theme-charcoal .text-rose-600, .theme-charcoal .text-rose-700, .theme-charcoal .text-rose-800, .theme-charcoal .text-rose-900, .theme-charcoal .text-rose-950, .theme-charcoal .hover\:text-rose-700:hover { color: #f3a99f; }
+.theme-charcoal .bg-emerald-50, .theme-charcoal .bg-emerald-50\/60, .theme-charcoal .bg-emerald-100 { background-color: #1f3029; }
+.theme-charcoal .border-emerald-200 { border-color: #35574a; }
+.theme-charcoal .text-emerald-600, .theme-charcoal .text-emerald-700, .theme-charcoal .text-emerald-800, .theme-charcoal .text-emerald-900, .theme-charcoal .text-emerald-950, .theme-charcoal .hover\:text-emerald-800:hover { color: #9fd9c1; }
 /* Keep text inputs light-on-dark consistent (overrides component bg-white) */
 .theme-charcoal input.bg-white { background-color: #1d1540; }
 
